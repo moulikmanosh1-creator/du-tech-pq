@@ -1205,8 +1205,34 @@
 
     async function syncAdsToSupabase(ads) {
       if (!supabaseClient) return;
-      try { await supabaseClient.from('site_ads').upsert({ id: 'global', client_id: ads.clientId || '', slot_id: ads.slotId || '', direct_link: ads.directLink || '', direct_links: normalizeDirectLinks(ads.directLinks), rotation_index: Number(ads.rotationIndex || 0) || 0, gate_enabled: ads.gateEnabled !== false, updated_at: new Date().toISOString() }, { onConflict: 'id' }); } catch {}
-      try { await supabaseClient.from(SYNC_TABLE).upsert({ key: 'ads', payload: ads, updated_at: new Date().toISOString() }, { onConflict: 'key' }); } catch {}
+      const safeAds = {
+        ...ads,
+        posterImage: ads.posterImage && String(ads.posterImage).startsWith('data:image/') && String(ads.posterImage).length > 350000
+          ? ''
+          : (ads.posterImage || '')
+      };
+      try {
+        await supabaseClient.from('site_ads').upsert({
+          id: 'global',
+          client_id: safeAds.clientId || '',
+          slot_id: safeAds.slotId || '',
+          direct_link: safeAds.directLink || '',
+          direct_links: normalizeDirectLinks(safeAds.directLinks),
+          rotation_index: Number(safeAds.rotationIndex || 0) || 0,
+          gate_enabled: safeAds.gateEnabled !== false,
+          poster_image: safeAds.posterImage || '',
+          poster_title: safeAds.posterTitle || '',
+          poster_link: safeAds.posterLink || '',
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'id' });
+      } catch {}
+      try {
+        await supabaseClient.from(SYNC_TABLE).upsert({
+          key: 'ads',
+          payload: safeAds,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'key' });
+      } catch {}
     }
 
     async function syncBrandingToSupabase(branding) {
@@ -1234,16 +1260,53 @@
         const { data: syncRow } = await supabaseClient.from(SYNC_TABLE).select('payload, updated_at').eq('key', 'ads').maybeSingle();
         if (syncRow?.payload) {
           const p = syncRow.payload;
-          cloudAds = { clientId: String(p.clientId || '').trim(), slotId: String(p.slotId || '').trim(), directLink: String(p.directLink || '').trim(), directLinks: normalizeDirectLinks(p.directLinks), rotationIndex: Number(p.rotationIndex || 0) || 0, gateEnabled: p.gateEnabled !== false, posterImage: String(p.posterImage || '').trim(), posterTitle: String(p.posterTitle || '').trim(), posterLink: String(p.posterLink || '').trim(), updatedAt: String(p.updatedAt || syncRow.updated_at || '') };
+          cloudAds = {
+            clientId: String(p.clientId || '').trim(),
+            slotId: String(p.slotId || '').trim(),
+            directLink: String(p.directLink || '').trim(),
+            directLinks: normalizeDirectLinks(p.directLinks),
+            rotationIndex: Number(p.rotationIndex || 0) || 0,
+            gateEnabled: p.gateEnabled !== false,
+            posterImage: String(p.posterImage || '').trim(),
+            posterTitle: String(p.posterTitle || '').trim(),
+            posterLink: String(p.posterLink || '').trim(),
+            updatedAt: String(p.updatedAt || syncRow.updated_at || '')
+          };
         }
-        if (!cloudAds) {
-          const { data, error } = await supabaseClient.from('site_ads').select('*').eq('id', 'global').maybeSingle();
-          if (!error && data) cloudAds = { clientId: String(data.client_id || '').trim(), slotId: String(data.slot_id || '').trim(), directLink: String(data.direct_link || '').trim(), directLinks: normalizeDirectLinks(data.direct_links), rotationIndex: Number(data.rotation_index || 0) || 0, gateEnabled: data.gate_enabled !== false, posterImage: '', posterTitle: '', posterLink: '', updatedAt: String(data.updated_at || '') };
+        const { data, error } = await supabaseClient.from('site_ads').select('*').eq('id', 'global').maybeSingle();
+        if (!error && data) {
+          const tableAds = {
+            clientId: String(data.client_id || '').trim(),
+            slotId: String(data.slot_id || '').trim(),
+            directLink: String(data.direct_link || '').trim(),
+            directLinks: normalizeDirectLinks(data.direct_links),
+            rotationIndex: Number(data.rotation_index || 0) || 0,
+            gateEnabled: data.gate_enabled !== false,
+            posterImage: String(data.poster_image || data.posterImage || '').trim(),
+            posterTitle: String(data.poster_title || data.posterTitle || '').trim(),
+            posterLink: String(data.poster_link || data.posterLink || '').trim(),
+            updatedAt: String(data.updated_at || '')
+          };
+          if (!cloudAds || new Date(tableAds.updatedAt || 0).getTime() > new Date(cloudAds.updatedAt || 0).getTime()) {
+            cloudAds = {
+              ...cloudAds,
+              ...tableAds,
+              posterImage: tableAds.posterImage || cloudAds?.posterImage || '',
+              posterTitle: tableAds.posterTitle || cloudAds?.posterTitle || '',
+              posterLink: tableAds.posterLink || cloudAds?.posterLink || ''
+            };
+          }
         }
         if (!cloudAds) return;
         const localAds = getAds();
-        if (new Date(cloudAds.updatedAt || 0).getTime() >= new Date(localAds.updatedAt || 0).getTime() || (!localAds.posterImage && !localAds.directLink && !localAds.directLinks.length)) {
-          saveAds(cloudAds, false); applyAds();
+        const cloudHasAd = Boolean(cloudAds.posterImage || cloudAds.directLink || cloudAds.directLinks.length || (cloudAds.clientId && cloudAds.slotId));
+        const localHasAd = Boolean(localAds.posterImage || localAds.directLink || localAds.directLinks.length || (localAds.clientId && localAds.slotId));
+        if (
+          new Date(cloudAds.updatedAt || 0).getTime() >= new Date(localAds.updatedAt || 0).getTime() ||
+          (!localHasAd && cloudHasAd)
+        ) {
+          saveAds(cloudAds, false);
+          applyAds();
         }
       } catch {}
     }
@@ -1320,7 +1383,10 @@
         if (status) status.textContent = 'Poster';
         box.className = 'w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-950';
         const hasLink = /^https?:\/\//i.test(ads.posterLink || '');
-        const imgTag = `<img src="${ads.posterImage}" alt="${escapeHtml(ads.posterTitle || 'Poster')}" class="w-full max-h-64 object-contain mx-auto bg-slate-900" />`;
+        const fallbackCard = activeLink
+          ? `<a href="${activeLink.url}" target="_blank" rel="noopener noreferrer" onclick="recordDirectLinkClick('${activeLink.id}')" class="block p-4 bg-gradient-to-r from-indigo-600 to-slate-900 text-white text-xs font-bold">Sponsor Link খুলুন ↗</a>`
+          : `<div class="p-4 text-center text-xs text-slate-300 bg-slate-900">পোস্টার ইমেজ লোড করা যায়নি।</div>`;
+        const imgTag = `<img src="${ads.posterImage}" alt="${escapeHtml(ads.posterTitle || 'Poster')}" onerror="this.parentElement.outerHTML=${JSON.stringify(fallbackCard)}" class="w-full max-h-64 object-contain mx-auto bg-slate-900" />`;
         const caption = ads.posterTitle ? `<div class="px-3.5 py-2 bg-slate-900 text-white text-xs font-semibold flex items-center justify-between gap-2"><span class="truncate">${escapeHtml(ads.posterTitle)}</span>${hasLink ? '<span class="text-amber-300 shrink-0">বিস্তারিত ↗</span>' : ''}</div>` : '';
         box.innerHTML = hasLink ? `<a href="${ads.posterLink}" target="_blank" rel="noopener noreferrer" class="block hover:opacity-95 transition">${imgTag}${caption}</a>` : `<div>${imgTag}${caption}</div>`;
         return;
