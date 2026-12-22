@@ -625,17 +625,47 @@
     document.getElementById('openLoginBtn').addEventListener('click', () => openModal('loginModal'));
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!supabaseClient) return showToast('Supabase কানেক্ট হয়নি।', 'error');
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      const prevBtnText = submitBtn ? submitBtn.textContent : 'লগইন';
+
+      if (!supabaseClient && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_KEY);
+        } catch (err) {
+          return showToast('Supabase ক্লায়েন্ট তৈরি করা যায়নি: ' + (err?.message || ''), 'error');
+        }
+      }
+      if (!supabaseClient) {
+        return showToast('Supabase SDK লোড হয়নি। ইন্টারনেট/CDN চেক করে রিফ্রেশ করুন।', 'error');
+      }
+
       const email = document.getElementById('loginEmail').value.trim();
       const password = document.getElementById('loginPass').value;
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error || !data?.session) {
-        return showToast(error?.message || 'ইমেইল বা পাসওয়ার্ড সঠিক নয়।', 'error');
+      if (!email || !password) {
+        return showToast('ইমেইল ও পাসওয়ার্ড দিন।', 'error');
       }
-      isAdmin = true;
-      updateAdminUI();
-      closeModal('loginModal');
-      showToast('অ্যাডমিন লগইন সফল!');
+
+      try {
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'লগইন হচ্ছে...';
+        }
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error || !data?.session) {
+          return showToast(error?.message || 'ইমেইল বা পাসওয়ার্ড সঠিক নয়।', 'error');
+        }
+        isAdmin = true;
+        updateAdminUI();
+        closeModal('loginModal');
+        showToast('অ্যাডমিন লগইন সফল!');
+      } catch (err) {
+        showToast('লগইন ত্রুটি: ' + (err?.message || 'অজানা সমস্যা'), 'error');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = prevBtnText;
+        }
+      }
     });
 
     document.getElementById('logoutBtn').addEventListener('click', async () => {
