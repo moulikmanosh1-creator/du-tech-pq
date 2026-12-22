@@ -1280,6 +1280,19 @@
       } catch {}
     }
 
+    function ensureAdSenseLoaded(clientId) {
+      const cleanId = String(clientId || '').trim();
+      if (!/^ca-pub-\d{10,20}$/.test(cleanId)) return false;
+      if (document.querySelector('script[data-qb-adsense="1"]')) return true;
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(cleanId)}`;
+      script.crossOrigin = 'anonymous';
+      script.dataset.qbAdsense = '1';
+      document.head.appendChild(script);
+      return true;
+    }
+
     function getActiveDirectLink(ads = getAds()) {
       const links = normalizeDirectLinks(ads.directLinks);
       if (links.length) return links[Math.abs(Number(ads.rotationIndex || 0)) % links.length];
@@ -1302,6 +1315,7 @@
     function applyAds() {
       const ads = getAds(), box = document.getElementById('adsSlotBox'), status = document.getElementById('adSlotStatus'), activeLink = getActiveDirectLink(ads);
       if (!box) return;
+      if (ads.clientId && ads.slotId) ensureAdSenseLoaded(ads.clientId);
       if (ads.posterImage) {
         if (status) status.textContent = 'Poster';
         box.className = 'w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-950';
@@ -1366,26 +1380,46 @@
         }
       }, 1000);
     }
-    function handleAdGateLinkClick(linkId, nonce, action, seconds) { recordDirectLinkClick(linkId); if (nonce === adGateNonce && !adGateClicked) { adGateClicked = true; startAdGateCountdown(nonce, action, seconds); } }
-    function startMobileAdGateFallback(nonce, action, seconds) { if (nonce === adGateNonce && !adGateClicked) { adGateClicked = true; startAdGateCountdown(nonce, action, seconds); } }
+    function handleAdGateLinkClick(linkId, nonce, action, seconds) {
+      if (nonce !== adGateNonce) return;
+      if (linkId && linkId !== 'poster-link') recordDirectLinkClick(linkId);
+      if (!adGateClicked) { adGateClicked = true; startAdGateCountdown(nonce, action, seconds); }
+    }
+    function startMobileAdGateFallback(nonce, action, seconds) {
+      if (nonce !== adGateNonce) return;
+      if (!adGateClicked) { adGateClicked = true; startAdGateCountdown(nonce, action, seconds); }
+    }
 
     function requestGatedAction(action, customSeconds = null) {
       const ads = getAds(), activeLink = getActiveDirectLink(ads), paperKey = (pendingViewerPaper?.id || activeViewerPaper?.id) || null;
       if (adGateUnlockedFor && adGateUnlockedFor.action === action && adGateUnlockedFor.paperId === paperKey && Date.now() < adGateUnlockedFor.expiresAt) { adGateUnlockedFor = null; return executeVerifiedGatedAction(action); }
       adGateUnlockedFor = null; pendingAdAction = action; adGateNonce += 1; const currentNonce = adGateNonce; adGateClicked = false; clearInterval(adTimer); adTimer = null;
       if (action !== 'REMOVE_WATERMARK' && action !== 'VIEW_PAPER' && ads.gateEnabled === false) { pendingAdAction = null; return executeVerifiedGatedAction(action); }
+      if (ads.clientId && ads.slotId) ensureAdSenseLoaded(ads.clientId);
       const rem = typeof customSeconds === 'number' ? customSeconds : 10; adGateRemaining = rem;
       const badge = document.getElementById('adCountdownBadge'), btn = document.getElementById('adContinueBtn');
       if (badge) badge.textContent = `${rem}s`;
-      if (btn) { btn.disabled = true; btn.className = 'flex-1 px-4 py-2 text-xs font-bold rounded-lg bg-slate-300 text-slate-500'; btn.textContent = activeLink ? 'আগে উপরের Ad ক্লিক করুন' : 'অপেক্ষা করুন...'; }
+      if (btn) { btn.disabled = true; btn.className = 'flex-1 px-4 py-2 text-xs font-bold rounded-lg bg-slate-300 text-slate-500'; btn.textContent = 'আগে উপরের Ad ক্লিক করুন'; }
       let sponsorHost = activeLink?.url || ''; try { if (activeLink?.url) sponsorHost = new URL(activeLink.url).hostname; } catch {}
       const gatePrompt = action === 'REMOVE_WATERMARK' ? 'Watermark রিমুভ করতে Ad ক্লিক করে ২০ সেকেন্ড অপেক্ষা করুন' : (action === 'VIEW_PAPER' ? 'ফাইল দেখতে Ad ক্লিক করে ৫ সেকেন্ড অপেক্ষা করুন' : 'Ad ক্লিক করে কাউন্টডাউন শুরু করুন');
       const fallbackText = action === 'REMOVE_WATERMARK' ? 'Watermark রিমুভ করতে ২০ সেকেন্ডের Sponsor Ad দেখুন' : (action === 'VIEW_PAPER' ? 'ফাইল দেখতে ৫ সেকেন্ডের Sponsor Ad দেখুন' : 'Sponsor Ad Gate (10s)');
-      document.getElementById('adGateSlotBox').innerHTML = activeLink
-        ? `<a href="${activeLink.url}" target="_blank" rel="noopener noreferrer" onclick="handleAdGateLinkClick('${activeLink.id}', ${currentNonce}, '${action}', ${rem})" class="w-full flex flex-col justify-between gap-2 px-4 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-slate-900 hover:from-indigo-500 hover:to-slate-800 text-white text-left"><span class="text-[10px] uppercase font-bold text-indigo-200">Ads</span><span class="text-xs font-semibold">${gatePrompt}</span><span class="text-xs font-bold truncate">${escapeHtml(activeLink.label)}</span><span class="text-[11px] text-slate-300 truncate">${escapeHtml(sponsorHost)}</span></a>`
-        : `<button type="button" onclick="startMobileAdGateFallback(${currentNonce}, '${action}', ${rem})" class="w-full flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-indigo-300 bg-indigo-50 hover:bg-indigo-100 px-4 py-6 text-xs font-semibold text-indigo-800 cursor-pointer transition"><span>${gatePrompt}</span><span class="text-[11px] text-indigo-600">${fallbackText}</span></button>`;
+      const slotBox = document.getElementById('adGateSlotBox');
+      if (ads.posterImage) {
+        const posterHref = /^https?:\/\//i.test(ads.posterLink || '') ? ads.posterLink : (activeLink?.url || '');
+        const posterMedia = `<img src="${ads.posterImage}" alt="${escapeHtml(ads.posterTitle || 'Poster')}" class="w-full max-h-48 sm:max-h-56 object-contain rounded-lg bg-slate-950" />`;
+        const posterMeta = `<div class="mt-2 flex items-center justify-between gap-2 text-left"><div class="min-w-0"><div class="text-[10px] uppercase font-bold text-amber-300">Ads / Poster</div><div class="text-xs font-bold text-white truncate">${escapeHtml(ads.posterTitle || gatePrompt)}</div></div><span class="px-2.5 py-1 rounded bg-amber-400 text-slate-950 text-[11px] font-extrabold shrink-0">ক্লিক করুন ↗</span></div>`;
+        slotBox.innerHTML = posterHref
+          ? `<a href="${posterHref}" target="_blank" rel="noopener noreferrer" onpointerdown="handleAdGateLinkClick('${activeLink?.id || 'poster-link'}', ${currentNonce}, '${action}', ${rem})" onclick="handleAdGateLinkClick('${activeLink?.id || 'poster-link'}', ${currentNonce}, '${action}', ${rem})" class="w-full block rounded-xl bg-slate-900 p-2.5 hover:opacity-95 transition">${posterMedia}${posterMeta}</a>`
+          : `<button type="button" onpointerdown="startMobileAdGateFallback(${currentNonce}, '${action}', ${rem})" onclick="startMobileAdGateFallback(${currentNonce}, '${action}', ${rem})" class="w-full block rounded-xl bg-slate-900 p-2.5 cursor-pointer transition">${posterMedia}${posterMeta}</button>`;
+      } else if (activeLink) {
+        slotBox.innerHTML = `<a href="${activeLink.url}" target="_blank" rel="noopener noreferrer" onpointerdown="handleAdGateLinkClick('${activeLink.id}', ${currentNonce}, '${action}', ${rem})" onclick="handleAdGateLinkClick('${activeLink.id}', ${currentNonce}, '${action}', ${rem})" class="w-full flex flex-col justify-between gap-2 px-4 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-slate-900 hover:from-indigo-500 hover:to-slate-800 text-white text-left"><span class="text-[10px] uppercase font-bold text-indigo-200">Ads</span><span class="text-xs font-semibold">${gatePrompt}</span><span class="text-xs sm:text-sm font-bold truncate">${escapeHtml(activeLink.label)}</span><span class="text-[11px] text-slate-300 truncate">${escapeHtml(sponsorHost)}</span></a>`;
+      } else if (ads.clientId && ads.slotId) {
+        slotBox.innerHTML = `<div class="w-full space-y-2"><ins class="adsbygoogle" style="display:block;width:100%;min-height:110px;" data-ad-client="${escapeHtml(ads.clientId)}" data-ad-slot="${escapeHtml(ads.slotId)}" data-ad-format="auto" data-full-width-responsive="true"></ins><button type="button" onpointerdown="startMobileAdGateFallback(${currentNonce}, '${action}', ${rem})" onclick="startMobileAdGateFallback(${currentNonce}, '${action}', ${rem})" class="w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer">Ad-এ ক্লিক করে কাউন্টডাউন শুরু করুন (${rem}s)</button></div>`;
+        try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
+      } else {
+        slotBox.innerHTML = `<button type="button" onpointerdown="startMobileAdGateFallback(${currentNonce}, '${action}', ${rem})" onclick="startMobileAdGateFallback(${currentNonce}, '${action}', ${rem})" class="w-full flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-indigo-400 bg-indigo-50 hover:bg-indigo-100 px-4 py-6 text-xs font-bold text-indigo-900 cursor-pointer transition"><span>${fallbackText}</span><span class="text-[11px] font-medium text-indigo-700">${gatePrompt}</span></button>`;
+      }
       openModal('adGateModal');
-      if (!activeLink) { adGateClicked = true; startAdGateCountdown(currentNonce, action, rem); }
     }
 
     function cancelAdGate() {
