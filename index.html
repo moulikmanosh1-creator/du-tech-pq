@@ -315,7 +315,7 @@
 
         <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
           <button type="button" onclick="closeModal('uploadModal')" class="px-4 py-2 text-sm rounded-lg bg-slate-100 cursor-pointer">বাতিল</button>
-          <button type="submit" class="px-5 py-2 text-sm font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">সংরক্ষণ করুন</button>
+          <button id="upSubmitBtn" type="submit" class="px-5 py-2 text-sm font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">সংরক্ষণ করুন</button>
         </div>
       </form>
     </div>
@@ -415,7 +415,7 @@
 
         <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
           <button type="button" onclick="closeModal('publicUploadModal')" class="px-4 py-2 text-sm rounded-lg bg-slate-100 cursor-pointer">বাতিল</button>
-          <button type="submit" class="px-5 py-2 text-sm font-semibold rounded-lg bg-teal-600 hover:bg-teal-500 text-white cursor-pointer">জমা দিন</button>
+          <button id="pubSubmitBtn" type="submit" class="px-5 py-2 text-sm font-semibold rounded-lg bg-teal-600 hover:bg-teal-500 text-white cursor-pointer">জমা দিন</button>
         </div>
       </form>
     </div>
@@ -591,6 +591,7 @@
     const DEFAULT_SUPABASE_KEY = 'sb_publishable_QER1j2_EZZAH09sTUc2NHw_yOLLYVl7';
     const ADMIN_SESSION_KEY = 'eng_qbank_admin_session_v1';
     const LOCAL_ADMIN_PASS = 'admin123';
+    const STORAGE_BUCKET = 'question-files';
 
     const SEMESTERS = [
       { id: '1-1', year: 1, yearLabel: '১ম বর্ষ', semLabel: '১ম সেমিস্টার' },
@@ -667,6 +668,7 @@
     let isAdmin = false;
     let adminAuthMode = 'guest';
     let supabaseClient = null;
+    let pollingTimer = null;
     let activeSemId = 'ALL';
     let activeNavMode = 'ALL_QUESTIONS';
     let activeCollege = '';
@@ -707,7 +709,7 @@
       el.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold text-white ${type === 'error' ? 'bg-rose-600' : 'bg-slate-900'}`;
       el.textContent = msg;
       document.getElementById('toastContainer').appendChild(el);
-      setTimeout(() => el.remove(), 3000);
+      setTimeout(() => el.remove(), 3200);
     }
     function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
@@ -785,31 +787,49 @@
     }
 
     function saveBranding(syncCloud = true) {
-      brandingState.updatedAt = brandingState.updatedAt || new Date().toISOString();
+      brandingState.updatedAt = new Date().toISOString();
       try { localStorage.setItem(BRANDING_KEY, JSON.stringify(brandingState)); } catch {}
       applyBranding();
-      if (syncCloud && supabaseClient && isAdmin && adminAuthMode === 'supabase') {
+      if (syncCloud && supabaseClient) {
         syncBrandingToSupabase(brandingState);
       }
     }
 
     function saveState(syncCloud = true) {
+      appState.updatedAt = new Date().toISOString();
       try {
-        appState.updatedAt = appState.updatedAt || new Date().toISOString();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch {}
-      if (syncCloud && supabaseClient && (isAdmin || appState.pendingSubmissions.length > 0)) {
+      if (syncCloud && supabaseClient) {
         syncPortalStateToSupabase(appState);
+      }
+    }
+
+    async function uploadFileToStorage(file, folder = 'papers') {
+      if (!supabaseClient || !file) return '';
+      try {
+        const cleanName = String(file.name || 'file').replace(/[^a-zA-Z0-9._-]/g, '_');
+        const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${cleanName}`;
+        const { error } = await supabaseClient.storage.from(STORAGE_BUCKET).upload(path, file, {
+          cacheControl: '3600',
+          upsert: false
+        });
+        if (error) {
+          console.warn('Storage upload warning:', error.message);
+          return '';
+        }
+        const { data } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+        return data?.publicUrl || '';
+      } catch (err) {
+        console.warn('Storage upload error:', err);
+        return '';
       }
     }
 
     function persistLocalAdminSession(active, email = '') {
       try {
-        if (active) {
-          localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({ active: true, email, at: Date.now() }));
-        } else {
-          localStorage.removeItem(ADMIN_SESSION_KEY);
-        }
+        if (active) localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({ active: true, email, at: Date.now() }));
+        else localStorage.removeItem(ADMIN_SESSION_KEY);
       } catch {}
     }
 
@@ -818,11 +838,7 @@
         const raw = localStorage.getItem(ADMIN_SESSION_KEY);
         if (!raw) return false;
         const parsed = JSON.parse(raw);
-        if (parsed?.active) {
-          isAdmin = true;
-          adminAuthMode = 'local';
-          return true;
-        }
+        if (parsed?.active) { isAdmin = true; adminAuthMode = 'local'; return true; }
       } catch {}
       return false;
     }
@@ -1121,11 +1137,12 @@
       const wmHtml = viewerWatermark
         ? `<div class="watermark-layer">${Array.from({ length: 12 }).map(() => `<span class="text-lg font-extrabold tracking-widest text-slate-900">${escapeHtml(brandingState.title || 'QUESTION BANK')}</span>`).join('')}</div>`
         : '';
-      const mediaHtml = p.fileUrl
-        ? `<iframe src="${p.fileUrl}" class="w-full h-[65vh] rounded-lg border border-slate-200 mb-4"></iframe>`
-        : (p.fileData && String(p.fileData).startsWith('data:image/')
-          ? `<img src="${p.fileData}" alt="${escapeHtml(p.title)}" class="max-w-full rounded-lg border border-slate-200 mb-4" />`
-          : '');
+      const fileSrc = p.fileUrl || p.fileData || '';
+      const mediaHtml = fileSrc
+        ? ((p.fileName || fileSrc).toLowerCase().includes('.pdf') || fileSrc.startsWith('data:application/pdf')
+          ? `<iframe src="${fileSrc}" class="w-full h-[65vh] rounded-lg border border-slate-200 mb-4"></iframe>`
+          : `<img src="${fileSrc}" alt="${escapeHtml(p.title)}" class="max-w-full rounded-lg border border-slate-200 mb-4 mx-auto" />`)
+        : '';
       const contentHtml = p.codeSource
         ? (p.codeLang === 'text'
           ? `<pre class="whitespace-pre-wrap font-mono text-xs bg-slate-900 text-emerald-300 p-4 rounded-xl">${escapeHtml(p.codeSource)}</pre>`
@@ -1198,7 +1215,7 @@
     }
 
     function saveAds(ads, syncCloud = true) {
-      const normalized = { ...ads, updatedAt: ads.updatedAt || new Date().toISOString() };
+      const normalized = { ...ads, updatedAt: new Date().toISOString() };
       try {
         const payload = JSON.stringify(normalized);
         localStorage.setItem(ADS_KEY, payload);
@@ -1208,7 +1225,7 @@
           window.name = `${window.name || ''}|__QB_ADS__=${encodeURIComponent(payload)}`;
         }
       } catch {}
-      if (syncCloud && supabaseClient && isAdmin && adminAuthMode === 'supabase') syncAdsToSupabase(normalized);
+      if (syncCloud && supabaseClient) syncAdsToSupabase(normalized);
     }
 
     async function syncAdsToSupabase(ads) {
@@ -1220,7 +1237,7 @@
           : (ads.posterImage || '')
       };
       try {
-        await supabaseClient.from('site_ads').upsert({
+        const { error } = await supabaseClient.from('site_ads').upsert({
           id: 'global',
           client_id: safeAds.clientId || '',
           slot_id: safeAds.slotId || '',
@@ -1233,19 +1250,24 @@
           poster_link: safeAds.posterLink || '',
           updated_at: new Date().toISOString()
         }, { onConflict: 'id' });
-      } catch {}
+        if (error) console.warn('site_ads sync warning:', error.message);
+      } catch (err) { console.warn('site_ads sync error:', err); }
       try {
-        await supabaseClient.from(SYNC_TABLE).upsert({
+        const { error } = await supabaseClient.from(SYNC_TABLE).upsert({
           key: 'ads',
           payload: safeAds,
           updated_at: new Date().toISOString()
         }, { onConflict: 'key' });
-      } catch {}
+        if (error) console.warn('site_sync ads warning:', error.message);
+      } catch (err) { console.warn('site_sync ads error:', err); }
     }
 
     async function syncBrandingToSupabase(branding) {
       if (!supabaseClient) return;
-      try { await supabaseClient.from(SYNC_TABLE).upsert({ key: 'branding', payload: branding, updated_at: new Date().toISOString() }, { onConflict: 'key' }); } catch {}
+      try {
+        const { error } = await supabaseClient.from(SYNC_TABLE).upsert({ key: 'branding', payload: branding, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+        if (error) console.warn('branding sync warning:', error.message);
+      } catch (err) { console.warn('branding sync error:', err); }
     }
 
     async function syncPortalStateToSupabase(stateObj) {
@@ -1253,12 +1275,18 @@
       try {
         const safePayload = {
           colleges: stateObj.colleges, departments: stateObj.departments, years: stateObj.years, batches: stateObj.batches, courses: stateObj.courses,
-          papers: (stateObj.papers || []).map(p => ({ ...p, fileData: p.fileData && String(p.fileData).length > 350000 ? '' : (p.fileData || '') })),
-          pendingSubmissions: (stateObj.pendingSubmissions || []).map(item => ({ ...item, fileData: item.fileData && String(item.fileData).length > 350000 ? '' : (item.fileData || '') })),
+          papers: (stateObj.papers || []).map(p => ({ ...p, fileData: p.fileUrl ? '' : (p.fileData && String(p.fileData).length > 350000 ? '' : (p.fileData || '')) })),
+          pendingSubmissions: (stateObj.pendingSubmissions || []).map(item => ({ ...item, fileData: item.fileUrl ? '' : (item.fileData && String(item.fileData).length > 350000 ? '' : (item.fileData || '')) })),
           updatedAt: stateObj.updatedAt || new Date().toISOString()
         };
-        await supabaseClient.from(SYNC_TABLE).upsert({ key: 'portal_state', payload: safePayload, updated_at: new Date().toISOString() }, { onConflict: 'key' });
-      } catch {}
+        const { error } = await supabaseClient.from(SYNC_TABLE).upsert({ key: 'portal_state', payload: safePayload, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+        if (error) {
+          console.warn('portal_state sync warning:', error.message);
+          showToast('ক্লাউড সিঙ্কে সমস্যা হয়েছে (RLS/Policy চেক করুন)।', 'error');
+        }
+      } catch (err) {
+        console.warn('portal_state sync error:', err);
+      }
     }
 
     async function loadAdsFromSupabase() {
@@ -1325,15 +1353,20 @@
         const { data: brandRow } = await supabaseClient.from(SYNC_TABLE).select('payload, updated_at').eq('key', 'branding').maybeSingle();
         if (brandRow?.payload) {
           const remoteBrand = brandRow.payload;
-          if (new Date(remoteBrand.updatedAt || brandRow.updated_at || 0).getTime() >= new Date(brandingState.updatedAt || 0).getTime()) {
+          const remoteTime = new Date(remoteBrand.updatedAt || brandRow.updated_at || 0).getTime();
+          const localTime = new Date(brandingState.updatedAt || 0).getTime();
+          if (remoteTime > localTime || (!brandingState.updatedAt && remoteTime >= 0)) {
             brandingState = { ...brandingState, ...remoteBrand, updatedAt: remoteBrand.updatedAt || brandRow.updated_at || '' };
-            saveBranding(false);
+            try { localStorage.setItem(BRANDING_KEY, JSON.stringify(brandingState)); } catch {}
+            applyBranding();
           }
         }
         const { data: stateRow } = await supabaseClient.from(SYNC_TABLE).select('payload, updated_at').eq('key', 'portal_state').maybeSingle();
         if (stateRow?.payload) {
           const remoteState = stateRow.payload;
-          if (new Date(remoteState.updatedAt || stateRow.updated_at || 0).getTime() >= new Date(appState.updatedAt || 0).getTime()) {
+          const remoteTime = new Date(remoteState.updatedAt || stateRow.updated_at || 0).getTime();
+          const localTime = new Date(appState.updatedAt || 0).getTime();
+          if (remoteTime > localTime || (!appState.updatedAt && remoteTime >= 0)) {
             appState = {
               ...appState,
               colleges: Array.isArray(remoteState.colleges) && remoteState.colleges.length ? remoteState.colleges : appState.colleges,
@@ -1345,7 +1378,8 @@
               pendingSubmissions: Array.isArray(remoteState.pendingSubmissions) ? remoteState.pendingSubmissions : appState.pendingSubmissions,
               updatedAt: remoteState.updatedAt || stateRow.updated_at || ''
             };
-            saveState(false); populateFilters(); renderSidebar(); renderPapers(); updateAdminUI();
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch {}
+            populateFilters(); renderSidebar(); renderPapers(); updateAdminUI();
           }
         }
       } catch {}
@@ -1525,14 +1559,14 @@
     function downloadActivePaperToDevice() {
       if (!activeViewerPaper) return;
       const p = activeViewerPaper;
-      if (p.fileData) { const a = document.createElement('a'); a.href = p.fileData; a.download = p.fileName || `${p.courseCode || 'paper'}.pdf`; document.body.appendChild(a); a.click(); a.remove(); showToast('ডাউনলোড শুরু হয়েছে।'); return; }
+      const src = p.fileUrl || p.fileData;
+      if (src) { const a = document.createElement('a'); a.href = src; a.download = p.fileName || `${p.courseCode || 'paper'}.pdf`; a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove(); showToast('ডাউনলোড শুরু হয়েছে।'); return; }
       const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(p.title)}</title></head><body>${document.getElementById('viewerBody')?.innerHTML || ''}</body></html>`;
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' }); const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = `${(p.courseCode || 'question-paper').replace(/\s+/g, '-')}.html`;
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); showToast('ফাইল ডাউনলোড হয়েছে।');
     }
 
-    // Admin Login (Supabase Auth + Local Owner Fallback)
     document.getElementById('openLoginBtn').addEventListener('click', () => {
       document.getElementById('loginForm').reset();
       const err = document.getElementById('loginErrorMsg');
@@ -1553,40 +1587,21 @@
         if (supabaseClient && email) {
           const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
           if (!error && data?.session) {
-            isAdmin = true;
-            adminAuthMode = 'supabase';
-            persistLocalAdminSession(true, email);
-            updateAdminUI();
-            closeModal('loginModal');
-            showToast('Supabase অ্যাডমিন লগইন সফল।');
-            return;
+            isAdmin = true; adminAuthMode = 'supabase'; persistLocalAdminSession(true, email);
+            updateAdminUI(); closeModal('loginModal'); showToast('Supabase অ্যাডমিন লগইন সফল।'); return;
           }
           if (password === LOCAL_ADMIN_PASS) {
-            isAdmin = true;
-            adminAuthMode = 'local';
-            persistLocalAdminSession(true, email);
-            updateAdminUI();
-            closeModal('loginModal');
-            showToast('লোকাল অ্যাডমিন মোডে লগইন হয়েছে (ক্লাউড রাইট রুলস চেক করুন)।');
-            return;
+            isAdmin = true; adminAuthMode = 'local'; persistLocalAdminSession(true, email);
+            updateAdminUI(); closeModal('loginModal'); showToast('লোকাল অ্যাডমিন মোডে লগইন হয়েছে।'); return;
           }
-          if (errEl) {
-            errEl.textContent = error?.message || 'ইমেইল বা পাসওয়ার্ড সঠিক নয়।';
-            errEl.classList.remove('hidden');
-          }
+          if (errEl) { errEl.textContent = error?.message || 'ইমেইল বা পাসওয়ার্ড সঠিক নয়।'; errEl.classList.remove('hidden'); }
           return;
         }
-
         if (password === LOCAL_ADMIN_PASS) {
-          isAdmin = true;
-          adminAuthMode = 'local';
-          persistLocalAdminSession(true, email);
-          updateAdminUI();
-          closeModal('loginModal');
-          showToast('অ্যাডমিন লগইন সফল।');
+          isAdmin = true; adminAuthMode = 'local'; persistLocalAdminSession(true, email);
+          updateAdminUI(); closeModal('loginModal'); showToast('অ্যাডমিন লগইন সফল।');
         } else if (errEl) {
-          errEl.textContent = 'পাসওয়ার্ড সঠিক নয়।';
-          errEl.classList.remove('hidden');
+          errEl.textContent = 'পাসওয়ার্ড সঠিক নয়।'; errEl.classList.remove('hidden');
         }
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = 'লগইন'; }
@@ -1595,11 +1610,8 @@
 
     document.getElementById('logoutBtn').addEventListener('click', async () => {
       try { if (supabaseClient && adminAuthMode === 'supabase') await supabaseClient.auth.signOut(); } catch {}
-      isAdmin = false;
-      adminAuthMode = 'guest';
-      persistLocalAdminSession(false);
-      updateAdminUI();
-      showToast('লগআউট হয়েছে।');
+      isAdmin = false; adminAuthMode = 'guest'; persistLocalAdminSession(false);
+      updateAdminUI(); showToast('লগআউট হয়েছে।');
     });
 
     function toggleMaterialFields(prefix) {
@@ -1663,26 +1675,40 @@
       toggleMaterialFields('up'); setAdminUploadMode(p.codeSource ? 'CODE' : (p.richHtml ? 'TEXT' : 'FILE')); openModal('uploadModal');
     }
 
-    document.getElementById('uploadForm').addEventListener('submit', (e) => {
+    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
       e.preventDefault(); if (!isAdmin) return;
-      const editId = document.getElementById('editPaperId').value, existing = editId ? appState.papers.find(x => x.id === editId) : null;
-      const category = document.getElementById('upCategory').value || 'BOARD_QUESTION', isMat = !isQuestionCat(category);
-      const course = appState.courses.find(c => c.id === document.getElementById('upCourse').value) || appState.courses[0] || { id: '', code: '', name: '' };
-      const titleVal = document.getElementById('upTitle').value.trim(), richHtml = document.getElementById('upRichEditor').innerHTML.trim(), codeSource = document.getElementById('upCodeInput').value.trim(), codeLang = document.getElementById('upCodeLang').value;
-      const paper = {
-        id: existing ? existing.id : ('p-' + Date.now()), category, college: (isMat || category === 'BOARD_QUESTION') ? '' : (document.getElementById('upCollege').value || ''),
-        semId: isMat ? '' : document.getElementById('upSemester').value, dept: isMat ? '' : document.getElementById('upDept').value,
-        courseId: isMat ? '' : course.id, courseCode: isMat ? (CATEGORY_LABELS[category] || 'Material') : course.code, courseName: isMat ? titleVal : course.name,
-        year: isMat ? '' : document.getElementById('upYear').value, batch: isMat ? '' : document.getElementById('upBatch').value,
-        title: titleVal, type: adminUploadMode, fileName: adminFileName || existing?.fileName || '', fileData: adminFileData || existing?.fileData || '', fileUrl: existing?.fileUrl || '',
-        richHtml: adminUploadMode === 'TEXT' ? richHtml : '', codeSource: adminUploadMode === 'CODE' ? codeSource : '', codeLang,
-        rawQuestions: adminUploadMode === 'TEXT' ? document.getElementById('upRichEditor').innerText.split('\n').filter(Boolean) : (adminUploadMode === 'CODE' ? [codeSource] : [adminFileName || 'Uploaded File'])
-      };
-      if (existing) appState.papers = appState.papers.map(x => x.id === existing.id ? paper : x); else appState.papers.unshift(paper);
-      appState.updatedAt = new Date().toISOString(); saveState(true); renderSidebar(); renderPapers(); closeModal('uploadModal'); showToast('সংরক্ষিত হয়েছে।');
+      const btn = document.getElementById('upSubmitBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'আপলোড হচ্ছে...'; }
+      try {
+        const editId = document.getElementById('editPaperId').value, existing = editId ? appState.papers.find(x => x.id === editId) : null;
+        const category = document.getElementById('upCategory').value || 'BOARD_QUESTION', isMat = !isQuestionCat(category);
+        const course = appState.courses.find(c => c.id === document.getElementById('upCourse').value) || appState.courses[0] || { id: '', code: '', name: '' };
+        const titleVal = document.getElementById('upTitle').value.trim(), richHtml = document.getElementById('upRichEditor').innerHTML.trim(), codeSource = document.getElementById('upCodeInput').value.trim(), codeLang = document.getElementById('upCodeLang').value;
+
+        let fileUrl = existing?.fileUrl || '';
+        const fileInp = document.getElementById('upFile');
+        if (adminUploadMode === 'FILE' && fileInp?.files?.[0]) {
+          const uploadedUrl = await uploadFileToStorage(fileInp.files[0], 'papers');
+          if (uploadedUrl) fileUrl = uploadedUrl;
+        }
+
+        const paper = {
+          id: existing ? existing.id : ('p-' + Date.now()), category, college: (isMat || category === 'BOARD_QUESTION') ? '' : (document.getElementById('upCollege').value || ''),
+          semId: isMat ? '' : document.getElementById('upSemester').value, dept: isMat ? '' : document.getElementById('upDept').value,
+          courseId: isMat ? '' : course.id, courseCode: isMat ? (CATEGORY_LABELS[category] || 'Material') : course.code, courseName: isMat ? titleVal : course.name,
+          year: isMat ? '' : document.getElementById('upYear').value, batch: isMat ? '' : document.getElementById('upBatch').value,
+          title: titleVal, type: adminUploadMode, fileName: adminFileName || existing?.fileName || '', fileData: fileUrl ? '' : (adminFileData || existing?.fileData || ''), fileUrl,
+          richHtml: adminUploadMode === 'TEXT' ? richHtml : '', codeSource: adminUploadMode === 'CODE' ? codeSource : '', codeLang,
+          rawQuestions: adminUploadMode === 'TEXT' ? document.getElementById('upRichEditor').innerText.split('\n').filter(Boolean) : (adminUploadMode === 'CODE' ? [codeSource] : [adminFileName || 'Uploaded File'])
+        };
+        if (existing) appState.papers = appState.papers.map(x => x.id === existing.id ? paper : x); else appState.papers.unshift(paper);
+        saveState(true); renderSidebar(); renderPapers(); closeModal('uploadModal'); showToast('সংরক্ষিত ও সিঙ্ক হয়েছে।');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'সংরক্ষণ করুন'; }
+      }
     });
 
-    function deletePaper(id) { if (!isAdmin) return; appState.papers = appState.papers.filter(p => p.id !== id); appState.updatedAt = new Date().toISOString(); saveState(true); renderSidebar(); renderPapers(); showToast('মুছে ফেলা হয়েছে।'); }
+    function deletePaper(id) { if (!isAdmin) return; appState.papers = appState.papers.filter(p => p.id !== id); saveState(true); renderSidebar(); renderPapers(); showToast('মুছে ফেলা হয়েছে।'); }
 
     document.getElementById('openPublicUploadBtn').addEventListener('click', () => {
       document.getElementById('publicUploadForm').reset(); pubFileData = ''; pubFileName = '';
@@ -1697,22 +1723,35 @@
       toggleMaterialFields('pub'); setPublicSubmitMode('FILE'); openModal('publicUploadModal');
     });
 
-    document.getElementById('publicUploadForm').addEventListener('submit', (e) => {
+    document.getElementById('publicUploadForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const category = document.getElementById('pubCategory').value || 'BOARD_QUESTION', isMat = !isQuestionCat(category), titleVal = document.getElementById('pubTitle').value.trim();
-      const richHtml = document.getElementById('pubRichEditor').innerHTML.trim(), codeSource = document.getElementById('pubCodeInput').value.trim(), codeLang = document.getElementById('pubCodeLang').value;
-      appState.pendingSubmissions.unshift({
-        id: 'pub-' + Date.now(), submittedBy: document.getElementById('pubSubmitter').value.trim() || 'Student', category,
-        college: (isMat || category === 'BOARD_QUESTION') ? '' : (document.getElementById('pubCollege').value || ''),
-        semId: isMat ? '' : document.getElementById('pubSemester').value, dept: isMat ? '' : document.getElementById('pubDept').value,
-        year: isMat ? '' : document.getElementById('pubYear').value, batch: isMat ? '' : document.getElementById('pubBatch').value,
-        courseCode: isMat ? (CATEGORY_LABELS[category] || 'Material') : (document.getElementById('pubCourseCode').value.trim() || 'GEN'),
-        courseName: isMat ? titleVal : (document.getElementById('pubCourseName').value.trim() || 'General Course'),
-        title: titleVal, type: pubSubmitMode, fileName: pubFileName, fileData: pubFileData,
-        richHtml: pubSubmitMode === 'TEXT' ? richHtml : '', codeSource: pubSubmitMode === 'CODE' ? codeSource : '', codeLang,
-        rawQuestions: pubSubmitMode === 'TEXT' ? document.getElementById('pubRichEditor').innerText.split('\n').filter(Boolean) : (pubSubmitMode === 'CODE' ? [codeSource] : [pubFileName || 'Submitted File'])
-      });
-      appState.updatedAt = new Date().toISOString(); saveState(true); updateAdminUI(); closeModal('publicUploadModal'); showToast('সাবমিশন পেন্ডিং লিস্টে জমা হয়েছে।');
+      const btn = document.getElementById('pubSubmitBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'জমা হচ্ছে...'; }
+      try {
+        const category = document.getElementById('pubCategory').value || 'BOARD_QUESTION', isMat = !isQuestionCat(category), titleVal = document.getElementById('pubTitle').value.trim();
+        const richHtml = document.getElementById('pubRichEditor').innerHTML.trim(), codeSource = document.getElementById('pubCodeInput').value.trim(), codeLang = document.getElementById('pubCodeLang').value;
+
+        let fileUrl = '';
+        const fileInp = document.getElementById('pubFileInput');
+        if (pubSubmitMode === 'FILE' && fileInp?.files?.[0]) {
+          fileUrl = await uploadFileToStorage(fileInp.files[0], 'submissions');
+        }
+
+        appState.pendingSubmissions.unshift({
+          id: 'pub-' + Date.now(), submittedBy: document.getElementById('pubSubmitter').value.trim() || 'Student', category,
+          college: (isMat || category === 'BOARD_QUESTION') ? '' : (document.getElementById('pubCollege').value || ''),
+          semId: isMat ? '' : document.getElementById('pubSemester').value, dept: isMat ? '' : document.getElementById('pubDept').value,
+          year: isMat ? '' : document.getElementById('pubYear').value, batch: isMat ? '' : document.getElementById('pubBatch').value,
+          courseCode: isMat ? (CATEGORY_LABELS[category] || 'Material') : (document.getElementById('pubCourseCode').value.trim() || 'GEN'),
+          courseName: isMat ? titleVal : (document.getElementById('pubCourseName').value.trim() || 'General Course'),
+          title: titleVal, type: pubSubmitMode, fileName: pubFileName, fileData: fileUrl ? '' : pubFileData, fileUrl,
+          richHtml: pubSubmitMode === 'TEXT' ? richHtml : '', codeSource: pubSubmitMode === 'CODE' ? codeSource : '', codeLang,
+          rawQuestions: pubSubmitMode === 'TEXT' ? document.getElementById('pubRichEditor').innerText.split('\n').filter(Boolean) : (pubSubmitMode === 'CODE' ? [codeSource] : [pubFileName || 'Submitted File'])
+        });
+        saveState(true); updateAdminUI(); closeModal('publicUploadModal'); showToast('সাবমিশন পেন্ডিং লিস্টে জমা ও সিঙ্ক হয়েছে।');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'জমা দিন'; }
+      }
     });
 
     document.getElementById('openPendingBtn').addEventListener('click', () => { if (!isAdmin) return showToast('আগে অ্যাডমিন লগইন করুন।', 'error'); renderPendingList(); });
@@ -1725,11 +1764,11 @@
     function previewPending(id) { const item = appState.pendingSubmissions.find(x => x.id === id); if (item) openPaperViewerDirect({ ...item, courseId: 'c-pending' }); }
     function approvePending(id) {
       const item = appState.pendingSubmissions.find(x => x.id === id); if (!item) return;
-      appState.papers.unshift({ id: 'p-' + Date.now(), category: item.category || 'BOARD_QUESTION', college: item.college || '', semId: item.semId, dept: item.dept, courseId: 'c-custom', courseCode: item.courseCode, courseName: item.courseName, year: item.year, batch: item.batch, title: item.title, type: item.type || 'STRUCTURED', fileName: item.fileName || '', fileData: item.fileData || '', richHtml: item.richHtml || '', codeSource: item.codeSource || '', codeLang: item.codeLang || 'html', rawQuestions: item.rawQuestions || [] });
+      appState.papers.unshift({ id: 'p-' + Date.now(), category: item.category || 'BOARD_QUESTION', college: item.college || '', semId: item.semId, dept: item.dept, courseId: 'c-custom', courseCode: item.courseCode, courseName: item.courseName, year: item.year, batch: item.batch, title: item.title, type: item.type || 'STRUCTURED', fileName: item.fileName || '', fileData: item.fileData || '', fileUrl: item.fileUrl || '', richHtml: item.richHtml || '', codeSource: item.codeSource || '', codeLang: item.codeLang || 'html', rawQuestions: item.rawQuestions || [] });
       appState.pendingSubmissions = appState.pendingSubmissions.filter(x => x.id !== id);
-      appState.updatedAt = new Date().toISOString(); saveState(true); updateAdminUI(); renderSidebar(); renderPendingList(); showToast('অনুমোদিত হয়েছে।');
+      saveState(true); updateAdminUI(); renderSidebar(); renderPendingList(); showToast('অনুমোদিত ও সিঙ্ক হয়েছে।');
     }
-    function rejectPending(id) { appState.pendingSubmissions = appState.pendingSubmissions.filter(x => x.id !== id); appState.updatedAt = new Date().toISOString(); saveState(true); updateAdminUI(); renderPendingList(); showToast('বাতিল করা হয়েছে।'); }
+    function rejectPending(id) { appState.pendingSubmissions = appState.pendingSubmissions.filter(x => x.id !== id); saveState(true); updateAdminUI(); renderPendingList(); showToast('বাতিল করা হয়েছে।'); }
 
     document.getElementById('openManageCatsBtn').addEventListener('click', () => { if (!isAdmin) return showToast('আগে অ্যাডমিন লগইন করুন।', 'error'); renderManagerLists(); openModal('manageCatsModal'); });
     function addMetaItems() {
@@ -1740,7 +1779,7 @@
       if (yr && !appState.years.includes(yr)) appState.years.push(yr);
       if (bat && !appState.batches.includes(bat)) appState.batches.push(bat);
       ['newCollegeName', 'newDeptCode', 'newYearValue', 'newBatchValue'].forEach(id => { document.getElementById(id).value = ''; });
-      appState.updatedAt = new Date().toISOString(); saveState(true); populateFilters(); renderSidebar(); renderManagerLists(); showToast('আপডেট হয়েছে।');
+      saveState(true); populateFilters(); renderSidebar(); renderManagerLists(); showToast('আপডেট ও সিঙ্ক হয়েছে।');
     }
     function addCourseItem() {
       if (!isAdmin) return;
@@ -1748,7 +1787,7 @@
       if (!code || !name) return showToast('কোর্স কোড ও নাম দিন।', 'error');
       appState.courses.push({ id: 'c-' + Date.now(), semId: '2-2', dept: appState.departments[0]?.code || 'EEE', code, name });
       document.getElementById('newCourseCode').value = ''; document.getElementById('newCourseName').value = '';
-      appState.updatedAt = new Date().toISOString(); saveState(true); populateFilters(); renderManagerLists(); showToast('কোর্স যোগ হয়েছে।');
+      saveState(true); populateFilters(); renderManagerLists(); showToast('কোর্স যোগ হয়েছে।');
     }
     function removeMeta(type, val) {
       if (!isAdmin) return;
@@ -1757,7 +1796,7 @@
       if (type === 'year') appState.years = appState.years.filter(x => x !== val);
       if (type === 'batch') appState.batches = appState.batches.filter(x => x !== val);
       if (type === 'course') appState.courses = appState.courses.filter(x => x.id !== val);
-      appState.updatedAt = new Date().toISOString(); saveState(true); populateFilters(); renderSidebar(); renderManagerLists();
+      saveState(true); populateFilters(); renderSidebar(); renderManagerLists();
     }
     function renderManagerLists() {
       const chip = (type, label, val) => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border text-xs">${escapeHtml(label)} <button type="button" onclick="removeMeta('${type}', '${String(val).replace(/'/g, "\\'")}')" class="text-rose-500 font-bold cursor-pointer">×</button></span>`;
@@ -1770,13 +1809,22 @@
       `;
     }
 
-    document.getElementById('openBrandingBtn').addEventListener('click', () => { if (!isAdmin) return showToast('আগে অ্যাডমিন লগইন করুন।', 'error'); document.getElementById('brandTitleInput').value = brandingState.title || ''; document.getElementById('brandLogoInput').value = brandingState.logo || ''; openModal('brandingModal'); });
+    document.getElementById('openBrandingBtn').addEventListener('click', () => {
+      if (!isAdmin) return showToast('আগে অ্যাডমিন লগইন করুন।', 'error');
+      document.getElementById('brandTitleInput').value = brandingState.title || '';
+      document.getElementById('brandLogoInput').value = brandingState.logo || '';
+      openModal('brandingModal');
+    });
     document.getElementById('brandingForm').addEventListener('submit', async (e) => {
       e.preventDefault(); if (!isAdmin) return;
       brandingState.title = document.getElementById('brandTitleInput').value.trim() || 'ইঞ্জিনিয়ারিং প্রশ্ন ব্যাংক';
       const file = document.getElementById('brandLogoFile').files[0], urlVal = document.getElementById('brandLogoInput').value.trim();
-      if (file) { try { brandingState.logo = await readFileAsDataUrl(file); } catch {} } else if (urlVal) brandingState.logo = urlVal;
-      brandingState.updatedAt = new Date().toISOString(); saveBranding(true); closeModal('brandingModal'); showToast('সংরক্ষিত হয়েছে।');
+      if (file) {
+        const uploaded = await uploadFileToStorage(file, 'branding');
+        if (uploaded) brandingState.logo = uploaded;
+        else { try { brandingState.logo = await readFileAsDataUrl(file); } catch {} }
+      } else if (urlVal) brandingState.logo = urlVal;
+      saveBranding(true); closeModal('brandingModal'); showToast('সংরক্ষিত ও সিঙ্ক হয়েছে।');
     });
 
     document.getElementById('openAdsBtn').addEventListener('click', () => {
@@ -1785,23 +1833,33 @@
       document.getElementById('adsClientId').value = ads.clientId || ''; document.getElementById('adsSlotId').value = ads.slotId || '';
       document.getElementById('adsDirectLink').value = ads.directLink || ''; document.getElementById('adsGateEnabled').checked = ads.gateEnabled !== false;
       draftDirectLinks = normalizeDirectLinks(ads.directLinks); draftPosterImage = ads.posterImage || '';
-      document.getElementById('posterImageFile').value = ''; document.getElementById('posterImageUrl').value = ads.posterImage && ads.posterImage.startsWith('http') ? ads.posterImage : '';
+      document.getElementById('posterImageFile').value = '';
+      document.getElementById('posterImageUrl').value = ads.posterImage && ads.posterImage.startsWith('http') ? ads.posterImage : '';
       document.getElementById('posterTitle').value = ads.posterTitle || ''; document.getElementById('posterLink').value = ads.posterLink || '';
       const box = document.getElementById('posterPreviewBox'), img = document.getElementById('posterPreviewImg');
       if (ads.posterImage && box && img) { img.src = ads.posterImage; box.classList.remove('hidden'); } else box?.classList.add('hidden');
       renderDraftDirectLinksManager(); openModal('adsModal');
     });
 
-    document.getElementById('adsForm').addEventListener('submit', (e) => {
+    document.getElementById('adsForm').addEventListener('submit', async (e) => {
       e.preventDefault(); if (!isAdmin) return;
-      const rawPrimary = document.getElementById('adsDirectLink').value.trim(), primaryUrl = rawPrimary ? (/^https?:\/\//i.test(rawPrimary) ? rawPrimary : `https://${rawPrimary}`) : '';
-      const links = normalizeDirectLinks(draftDirectLinks);
-      if (primaryUrl && !links.some(l => l.url === primaryUrl)) links.unshift({ id: 'dl-primary', label: 'Primary Direct Link', url: primaryUrl, clicks: 0 });
-      const posterUrlInput = document.getElementById('posterImageUrl').value.trim(), finalPoster = draftPosterImage || (/^https?:\/\//i.test(posterUrlInput) ? posterUrlInput : '');
-      const rawPosterLink = document.getElementById('posterLink').value.trim(), finalPosterLink = rawPosterLink ? (/^https?:\/\//i.test(rawPosterLink) ? rawPosterLink : `https://${rawPosterLink}`) : '';
+      const primaryUrl = document.getElementById('adsDirectLink').value.trim(), links = normalizeDirectLinks(draftDirectLinks);
+      if (primaryUrl && /^https?:\/\//i.test(primaryUrl) && !links.some(l => l.url === primaryUrl)) links.unshift({ id: 'dl-primary', label: 'Primary Direct Link', url: primaryUrl, clicks: 0 });
+      const posterFile = document.getElementById('posterImageFile')?.files?.[0];
+      let finalPoster = draftPosterImage || document.getElementById('posterImageUrl').value.trim();
+      if (posterFile) {
+        const uploaded = await uploadFileToStorage(posterFile, 'posters');
+        if (uploaded) finalPoster = uploaded;
+      }
+      const finalPosterLink = document.getElementById('posterLink').value.trim();
       const prev = getAds();
-      saveAds({ clientId: document.getElementById('adsClientId').value.trim(), slotId: document.getElementById('adsSlotId').value.trim(), directLink: primaryUrl || links[0]?.url || '', directLinks: links, rotationIndex: links.length ? (prev.rotationIndex % links.length) : 0, gateEnabled: document.getElementById('adsGateEnabled').checked, posterImage: finalPoster, posterTitle: document.getElementById('posterTitle').value.trim(), posterLink: finalPosterLink, updatedAt: new Date().toISOString() }, true);
-      applyAds(); closeModal('adsModal'); showToast('Ads ও পোস্টার সংরক্ষিত হয়েছে।');
+      saveAds({
+        clientId: document.getElementById('adsClientId').value.trim(), slotId: document.getElementById('adsSlotId').value.trim(),
+        directLink: primaryUrl || links[0]?.url || '', directLinks: links, rotationIndex: links.length ? (prev.rotationIndex % links.length) : 0,
+        gateEnabled: document.getElementById('adsGateEnabled').checked, posterImage: finalPoster,
+        posterTitle: document.getElementById('posterTitle').value.trim(), posterLink: /^https?:\/\//i.test(finalPosterLink) ? finalPosterLink : ''
+      }, true);
+      applyAds(); closeModal('adsModal'); showToast('Ads ও পোস্টার সংরক্ষিত ও সিঙ্ক হয়েছে।');
     });
 
     ['categoryFilter', 'deptFilter', 'yearFilter', 'batchFilter'].forEach(id => { document.getElementById(id).addEventListener('change', () => { if (id === 'deptFilter') updateCourseFilter(); renderPapers(); }); });
@@ -1812,30 +1870,28 @@
       const localViews = Number(localStorage.getItem('qb_views') || '0');
       const setViewsUI = (v) => { const safe = Math.max(0, Number(v) || 0); localStorage.setItem('qb_views', String(safe)); const el = document.getElementById('totalViewersCount'); if (el) el.textContent = String(safe); };
       setViewsUI(localViews + 1);
-
       if (!window.supabase) return;
       try {
         supabaseClient = window.supabase.createClient(DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_KEY);
         const { data: sessionData } = await supabaseClient.auth.getSession();
         if (sessionData?.session) { isAdmin = true; adminAuthMode = 'supabase'; updateAdminUI(); }
-
-        await loadAdsFromSupabase();
-        await loadBrandingAndStateFromSupabase();
-
+        await loadAdsFromSupabase(); await loadBrandingAndStateFromSupabase();
         supabaseClient.channel('site-sync-live')
           .on('postgres_changes', { event: '*', schema: 'public', table: 'site_ads', filter: 'id=eq.global' }, () => loadAdsFromSupabase())
           .on('postgres_changes', { event: '*', schema: 'public', table: SYNC_TABLE }, (payload) => {
             const k = payload?.new?.key || payload?.old?.key;
             if (k === 'ads') loadAdsFromSupabase();
             if (k === 'branding' || k === 'portal_state') loadBrandingAndStateFromSupabase();
-          })
-          .subscribe();
+          }).subscribe((status) => {
+            if (status === 'SUBSCRIBED') console.info('Supabase Realtime channel SUBSCRIBED');
+          });
 
-        const { data: rows } = await supabaseClient.from('papers').select('*').order('created_at', { ascending: false });
-        if (Array.isArray(rows) && rows.length) {
-          appState.papers = rows.map(r => ({ id: r.id, category: r.category || 'BOARD_QUESTION', college: r.college || '', title: r.title, semId: r.sem_id, dept: r.department, courseId: r.course_id, courseCode: r.course_code, courseName: r.course_name, year: String(r.exam_year), batch: r.batch, type: r.type || 'STRUCTURED', fileName: r.file_name || '', fileUrl: r.file_url || '', codeSource: r.code_source || '', rawQuestions: Array.isArray(r.questions) ? r.questions : [] }));
-          renderSidebar(); renderPapers();
-        }
+        clearInterval(pollingTimer);
+        pollingTimer = setInterval(async () => {
+          if (document.hidden) return;
+          await loadAdsFromSupabase();
+          await loadBrandingAndStateFromSupabase();
+        }, 25000);
 
         const { data: statRow, error: statErr } = await supabaseClient.from('site_stats').select('total_views').eq('id', 'global').maybeSingle();
         if (!statErr) {
@@ -1844,27 +1900,19 @@
           setViewsUI(nextGlobal);
           supabaseClient.channel('site-stats-live').on('postgres_changes', { event: '*', schema: 'public', table: 'site_stats', filter: 'id=eq.global' }, payload => { const v = Number(payload.new?.total_views); if (!Number.isNaN(v) && v >= 0) setViewsUI(v); }).subscribe();
         }
-
         const tabId = 'u-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
         const pres = supabaseClient.channel('online-presence', { config: { presence: { key: tabId } } });
         pres.on('presence', { event: 'sync' }, () => { const count = Math.max(1, Object.keys(pres.presenceState()).length); const el = document.getElementById('onlineUsersCount'); if (el) el.textContent = String(count); });
         pres.subscribe(async (status) => { if (status === 'SUBSCRIBED') await pres.track({ online_at: new Date().toISOString() }); });
-      } catch {}
+      } catch (err) {
+        console.warn('Supabase init error:', err);
+      }
     }
 
     function bootPortal() {
-      restoreLocalAdminSession();
-      applyBranding();
-      populateFilters();
-      renderSidebar();
-      renderPapers();
-      updateAdminUI();
-      applyAds();
-      initSupabase();
+      restoreLocalAdminSession(); applyBranding(); populateFilters(); renderSidebar(); renderPapers(); updateAdminUI(); applyAds(); initSupabase();
     }
-
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootPortal);
-    else bootPortal();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootPortal); else bootPortal();
   </script>
 </body>
 </html>
