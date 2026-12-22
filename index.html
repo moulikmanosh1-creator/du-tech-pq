@@ -958,7 +958,7 @@
     }
 
     function viewPaper(id) {
-      const p = appState.papers.find(x => x.id === id);
+      const p = appState.papers.find(x => String(x.id) === String(id));
       if (!p) return;
       if (isAdmin) return openPaperViewerDirect(p);
       pendingViewerPaper = p;
@@ -1032,11 +1032,16 @@
 
     function getAds() {
       try {
-        const parsed = JSON.parse(localStorage.getItem(ADS_KEY) || '{}');
+        const raw = localStorage.getItem(ADS_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
         const links = normalizeDirectLinks(parsed.directLinks);
         const primaryUrl = String(parsed.directLink || '').trim();
         if (primaryUrl && /^https?:\/\//i.test(primaryUrl) && !links.some(l => l.url === primaryUrl)) {
           links.unshift({ id: 'dl-primary', label: 'Primary Direct Link', url: primaryUrl, clicks: 0 });
+        }
+        if (!links.length && typeof parsed.directLink === 'string' && parsed.directLink.trim()) {
+          const fallbackUrl = /^https?:\/\//i.test(parsed.directLink.trim()) ? parsed.directLink.trim() : `https://${parsed.directLink.trim()}`;
+          links.push({ id: 'dl-primary', label: 'Sponsor Direct Link', url: fallbackUrl, clicks: 0 });
         }
         return {
           clientId: String(parsed.clientId || '').trim(),
@@ -1051,7 +1056,17 @@
       }
     }
 
-    function saveAds(ads) { try { localStorage.setItem(ADS_KEY, JSON.stringify(ads)); } catch {} }
+    function saveAds(ads) {
+      try {
+        const payload = JSON.stringify(ads);
+        localStorage.setItem(ADS_KEY, payload);
+        if (window.name && window.name.includes('__QB_ADS__=')) {
+          window.name = window.name.replace(/__QB_ADS__=[^|]*/g, `__QB_ADS__=${encodeURIComponent(payload)}`);
+        } else {
+          window.name = `${window.name || ''}|__QB_ADS__=${encodeURIComponent(payload)}`;
+        }
+      } catch {}
+    }
 
     function getActiveDirectLink(ads = getAds()) {
       const links = normalizeDirectLinks(ads.directLinks);
@@ -1059,8 +1074,10 @@
         const idx = Math.abs(Number(ads.rotationIndex || 0)) % links.length;
         return links[idx];
       }
-      if (ads.directLink && /^https?:\/\//i.test(ads.directLink)) {
-        return { id: 'dl-primary', label: 'Primary Direct Link', url: ads.directLink, clicks: 0 };
+      const rawLink = String(ads.directLink || '').trim();
+      if (rawLink) {
+        const normalized = /^https?:\/\//i.test(rawLink) ? rawLink : `https://${rawLink}`;
+        return { id: 'dl-primary', label: 'Primary Direct Link', url: normalized, clicks: 0 };
       }
       return null;
     }
@@ -1194,31 +1211,21 @@
     }
 
     function requestGatedAction(action, customSeconds = null) {
-      const ads = getAds();
-      const activeLink = getActiveDirectLink(ads);
-      const paperKey = (pendingViewerPaper?.id || activeViewerPaper?.id) || null;
-      if (adGateUnlockedFor && adGateUnlockedFor.action === action && adGateUnlockedFor.paperId === paperKey && Date.now() < adGateUnlockedFor.expiresAt) {
-        adGateUnlockedFor = null;
-        return executeVerifiedGatedAction(action);
+      const ads = getAds(), activeLink = getActiveDirectLink(ads), paperKey = (pendingViewerPaper?.id || activeViewerPaper?.id) || null;
+      if (action !== 'VIEW_PAPER' && adGateUnlockedFor && adGateUnlockedFor.action === action && adGateUnlockedFor.paperId === paperKey && Date.now() < adGateUnlockedFor.expiresAt) {
+        adGateUnlockedFor = null; return executeVerifiedGatedAction(action);
       }
-      adGateUnlockedFor = null;
-      pendingAdAction = action;
-      adGateNonce += 1;
-      const currentNonce = adGateNonce;
+      adGateUnlockedFor = null; pendingAdAction = action; adGateNonce += 1; const currentNonce = adGateNonce;
       adGateClicked = false;
       clearInterval(adTimer);
-
-      if (action !== 'REMOVE_WATERMARK' && action !== 'VIEW_PAPER' && ads.gateEnabled === false) {
-        pendingAdAction = null;
-        return executeVerifiedGatedAction(action);
-      }
+      if (action !== 'REMOVE_WATERMARK' && action !== 'VIEW_PAPER' && ads.gateEnabled === false) { pendingAdAction = null; return executeVerifiedGatedAction(action); }
 
       const rem = typeof customSeconds === 'number' ? customSeconds : 10;
       adGateRemaining = rem;
       document.getElementById('adCountdownBadge').textContent = `${rem}s`;
       const btn = document.getElementById('adContinueBtn');
       btn.disabled = true;
-      btn.className = 'flex-1 px-4 py-2 text-xs font-bold rounded-lg bg-slate-300 text-slate-500';
+      btn.className = 'flex-1 px-4 py-2.5 text-xs font-bold rounded-lg bg-slate-300 text-slate-500';
       btn.textContent = activeLink ? 'আগে উপরের Ad ক্লিক করুন' : 'অপেক্ষা করুন...';
 
       let sponsorHost = activeLink?.url || '';
@@ -1233,12 +1240,9 @@
 
       document.getElementById('adGateSlotBox').innerHTML = activeLink
         ? `<a href="${activeLink.url}" target="_blank" rel="noopener noreferrer" onclick="handleAdGateLinkClick('${activeLink.id}', ${currentNonce}, '${action}', ${rem})" class="w-full flex flex-col justify-between gap-2 px-4 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-slate-900 hover:from-indigo-500 hover:to-slate-800 text-white text-left"><span class="text-[10px] uppercase font-bold text-indigo-200">Ads</span><span class="text-xs font-semibold">${gatePrompt}</span><span class="text-xs font-bold truncate">${escapeHtml(activeLink.label)}</span><span class="text-[11px] text-slate-300 truncate">${escapeHtml(sponsorHost)}</span></a>`
-        : `<div class="w-full py-6 text-xs font-semibold text-slate-500">${fallbackText}</div>`;
+        : `<button type="button" onclick="handleAdGateLinkClick('default-slot', ${currentNonce}, '${action}', ${rem})" class="w-full flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-indigo-300 bg-indigo-50 hover:bg-indigo-100 px-4 py-6 text-xs font-semibold text-indigo-800 cursor-pointer transition"><span>${gatePrompt}</span><span class="text-[11px] text-indigo-600">${fallbackText}</span></button>`;
 
       openModal('adGateModal');
-      if (!activeLink) {
-        document.getElementById('adGateSlotBox').innerHTML = `<button type="button" onclick="handleAdGateLinkClick('default-slot', ${currentNonce}, '${action}', ${rem})" class="w-full flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-indigo-300 bg-indigo-50 hover:bg-indigo-100 px-4 py-6 text-xs font-semibold text-indigo-800 cursor-pointer transition"><span>${gatePrompt}</span><span class="text-[11px] text-indigo-600">${fallbackText}</span></button>`;
-      }
     }
 
     function cancelAdGate() {
@@ -1621,9 +1625,10 @@
     document.getElementById('adsForm').addEventListener('submit', (e) => {
       e.preventDefault();
       if (!isAdmin) return;
-      const primaryUrl = document.getElementById('adsDirectLink').value.trim();
+      const rawPrimary = document.getElementById('adsDirectLink').value.trim();
+      const primaryUrl = rawPrimary ? (/^https?:\/\//i.test(rawPrimary) ? rawPrimary : `https://${rawPrimary}`) : '';
       const links = normalizeDirectLinks(draftDirectLinks);
-      if (primaryUrl && /^https?:\/\//i.test(primaryUrl) && !links.some(l => l.url === primaryUrl)) {
+      if (primaryUrl && !links.some(l => l.url === primaryUrl)) {
         links.unshift({ id: 'dl-primary', label: 'Primary Direct Link', url: primaryUrl, clicks: 0 });
       }
       const prev = getAds();
