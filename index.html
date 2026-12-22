@@ -592,6 +592,8 @@
     const ADMIN_SESSION_KEY = 'eng_qbank_admin_session_v1';
     const LOCAL_ADMIN_PASS = 'admin123';
     const STORAGE_BUCKET = 'question-files';
+    const VIEW_COUNTED_KEY = 'qb_view_counted_v1';
+    const VIEW_DAY_KEY = 'qb_view_counted_day_v1';
 
     const SEMESTERS = [
       { id: '1-1', year: 1, yearLabel: '১ম বর্ষ', semLabel: '১ম সেমিস্টার' },
@@ -1874,8 +1876,31 @@
 
     async function initSupabase() {
       const localViews = Number(localStorage.getItem('qb_views') || '0');
-      const setViewsUI = (v) => { const safe = Math.max(0, Number(v) || 0); localStorage.setItem('qb_views', String(safe)); const el = document.getElementById('totalViewersCount'); if (el) el.textContent = String(safe); };
-      setViewsUI(localViews + 1);
+      const todayKey = new Date().toISOString().slice(0, 10);
+      let hasCountedThisSession = false;
+      let hasCountedToday = false;
+      try {
+        hasCountedThisSession = sessionStorage.getItem(VIEW_COUNTED_KEY) === '1';
+      } catch {}
+      try {
+        hasCountedToday = localStorage.getItem(VIEW_DAY_KEY) === todayKey;
+      } catch {}
+      const shouldIncrementView = !hasCountedThisSession && !hasCountedToday;
+
+      const setViewsUI = (v) => {
+        const safe = Math.max(0, Number(v) || 0);
+        try { localStorage.setItem('qb_views', String(safe)); } catch {}
+        const el = document.getElementById('totalViewersCount');
+        if (el) el.textContent = String(safe);
+      };
+
+      const initialViews = shouldIncrementView ? localViews + 1 : localViews;
+      setViewsUI(initialViews);
+      if (shouldIncrementView) {
+        try { sessionStorage.setItem(VIEW_COUNTED_KEY, '1'); } catch {}
+        try { localStorage.setItem(VIEW_DAY_KEY, todayKey); } catch {}
+      }
+
       if (!window.supabase) return;
       try {
         supabaseClient = window.supabase.createClient(DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_KEY);
@@ -1901,9 +1926,14 @@
 
         const { data: statRow, error: statErr } = await supabaseClient.from('site_stats').select('total_views').eq('id', 'global').maybeSingle();
         if (!statErr) {
-          const nextGlobal = Math.max(Number(localStorage.getItem('qb_views') || '0'), Number(statRow?.total_views || 0) + 1);
-          await supabaseClient.from('site_stats').upsert({ id: 'global', total_views: nextGlobal, updated_at: new Date().toISOString() }, { onConflict: 'id' });
-          setViewsUI(nextGlobal);
+          const remoteViews = Number(statRow?.total_views || 0);
+          if (shouldIncrementView) {
+            const nextGlobal = Math.max(Number(localStorage.getItem('qb_views') || '0'), remoteViews + 1);
+            await supabaseClient.from('site_stats').upsert({ id: 'global', total_views: nextGlobal, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+            setViewsUI(nextGlobal);
+          } else {
+            setViewsUI(Math.max(Number(localStorage.getItem('qb_views') || '0'), remoteViews));
+          }
           supabaseClient.channel('site-stats-live').on('postgres_changes', { event: '*', schema: 'public', table: 'site_stats', filter: 'id=eq.global' }, payload => { const v = Number(payload.new?.total_views); if (!Number.isNaN(v) && v >= 0) setViewsUI(v); }).subscribe();
         }
         const tabId = 'u-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
