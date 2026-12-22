@@ -1102,8 +1102,16 @@
       }
 
       if (status) status.textContent = 'Ads';
-      box.className = 'w-full min-h-[104px] sm:min-h-[96px] rounded-xl border border-dashed border-slate-300 bg-slate-50 flex items-center justify-center text-xs text-slate-500 px-3 text-center overflow-hidden';
-      box.innerHTML = 'Ads';
+      box.className = 'w-full min-h-[104px] sm:min-h-[96px] rounded-xl overflow-hidden';
+      box.innerHTML = `<button type="button" onclick="openAdsOrFallbackInfo()" class="w-full min-h-[104px] sm:min-h-[96px] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 px-4 py-3 rounded-xl border border-dashed border-indigo-300 bg-gradient-to-r from-indigo-50 via-white to-sky-50 text-left cursor-pointer transition hover:border-indigo-400"><div class="space-y-0.5 min-w-0 flex-1"><div class="text-[10px] uppercase tracking-wider text-indigo-600 font-bold">Ads Slot • Mobile Ready</div><div class="text-xs sm:text-sm font-bold text-slate-800">বিজ্ঞাপন / Direct Link সেট করা নেই</div><div class="text-[11px] text-slate-500">অ্যাডমিন থেকে Ads সেভ করলে এই ডিভাইসেও ব্যানার ও Ad Gate দেখাবে</div></div><span class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold text-xs shrink-0">Ads Info</span></button>`;
+    }
+
+    function openAdsOrFallbackInfo() {
+      if (isAdmin) {
+        document.getElementById('openAdsBtn')?.click();
+        return;
+      }
+      showToast('এই ব্রাউজারে এখনো কোনো Direct Link বা AdSense সেট করা হয়নি।');
     }
 
     function renderDraftDirectLinksManager() {
