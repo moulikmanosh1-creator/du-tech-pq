@@ -24,7 +24,6 @@
       box-shadow: 0 12px 35px rgba(15, 23, 42, 0.16);
       position: relative;
       overflow: hidden;
-      border-radius: 12px;
     }
     .watermark-layer {
       position: absolute;
@@ -38,17 +37,18 @@
       opacity: 0.08;
       transform: rotate(-24deg) scale(1.15);
       user-select: none;
-      z-index: 20;
-    }
-    .pdf-page-canvas {
-      display: block;
-      margin: 0 auto;
-      border-radius: 8px;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
-      background: #ffffff;
     }
     .rich-editor ul { list-style: disc; padding-left: 1.4rem; }
     .rich-editor ol { list-style: decimal; padding-left: 1.4rem; }
+    .pdf-page-canvas {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+      background: #fff;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+      border-radius: 6px;
+    }
     @media print {
       body * { visibility: hidden !important; }
       #printArea, #printArea * { visibility: visible !important; }
@@ -83,9 +83,6 @@
           <span class="text-slate-600">|</span>
           <span class="text-sky-300"><span id="totalViewersCount">0</span> Views</span>
         </div>
-        <button id="headerResetViewsBtn" type="button" onclick="resetViewsGlobal()" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-600 hover:bg-rose-500 text-white cursor-pointer transition" title="সব ডিভাইসে Views রিসেট করুন">
-          Reset Views
-        </button>
       </div>
     </div>
   </header>
@@ -128,9 +125,6 @@
             </button>
             <button id="openAdsBtn" type="button" onclick="closeMobileSidebar();" class="text-xs font-medium px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 cursor-pointer">Ads</button>
           </div>
-          <button type="button" onclick="resetViewsGlobal(); closeMobileSidebar();" class="w-full text-xs font-semibold px-3 py-2 rounded-lg bg-amber-900/90 hover:bg-amber-800 text-amber-100 cursor-pointer">
-            সব ডিভাইসে Views রিসেট
-          </button>
           <button id="logoutBtn" type="button" onclick="closeMobileSidebar();" class="w-full text-xs font-semibold px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">লগআউট</button>
         </div>
       </div>
@@ -698,7 +692,6 @@
     let isAdmin = false;
     let adminAuthMode = 'guest';
     let supabaseClient = null;
-    let syncChannel = null;
     let pollingTimer = null;
     let lastKnownResetAt = localStorage.getItem(VIEW_RESET_AT_KEY) || '';
     let activeSemId = 'ALL';
@@ -887,17 +880,12 @@
       const adminCtrls = document.getElementById('adminControls');
       adminCtrls?.classList.toggle('hidden', !isAdmin);
       adminCtrls?.classList.toggle('flex', isAdmin);
-      const headerResetBtn = document.getElementById('headerResetViewsBtn');
-      if (headerResetBtn) {
-        headerResetBtn.classList.toggle('hidden', !isAdmin);
-        headerResetBtn.classList.toggle('sm:inline-flex', isAdmin);
-      }
       const badge = document.getElementById('pendingBadgeCount');
       if (badge) badge.textContent = String(appState.pendingSubmissions.length);
       renderPapers();
     }
 
-    // Cross-device real-time Views Reset
+    // Cross-device Views Reset
     function setViewsLocalOnly(views, resetAt = '') {
       const safe = Math.max(0, Number(views) || 0);
       try { localStorage.setItem('qb_views', String(safe)); } catch {}
@@ -928,6 +916,9 @@
 
     async function resetViewsGlobal() {
       if (!isAdmin) return showToast('আগে অ্যাডমিন লগইন করুন।', 'error');
+      const ok = window.confirm('সব ডিভাইস থেকে রিয়েল-টাইম Views রিসেট করে 0 করতে চান?');
+      if (!ok) return;
+
       const resetAt = new Date().toISOString();
       setViewsLocalOnly(0, resetAt);
 
@@ -945,13 +936,12 @@
             .from(SYNC_TABLE)
             .upsert({ key: 'views_reset', payload: { total_views: 0, reset_at: resetAt }, updated_at: resetAt }, { onConflict: 'key' });
 
-          if (syncChannel) {
-            await syncChannel.send({
-              type: 'broadcast',
-              event: 'views_reset',
-              payload: { total_views: 0, reset_at: resetAt }
-            });
-          }
+          const ch = supabaseClient.channel('site-sync-live');
+          await ch.send({
+            type: 'broadcast',
+            event: 'views_reset',
+            payload: { total_views: 0, reset_at: resetAt }
+          });
         } catch (err) {
           console.warn('Reset views sync warning:', err);
         }
@@ -1205,16 +1195,10 @@
       const empty = document.getElementById('emptyState');
       if (!list.length) { grid.innerHTML = ''; empty.classList.remove('hidden'); return; }
       empty.classList.add('hidden');
-      grid.innerHTML = list.map(p => {
-        const kind = detectFileKind(p);
-        const badge = kind === 'PDF' ? 'PDF' : (kind === 'IMAGE' ? 'IMAGE' : (p.type || 'DOC'));
-        return `
+      grid.innerHTML = list.map(p => `
         <article class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between gap-2 text-xs font-bold text-indigo-600">
-              <span class="truncate">${CATEGORY_LABELS[p.category || 'BOARD_QUESTION'] || 'প্রশ্ন'} • ${p.college ? escapeHtml(p.college) + ' • ' : ''}${escapeHtml(p.dept)} • Sem ${escapeHtml(p.semId)} • ${escapeHtml(p.year)}</span>
-              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] shrink-0">${escapeHtml(badge)}</span>
-            </div>
+            <div class="text-xs font-bold text-indigo-600">${CATEGORY_LABELS[p.category || 'BOARD_QUESTION'] || 'প্রশ্ন'} • ${p.college ? escapeHtml(p.college) + ' • ' : ''}${escapeHtml(p.dept)} • Sem ${escapeHtml(p.semId)} • ${escapeHtml(p.year)}</div>
             <h3 class="text-sm font-bold text-slate-900 mt-1">${escapeHtml(p.courseCode)}: ${escapeHtml(p.courseName)}</h3>
             <p class="text-xs text-slate-500 mt-1">${escapeHtml(p.title)}</p>
           </div>
@@ -1224,8 +1208,7 @@
             ${isAdmin ? `<button type="button" onclick="deletePaper('${p.id}')" class="text-xs font-semibold px-3 py-2 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white cursor-pointer">মুছুন</button>` : ''}
           </div>
         </article>
-      `;
-      }).join('');
+      `).join('');
     }
 
     function viewPaper(id) {
@@ -2136,7 +2119,7 @@
         if (sessionData?.session) { isAdmin = true; adminAuthMode = 'supabase'; updateAdminUI(); }
         await loadAdsFromSupabase(); await loadBrandingAndStateFromSupabase();
 
-        syncChannel = supabaseClient.channel('site-sync-live')
+        supabaseClient.channel('site-sync-live')
           .on('postgres_changes', { event: '*', schema: 'public', table: 'site_ads', filter: 'id=eq.global' }, () => loadAdsFromSupabase())
           .on('postgres_changes', { event: '*', schema: 'public', table: SYNC_TABLE }, (payload) => {
             const k = payload?.new?.key || payload?.old?.key;
