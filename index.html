@@ -151,7 +151,7 @@
       <!-- Ads Slot -->
       <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
         <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2">
-          <span>Sponsored / Google AdSense</span>
+          <span>Ads</span>
           <span id="adsStatusLabel">Slot Ready</span>
         </div>
         <div id="adsSlotBox" class="w-full min-h-[76px] rounded-xl bg-slate-50 border border-dashed border-slate-300 flex items-stretch justify-center text-xs text-slate-500 p-2 sm:p-3 text-center">
@@ -1394,15 +1394,15 @@
         try { hostLabel = new URL(activeLink.url).hostname; } catch {}
         label.textContent = totalClicks ? `Direct Link • ${totalClicks} clicks` : 'Direct Link Active';
         box.className = 'w-full min-h-[76px] rounded-xl flex items-stretch justify-center';
-        box.innerHTML = `<a href="${activeLink.url}" target="_blank" rel="noopener noreferrer" onclick="recordDirectLinkClick('${activeLink.id}')" class="w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-4 sm:px-5 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-slate-900 hover:from-indigo-500 hover:to-slate-800 text-white shadow-sm transition text-left"><div class="min-w-0 flex-1"><div class="text-[11px] uppercase tracking-wider text-indigo-200 font-bold">Sponsored Direct Link</div><div class="text-sm sm:text-base font-bold truncate">${activeLink.label}</div><div class="text-[11px] text-slate-300 truncate">${hostLabel}</div></div><span class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white text-slate-900 font-bold text-xs">Sponsor Link খুলুন ↗</span></a>`;
+        box.innerHTML = `<a href="${activeLink.url}" target="_blank" rel="noopener noreferrer" onclick="recordDirectLinkClick('${activeLink.id}')" class="w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-4 sm:px-5 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-slate-900 hover:from-indigo-500 hover:to-slate-800 text-white shadow-sm transition text-left"><div class="min-w-0 flex-1"><div class="text-[11px] uppercase tracking-wider text-indigo-200 font-bold">Ads</div><div class="text-sm sm:text-base font-bold truncate">${activeLink.label}</div><div class="text-[11px] text-slate-300 truncate">${hostLabel}</div></div><span class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white text-slate-900 font-bold text-xs">খুলুন ↗</span></a>`;
       } else if (ads.clientId && ads.slotId) {
         label.textContent = 'AdSense Ready';
         box.className = 'w-full min-h-[76px] rounded-xl bg-slate-50 border border-dashed border-slate-300 flex items-center justify-center text-xs text-slate-500 p-3 text-center';
-        box.textContent = `AdSense: ${ads.clientId} / ${ads.slotId}`;
+        box.textContent = 'Ads';
       } else {
         label.textContent = 'Slot Ready';
         box.className = 'w-full min-h-[76px] rounded-xl bg-slate-50 border border-dashed border-slate-300 flex items-center justify-center text-xs text-slate-500 p-3 text-center';
-        box.textContent = 'Ads বাটন থেকে Google AdSense বা Direct Link সেট করলে এখানে দেখাবে।';
+        box.textContent = 'Ads';
       }
     }
     document.getElementById('openAdsBtn').addEventListener('click', () => {
