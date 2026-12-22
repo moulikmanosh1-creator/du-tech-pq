@@ -569,7 +569,7 @@
     let viewerWatermark = true;
     let pendingAdAction = null;
     let adTimer = null;
-
+    let adDurationSeconds = 10;
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch {}
     }
@@ -864,8 +864,19 @@
     }
 
     function toggleViewerWatermark() {
-      viewerWatermark = !viewerWatermark;
-      document.querySelector('#viewerBody .a4-paper')?.classList.toggle('watermark-as', viewerWatermark);
+      if (!viewerWatermark) {
+        viewerWatermark = true;
+        document.querySelector('#viewerBody .a4-paper')?.classList.toggle('watermark-as', viewerWatermark);
+        showToast('Watermark চালু করা হয়েছে।');
+        return;
+      }
+      if (isAdmin) {
+        viewerWatermark = false;
+        document.querySelector('#viewerBody .a4-paper')?.classList.toggle('watermark-as', viewerWatermark);
+        showToast('অ্যাডমিন হিসেবে Watermark বন্ধ করা হয়েছে।');
+        return;
+      }
+      requestGatedAction('REMOVE_WATERMARK', 20);
     }
 
     async function deletePaper(id) {
@@ -1356,35 +1367,43 @@
         directLink: document.getElementById('adsDirectLink').value.trim(),
         gateEnabled: document.getElementById('adsGateEnabled').checked
       }));
-      applyAds(); closeModal('adsModal'); showToast('Ads সংরক্ষিত হয়েছে!');
+      applyAds();
+      closeModal('adsModal');
+      showToast('Ads সেটিংস সংরক্ষিত হয়েছে!');
     });
-
-    function requestGatedAction(action) {
+    function requestGatedAction(action, customSeconds = null) {
       const ads = getAds();
       pendingAdAction = action;
-      if (ads.gateEnabled === false) return completeAdGate();
-      let rem = 10;
+      if (action !== 'REMOVE_WATERMARK' && ads.gateEnabled === false) return completeAdGate();
+      let rem = typeof customSeconds === 'number' ? customSeconds : 10;
+      adDurationSeconds = rem;
       const badge = document.getElementById('adCountdownBadge');
       const btn = document.getElementById('adContinueBtn');
+      badge.textContent = `${rem}s`;
+      btn.textContent = action === 'REMOVE_WATERMARK' ? `Watermark সরাতে ${rem}s অপেক্ষা করুন...` : 'অপেক্ষা করুন...';
       document.getElementById('adGateSlotBox').innerHTML = ads.directLink
-        ? `<a href="${ads.directLink}" target="_blank" class="text-indigo-600 font-bold underline">Sponsor Link খুলুন</a>`
-        : 'Sponsor Ad Gate (10s)';
+        ? `<div class="space-y-1"><div class="font-semibold text-slate-800">${action === 'REMOVE_WATERMARK' ? 'Watermark রিমুভ করতে ২০ সেকেন্ডের Sponsor Ad দেখুন' : 'Sponsor Ad'}</div><a href="${ads.directLink}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 font-bold underline">Sponsor Link খুলুন</a></div>`
+        : (action === 'REMOVE_WATERMARK' ? 'Watermark রিমুভ করতে ২০ সেকেন্ডের Sponsor Ad দেখুন' : 'Sponsor Ad Gate (10s)');
       btn.disabled = true; btn.className = 'flex-1 px-4 py-2 text-xs font-bold rounded-lg bg-slate-300 text-slate-500';
       openModal('adGateModal');
       clearInterval(adTimer);
       adTimer = setInterval(() => {
-        rem -= 1; badge.textContent = `${rem}s`;
+        rem -= 1; badge.textContent = `${Math.max(0, rem)}s`;
         if (rem <= 0) {
           clearInterval(adTimer); btn.disabled = false;
           btn.className = 'flex-1 px-4 py-2 text-xs font-bold rounded-lg bg-emerald-600 text-white cursor-pointer';
-          btn.textContent = 'এখন চালিয়ে যান';
+          btn.textContent = action === 'REMOVE_WATERMARK' ? 'এখন Watermark রিমুভ করুন' : 'এখন চালিয়ে যান';
         }
       }, 1000);
     }
     function cancelAdGate() { clearInterval(adTimer); pendingAdAction = null; closeModal('adGateModal'); }
     function completeAdGate() {
       clearInterval(adTimer); const act = pendingAdAction; pendingAdAction = null; closeModal('adGateModal');
-      if (act === 'DOWNLOAD' && activeViewerPaper?.fileUrl) {
+      if (act === 'REMOVE_WATERMARK') {
+        viewerWatermark = false;
+        document.querySelector('#viewerBody .a4-paper')?.classList.toggle('watermark-as', viewerWatermark);
+        showToast('২০ সেকেন্ডের অ্যাড শেষে Watermark রিমুভ হয়েছে।');
+      } else if (act === 'DOWNLOAD' && activeViewerPaper?.fileUrl) {
         const a = document.createElement('a'); a.href = activeViewerPaper.fileUrl; a.download = activeViewerPaper.fileName || 'paper.pdf'; a.click();
       } else window.print();
     }
@@ -1415,24 +1434,53 @@
           renderSidebar(); renderPapers();
         }
 
-        const nextViews = Number(localStorage.getItem('qb_views') || '1280') + 1;
-        localStorage.setItem('qb_views', String(nextViews));
-        document.getElementById('totalViewersCount').textContent = String(nextViews);
+        // Real-time total views via Supabase site_stats + Realtime channel
+        let currentViews = 0;
+        const viewsEl = document.getElementById('totalViewersCount');
+        const setViewsText = (val) => {
+          currentViews = Math.max(0, Number(val) || 0);
+          if (viewsEl) viewsEl.textContent = String(currentViews);
+        };
 
         try {
-          await supabaseClient.from('site_stats').upsert({ id: 'global', total_views: nextViews, updated_at: new Date().toISOString() });
+          const { data: statRow } = await supabaseClient
+            .from('site_stats')
+            .select('total_views')
+            .eq('id', 'global')
+            .maybeSingle();
+
+          const baseViews = statRow?.total_views != null ? Number(statRow.total_views) : 0;
+          const sessionKey = 'qb_counted_session_v1';
+          if (!sessionStorage.getItem(sessionKey)) {
+            sessionStorage.setItem(sessionKey, '1');
+            const nextViews = baseViews + 1;
+            const { data: upserted } = await supabaseClient
+              .from('site_stats')
+              .upsert({ id: 'global', total_views: nextViews, updated_at: new Date().toISOString() }, { onConflict: 'id' })
+              .select('total_views')
+              .single();
+            setViewsText(upserted?.total_views ?? nextViews);
+          } else {
+            setViewsText(baseViews);
+          }
+
           supabaseClient.channel('site-stats-live')
             .on('postgres_changes', { event: '*', schema: 'public', table: 'site_stats', filter: 'id=eq.global' }, payload => {
-              if (payload.new?.total_views != null) document.getElementById('totalViewersCount').textContent = String(payload.new.total_views);
+              if (payload.new?.total_views != null) setViewsText(payload.new.total_views);
             })
             .subscribe();
-        } catch {}
+        } catch {
+          const fallbackViews = Number(localStorage.getItem('qb_views_fallback') || '0') + 1;
+          localStorage.setItem('qb_views_fallback', String(fallbackViews));
+          setViewsText(fallbackViews);
+        }
 
         try {
-          const pres = supabaseClient.channel('online-presence', { config: { presence: { key: 'u-' + Date.now() } } });
+          const pres = supabaseClient.channel('online-presence', { config: { presence: { key: 'u-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6) } } });
           pres.on('presence', { event: 'sync' }, () => {
-            const count = Math.max(1, Object.keys(pres.presenceState()).length);
-            document.getElementById('onlineUsersCount').textContent = String(count);
+            const state = pres.presenceState();
+            const count = Object.values(state).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 1), 0);
+            document.getElementById('onlineUsersCount').textContent = String(Math.max(1, count));
           }).subscribe(async st => {
             if (st === 'SUBSCRIBED') await pres.track({ at: new Date().toISOString() });
           });
