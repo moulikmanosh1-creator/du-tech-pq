@@ -1389,8 +1389,10 @@
       const ads = getAds(), box = document.getElementById('adsSlotBox'), label = document.getElementById('adsStatusLabel'), activeLink = getActiveDirectLink(ads);
       const totalClicks = (ads.directLinks || []).reduce((sum, x) => sum + Number(x.clicks || 0), 0);
       if (activeLink) {
+        let hostLabel = activeLink.url;
+        try { hostLabel = new URL(activeLink.url).hostname; } catch {}
         label.textContent = totalClicks ? `Direct Link • ${totalClicks} clicks` : 'Direct Link Active';
-        box.innerHTML = `<a href="${activeLink.url}" target="_blank" rel="noopener noreferrer" onclick="recordDirectLinkClick('${activeLink.id}')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs shadow-sm"><span>${activeLink.label}</span><span class="underline">Sponsor Link খুলুন ↗</span></a>`;
+        box.innerHTML = `<a href="${activeLink.url}" target="_blank" rel="noopener noreferrer" onclick="recordDirectLinkClick('${activeLink.id}')" class="w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-5 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-slate-900 hover:from-indigo-500 hover:to-slate-800 text-white shadow-sm transition text-left"><div class="min-w-0"><div class="text-[11px] uppercase tracking-wider text-indigo-200 font-bold">Sponsored Direct Link</div><div class="text-sm sm:text-base font-bold truncate">${activeLink.label}</div><div class="text-[11px] text-slate-300 truncate">${hostLabel}</div></div><span class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white text-slate-900 font-bold text-xs">Sponsor Link খুলুন ↗</span></a>`;
       } else if (ads.clientId && ads.slotId) { label.textContent = 'AdSense Ready'; box.textContent = `AdSense: ${ads.clientId} / ${ads.slotId}`; }
       else { label.textContent = 'Slot Ready'; box.textContent = 'Ads বাটন থেকে Google AdSense বা Direct Link সেট করলে এখানে দেখাবে।'; }
     }
