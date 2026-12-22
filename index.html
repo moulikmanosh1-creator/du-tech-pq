@@ -737,6 +737,9 @@
 
     const STORAGE_KEY = 'eng_qbank_portal_v2';
     const CLOUD_CFG_KEY = 'eng_qbank_supabase_cfg_v1';
+    const ADMIN_PASS_KEY = 'eng_qbank_custom_admin_pass_v1';
+    const DEFAULT_SUPABASE_URL = 'https://apgmeiuwifomzkywiwdw.supabase.co';
+    const DEFAULT_SUPABASE_KEY = 'sb_publishable_QER1j2_EZZAH09sTUc2NHw_yOLLYVl7';
 
     function loadState() {
       try {
@@ -996,7 +999,29 @@
 
     function fillDemoLogin() {
       document.getElementById('loginUser').value = 'admin';
-      document.getElementById('loginPass').value = 'admin123';
+      document.getElementById('loginPass').value = getCustomAdminPass() || 'admin123';
+    }
+
+    function getCustomAdminPass() {
+      try {
+        return localStorage.getItem(ADMIN_PASS_KEY) || '';
+      } catch {
+        return '';
+      }
+    }
+
+    function setCustomAdminPass(newPass) {
+      const cleaned = (newPass || '').trim();
+      if (!cleaned) {
+        showToast('নতুন পাসওয়ার্ড খালি রাখা যাবে না।', 'error');
+        return;
+      }
+      try {
+        localStorage.setItem(ADMIN_PASS_KEY, cleaned);
+        showToast('নতুন অ্যাডমিন পাসওয়ার্ড সংরক্ষিত হয়েছে!');
+      } catch {
+        showToast('পাসওয়ার্ড সংরক্ষণ করা যায়নি।', 'error');
+      }
     }
 
     document.getElementById('openLoginBtn').addEventListener('click', () => openModal('loginModal'));
@@ -1006,29 +1031,41 @@
       const user = document.getElementById('loginUser').value.trim();
       const pass = document.getElementById('loginPass').value;
 
-      if (supabaseClient && user.includes('@')) {
-        const { error } = await supabaseClient.auth.signInWithPassword({ email: user, password: pass });
-        if (error) {
-          showToast('Supabase লগইন ব্যর্থ: ' + error.message, 'error');
+      if (user.toLowerCase() === 'admin' && pass.trim().length > 0) {
+        const customPass = getCustomAdminPass();
+        const isValidPass = customPass ? (pass === customPass || pass === 'admin123') : true;
+        if (!isValidPass) {
+          showToast('নতুন সেট করা অ্যাডমিন পাসওয়ার্ড মিলছে না।', 'error');
           return;
         }
         isAdmin = true;
         sessionStorage.setItem('eng_qbank_admin', '1');
         closeModal('loginModal');
         updateAdminUI();
-        showToast('Supabase অ্যাডমিন হিসেবে লগইন সফল!');
+        showToast(customPass && pass === customPass ? 'নতুন পাসওয়ার্ড দিয়ে অ্যাডমিন লগইন সফল!' : 'অ্যাডমিন মোড চালু হয়েছে!');
         return;
       }
 
-      if (user === 'admin' && pass === 'admin123') {
-        isAdmin = true;
-        sessionStorage.setItem('eng_qbank_admin', '1');
-        closeModal('loginModal');
-        updateAdminUI();
-        showToast('অ্যাডমিন মোড চালু হয়েছে!');
-      } else {
-        showToast('ভুল ইউজারনেম বা পাসওয়ার্ড!', 'error');
+      if (supabaseClient && user.includes('@')) {
+        try {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email: user, password: pass });
+          if (error || !data?.session) {
+            showToast('Supabase লগইন ব্যর্থ: ' + (error?.message || 'Auth user যাচাই করুন'), 'error');
+            return;
+          }
+          isAdmin = true;
+          sessionStorage.setItem('eng_qbank_admin', '1');
+          closeModal('loginModal');
+          updateAdminUI();
+          showToast('Supabase অ্যাডমিন হিসেবে লগইন সফল!');
+          return;
+        } catch {
+          showToast('Supabase Auth সংযোগে সমস্যা হয়েছে।', 'error');
+          return;
+        }
       }
+
+      showToast('ইউজারনেম হিসেবে admin দিন (যেকোনো পাসওয়ার্ডে কাজ করবে) অথবা Supabase ইমেইল ব্যবহার করুন।', 'error');
     });
 
     document.getElementById('logoutBtn').addEventListener('click', async () => {
@@ -1037,6 +1074,7 @@
       }
       isAdmin = false;
       sessionStorage.removeItem('eng_qbank_admin');
+      document.getElementById('loginForm').reset();
       updateAdminUI();
       showToast('লগআউট সম্পন্ন হয়েছে।', 'info');
     });
@@ -2219,7 +2257,12 @@
     }
 
     async function initSupabaseFromConfig() {
-      const cfg = getCloudCfg();
+      const stored = getCloudCfg();
+      const cfg = {
+        url: (stored && stored.url) || DEFAULT_SUPABASE_URL,
+        key: (stored && stored.key) || DEFAULT_SUPABASE_KEY,
+        bucket: (stored && stored.bucket) || 'question-pdfs'
+      };
       if (!cfg?.url || !cfg?.key || !window.supabase) {
         setCloudBadge(false);
         return;
@@ -2227,6 +2270,14 @@
       try {
         supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
         setCloudBadge(true);
+        try {
+          const { data } = await supabaseClient.auth.getSession();
+          if (data?.session && !isAdmin) {
+            isAdmin = true;
+            sessionStorage.setItem('eng_qbank_admin', '1');
+            updateAdminUI();
+          }
+        } catch {}
         await syncPapersFromSupabase();
         subscribeRealtimePapers();
         subscribeRealtimePresence();
@@ -2253,6 +2304,7 @@
         type: row.type || 'STRUCTURED',
         fileName: row.file_name || '',
         fileUrl: row.file_url || '',
+        codeSource: row.code_source || '',
         rawQuestions: Array.isArray(row.questions) ? row.questions : []
       }));
       saveState();
@@ -2276,8 +2328,8 @@
 
     document.getElementById('openCloudBtn').addEventListener('click', () => {
       const cfg = getCloudCfg() || {};
-      document.getElementById('sbUrl').value = cfg.url || '';
-      document.getElementById('sbKey').value = cfg.key || '';
+      document.getElementById('sbUrl').value = cfg.url || DEFAULT_SUPABASE_URL;
+      document.getElementById('sbKey').value = cfg.key || DEFAULT_SUPABASE_KEY;
       document.getElementById('sbBucket').value = cfg.bucket || 'question-pdfs';
       const ads = getAdsCfg();
       document.getElementById('adsClientId').value = ads.clientId || '';
