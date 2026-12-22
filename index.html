@@ -492,7 +492,7 @@
         <span id="adCountdownBadge" class="px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold">10s</span>
       </div>
       <div class="p-5 space-y-4 text-center">
-        <div id="adGateSlotBox" class="min-h-[110px] rounded-xl bg-slate-100 flex items-center justify-center text-xs text-slate-600 p-3"></div>
+        <div id="adGateSlotBox" class="w-full min-h-[124px] rounded-xl bg-slate-100 flex items-stretch justify-center text-xs text-slate-600 p-2"></div>
         <div class="flex justify-between gap-2">
           <button type="button" onclick="cancelAdGate()" class="px-4 py-2 text-xs rounded-lg bg-slate-100 cursor-pointer">বাতিল</button>
           <button id="adContinueBtn" type="button" disabled onclick="completeAdGate()" class="flex-1 px-4 py-2 text-xs font-bold rounded-lg bg-slate-300 text-slate-500">অপেক্ষা করুন...</button>
@@ -622,6 +622,7 @@
     let adGateNonce = 0;
     let adDurationSeconds = 10;
     let adGateRemaining = 0;
+    let adGateClicked = false;
     let draftDirectLinks = [];
 
     function saveState() {
@@ -1358,21 +1359,45 @@
       ads.directLinks = (ads.directLinks || []).map(item => item.id === linkId ? { ...item, clicks: Number(item.clicks || 0) + 1 } : item);
       saveAdsConfig(ads); draftDirectLinks = ads.directLinks.map(x => ({ ...x })); renderDirectLinksList(); applyAds();
     }
-    function renderDirectLinksList() {
-      const listEl = document.getElementById('directLinksList'), totalEl = document.getElementById('directLinkTotalClicks');
-      if (!listEl) return;
-      const totalClicks = draftDirectLinks.reduce((sum, x) => sum + Number(x.clicks || 0), 0);
-      if (totalEl) totalEl.textContent = `${totalClicks} clicks`;
-      if (!draftDirectLinks.length) { listEl.innerHTML = '<p class="text-[11px] text-slate-400">কোনো অতিরিক্ত ডিরেক্ট লিংক যোগ করা হয়নি।</p>'; return; }
-      listEl.innerHTML = draftDirectLinks.map((item, idx) => `
-        <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
-          <div class="min-w-0"><div class="font-semibold text-slate-800 truncate">${item.label || 'Sponsor'} <span class="text-[10px] text-emerald-700 font-bold">(${Number(item.clicks || 0)} clicks)</span></div><div class="text-[11px] text-slate-500 truncate">${item.url}</div></div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="copyDirectLinkUrl(${idx})" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-[11px] cursor-pointer">Copy</button>
-            <button type="button" onclick="removeDirectLinkCampaign(${idx})" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 text-[11px] font-bold cursor-pointer">×</button>
-          </div>
-        </div>
-      `).join('');
+
+    function startAdGateCountdown(nonce, action, seconds) {
+      clearInterval(adTimer);
+      let rem = seconds;
+      adGateRemaining = rem;
+      const badge = document.getElementById('adCountdownBadge');
+      const btn = document.getElementById('adContinueBtn');
+      if (badge) badge.textContent = `${rem}s`;
+      if (btn) {
+        btn.disabled = true;
+        btn.className = 'flex-1 px-4 py-2 text-xs font-bold rounded-lg bg-slate-300 text-slate-500';
+        btn.textContent = action === 'REMOVE_WATERMARK' ? `Watermark সরাতে ${rem}s অপেক্ষা করুন...` : `${rem}s অপেক্ষা করুন...`;
+      }
+      adTimer = setInterval(() => {
+        if (nonce !== adGateNonce || !pendingAdAction) { clearInterval(adTimer); return; }
+        rem -= 1;
+        adGateRemaining = Math.max(0, rem);
+        if (badge) badge.textContent = `${adGateRemaining}s`;
+        if (rem > 0 && btn) {
+          btn.textContent = action === 'REMOVE_WATERMARK' ? `Watermark সরাতে ${rem}s অপেক্ষা করুন...` : `${rem}s অপেক্ষা করুন...`;
+        }
+        if (rem <= 0) {
+          clearInterval(adTimer);
+          adGateRemaining = 0;
+          if (btn) {
+            btn.disabled = false;
+            btn.className = 'flex-1 px-4 py-2 text-xs font-bold rounded-lg bg-emerald-600 text-white cursor-pointer';
+            btn.textContent = action === 'REMOVE_WATERMARK' ? 'এখন Watermark রিমুভ করুন' : 'এখন চালিয়ে যান';
+          }
+        }
+      }, 1000);
+    }
+
+    function handleAdGateLinkClick(linkId, nonce, action, seconds) {
+      recordDirectLinkClick(linkId);
+      if (nonce !== adGateNonce || !pendingAdAction) return;
+      if (adGateClicked) return;
+      adGateClicked = true;
+      startAdGateCountdown(nonce, action, seconds);
     }
     function addDirectLinkCampaign() {
       const labelEl = document.getElementById('newDirectLinkLabel'), urlEl = document.getElementById('newDirectLinkUrl');
@@ -1425,28 +1450,31 @@
         adGateUnlockedFor = null; return executeVerifiedGatedAction(action);
       }
       adGateUnlockedFor = null; pendingAdAction = action; adGateNonce += 1; const currentNonce = adGateNonce;
+      adGateClicked = false;
+      clearInterval(adTimer);
+      adTimer = null;
       if (action !== 'REMOVE_WATERMARK' && ads.gateEnabled === false) { pendingAdAction = null; return executeVerifiedGatedAction(action); }
       let rem = typeof customSeconds === 'number' ? customSeconds : 10;
       adDurationSeconds = rem; adGateRemaining = rem;
       const badge = document.getElementById('adCountdownBadge'), btn = document.getElementById('adContinueBtn');
       badge.textContent = `${rem}s`;
-      btn.textContent = action === 'REMOVE_WATERMARK' ? `Watermark সরাতে ${rem}s অপেক্ষা করুন...` : 'অপেক্ষা করুন...';
+      btn.textContent = activeLink ? 'আগে উপরের Ad ক্লিক করুন' : 'অপেক্ষা করুন...';
+      let sponsorHost = activeLink?.url || '';
+      try { if (activeLink?.url) sponsorHost = new URL(activeLink.url).hostname; } catch {}
       document.getElementById('adGateSlotBox').innerHTML = activeLink
-        ? `<div class="space-y-1.5"><div class="font-semibold text-slate-800">${action === 'REMOVE_WATERMARK' ? 'Watermark রিমুভ করতে ২০ সেকেন্ডের Sponsor Ad দেখুন' : 'Sponsor Ad'}</div><a href="${activeLink.url}" target="_blank" rel="noopener noreferrer" onclick="recordDirectLinkClick('${activeLink.id}')" class="inline-block px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold">Sponsor Link খুলুন (${activeLink.label}) ↗</a></div>`
-        : (action === 'REMOVE_WATERMARK' ? 'Watermark রিমুভ করতে ২০ সেকেন্ডের Sponsor Ad দেখুন' : 'Sponsor Ad Gate (10s)');
+        ? `<a href="${activeLink.url}" target="_blank" rel="noopener noreferrer" onclick="handleAdGateLinkClick('${activeLink.id}', ${currentNonce}, '${action}', ${rem})" class="w-full flex flex-col justify-between gap-3 px-4 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-slate-900 hover:from-indigo-500 hover:to-slate-800 text-white shadow-sm transition text-left"><div class="space-y-1 min-w-0"><div class="text-[10px] uppercase tracking-wider text-indigo-200 font-bold">Ads</div><div class="text-xs sm:text-sm font-semibold text-white">${action === 'REMOVE_WATERMARK' ? 'Watermark রিমুভ করতে Ad ক্লিক করে ২০ সেকেন্ড অপেক্ষা করুন' : 'Ad ক্লিক করে কাউন্টডাউন শুরু করুন'}</div><div class="text-xs font-bold truncate">${activeLink.label}</div><div class="text-[11px] text-slate-300 truncate">${sponsorHost}</div></div><span class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-white text-slate-900 font-bold text-xs w-full sm:w-auto self-start">Sponsor Link খুলুন ↗</span></a>`
+        : `<div class="w-full flex items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white/70 px-4 py-6 text-xs font-semibold text-slate-500">${action === 'REMOVE_WATERMARK' ? 'Watermark রিমুভ করতে ২০ সেকেন্ডের Sponsor Ad দেখুন' : 'Sponsor Ad Gate (10s)'}</div>`;
       btn.disabled = true; btn.className = 'flex-1 px-4 py-2 text-xs font-bold rounded-lg bg-slate-300 text-slate-500';
       openModal('adGateModal');
-      clearInterval(adTimer);
-      adTimer = setInterval(() => {
-        if (currentNonce !== adGateNonce || !pendingAdAction) { clearInterval(adTimer); return; }
-        rem -= 1; adGateRemaining = Math.max(0, rem); badge.textContent = `${adGateRemaining}s`;
-        if (rem <= 0) { clearInterval(adTimer); adGateRemaining = 0; btn.disabled = false; btn.className = 'flex-1 px-4 py-2 text-xs font-bold rounded-lg bg-emerald-600 text-white cursor-pointer'; btn.textContent = action === 'REMOVE_WATERMARK' ? 'এখন Watermark রিমুভ করুন' : 'এখন চালিয়ে যান'; }
-      }, 1000);
+      if (!activeLink) {
+        adGateClicked = true;
+        startAdGateCountdown(currentNonce, action, rem);
+      }
     }
 
     function cancelAdGate() {
       adGateNonce += 1; clearInterval(adTimer); adTimer = null;
-      const cancelledAction = pendingAdAction; pendingAdAction = null; adGateRemaining = 0; adGateUnlockedFor = null;
+      const cancelledAction = pendingAdAction; pendingAdAction = null; adGateRemaining = 0; adGateUnlockedFor = null; adGateClicked = false;
       const btn = document.getElementById('adContinueBtn');
       if (btn) { btn.disabled = true; btn.className = 'flex-1 px-4 py-2 text-xs font-bold rounded-lg bg-slate-300 text-slate-500'; btn.textContent = 'অপেক্ষা করুন...'; }
       closeModal('adGateModal');
