@@ -1417,6 +1417,15 @@
       saveAds(ads); applyAds();
     }
 
+    function handlePosterImageError(imgEl) {
+      const activeLink = getActiveDirectLink(getAds());
+      const wrapper = imgEl?.parentElement;
+      if (!wrapper) return;
+      wrapper.innerHTML = activeLink
+        ? `<a href="${activeLink.url}" target="_blank" rel="noopener noreferrer" onclick="recordDirectLinkClick('${activeLink.id}')" class="block p-4 bg-gradient-to-r from-indigo-600 to-slate-900 text-white text-xs font-bold text-center">Sponsor Link খুলুন ↗</a>`
+        : `<div class="p-4 text-center text-xs text-slate-300 bg-slate-900">পোস্টার ইমেজ লোড করা যায়নি।</div>`;
+    }
+
     function applyAds() {
       const ads = getAds(), box = document.getElementById('adsSlotBox'), status = document.getElementById('adSlotStatus'), activeLink = getActiveDirectLink(ads);
       if (!box) return;
@@ -1425,12 +1434,9 @@
         if (status) status.textContent = 'Poster';
         box.className = 'w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-950';
         const hasLink = /^https?:\/\//i.test(ads.posterLink || '');
-        const fallbackCard = activeLink
-          ? `<a href="${activeLink.url}" target="_blank" rel="noopener noreferrer" onclick="recordDirectLinkClick('${activeLink.id}')" class="block p-4 bg-gradient-to-r from-indigo-600 to-slate-900 text-white text-xs font-bold">Sponsor Link খুলুন ↗</a>`
-          : `<div class="p-4 text-center text-xs text-slate-300 bg-slate-900">পোস্টার ইমেজ লোড করা যায়নি।</div>`;
-        const imgTag = `<img src="${ads.posterImage}" alt="${escapeHtml(ads.posterTitle || 'Poster')}" onerror="this.parentElement.outerHTML=${JSON.stringify(fallbackCard)}" class="w-full max-h-64 object-contain mx-auto bg-slate-900" />`;
+        const imgTag = `<img src="${escapeHtml(ads.posterImage)}" alt="${escapeHtml(ads.posterTitle || 'Poster')}" onerror="handlePosterImageError(this)" class="w-full max-h-64 object-contain mx-auto bg-slate-900" />`;
         const caption = ads.posterTitle ? `<div class="px-3.5 py-2 bg-slate-900 text-white text-xs font-semibold flex items-center justify-between gap-2"><span class="truncate">${escapeHtml(ads.posterTitle)}</span>${hasLink ? '<span class="text-amber-300 shrink-0">বিস্তারিত ↗</span>' : ''}</div>` : '';
-        box.innerHTML = hasLink ? `<a href="${ads.posterLink}" target="_blank" rel="noopener noreferrer" class="block hover:opacity-95 transition">${imgTag}${caption}</a>` : `<div>${imgTag}${caption}</div>`;
+        box.innerHTML = hasLink ? `<a href="${escapeHtml(ads.posterLink)}" target="_blank" rel="noopener noreferrer" class="block hover:opacity-95 transition">${imgTag}${caption}</a>` : `<div>${imgTag}${caption}</div>`;
         return;
       }
       if (activeLink) {
@@ -1514,7 +1520,7 @@
       const slotBox = document.getElementById('adGateSlotBox');
       if (ads.posterImage) {
         const posterHref = /^https?:\/\//i.test(ads.posterLink || '') ? ads.posterLink : (activeLink?.url || '');
-        const posterMedia = `<img src="${ads.posterImage}" alt="${escapeHtml(ads.posterTitle || 'Poster')}" class="w-full max-h-48 sm:max-h-56 object-contain rounded-lg bg-slate-950" />`;
+        const posterMedia = `<img src="${escapeHtml(ads.posterImage)}" alt="${escapeHtml(ads.posterTitle || 'Poster')}" class="w-full max-h-48 sm:max-h-56 object-contain rounded-lg bg-slate-950" />`;
         const posterMeta = `<div class="mt-2 flex items-center justify-between gap-2 text-left"><div class="min-w-0"><div class="text-[10px] uppercase font-bold text-amber-300">Ads / Poster</div><div class="text-xs font-bold text-white truncate">${escapeHtml(ads.posterTitle || gatePrompt)}</div></div><span class="px-2.5 py-1 rounded bg-amber-400 text-slate-950 text-[11px] font-extrabold shrink-0">ক্লিক করুন ↗</span></div>`;
         slotBox.innerHTML = posterHref
           ? `<a href="${posterHref}" target="_blank" rel="noopener noreferrer" onpointerdown="handleAdGateLinkClick('${activeLink?.id || 'poster-link'}', ${currentNonce}, '${action}', ${rem})" onclick="handleAdGateLinkClick('${activeLink?.id || 'poster-link'}', ${currentNonce}, '${action}', ${rem})" class="w-full block rounded-xl bg-slate-900 p-2.5 hover:opacity-95 transition">${posterMedia}${posterMeta}</a>`
