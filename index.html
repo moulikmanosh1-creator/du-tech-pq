@@ -72,25 +72,6 @@
           <span class="text-slate-600">|</span>
           <span class="text-sky-300"><span id="totalViewersCount">0</span> Views</span>
         </div>
-
-        <button id="openPublicUploadBtn" type="button" class="text-xs font-semibold px-3 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white cursor-pointer">
-          জমা দিন
-        </button>
-
-        <button id="openLoginBtn" type="button" class="text-xs font-semibold px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">
-          অ্যাডমিন লগইন
-        </button>
-
-        <div id="adminControls" class="hidden items-center gap-1.5 sm:gap-2">
-          <button id="openUploadBtn" type="button" class="text-xs font-semibold px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">+ আপলোড</button>
-          <button id="openManageCatsBtn" type="button" class="text-xs font-medium px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 cursor-pointer">ম্যানেজার</button>
-          <button id="openBrandingBtn" type="button" class="text-xs font-medium px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-violet-300 cursor-pointer">লোগো/টাইটেল</button>
-          <button id="openPendingBtn" type="button" class="text-xs font-semibold px-2.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer">
-            পেন্ডিং <span id="pendingBadgeCount" class="px-1.5 py-0.5 rounded-full bg-slate-950 text-white text-[10px]">0</span>
-          </button>
-          <button id="openAdsBtn" type="button" class="text-xs font-medium px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300 cursor-pointer">Ads</button>
-          <button id="logoutBtn" type="button" class="text-xs font-semibold px-2.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">লগআউট</button>
-        </div>
       </div>
     </div>
   </header>
@@ -110,6 +91,28 @@
       </div>
       <div class="p-3 overflow-y-auto custom-scroll flex-1">
         <div id="semesterTree" class="space-y-2.5"></div>
+      </div>
+      <div class="p-3 border-t border-slate-200 bg-slate-50 space-y-2 shrink-0">
+        <button id="openPublicUploadBtn" type="button" onclick="closeMobileSidebar();" class="w-full text-xs font-semibold px-3 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white cursor-pointer transition">
+          জমা দিন
+        </button>
+        <button id="openLoginBtn" type="button" onclick="closeMobileSidebar();" class="w-full text-xs font-semibold px-3 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer transition">
+          অ্যাডমিন লগইন
+        </button>
+        <div id="adminControls" class="hidden flex-col gap-1.5">
+          <button id="openUploadBtn" type="button" onclick="closeMobileSidebar();" class="w-full text-xs font-semibold px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">+ আপলোড</button>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="openManageCatsBtn" type="button" onclick="closeMobileSidebar();" class="text-xs font-medium px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 cursor-pointer">ম্যানেজার</button>
+            <button id="openBrandingBtn" type="button" onclick="closeMobileSidebar();" class="text-xs font-medium px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-violet-300 cursor-pointer">লোগো/টাইটেল</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="openPendingBtn" type="button" onclick="closeMobileSidebar();" class="text-xs font-semibold px-2.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer">
+              পেন্ডিং <span id="pendingBadgeCount" class="px-1.5 py-0.5 rounded-full bg-slate-950 text-white text-[10px]">0</span>
+            </button>
+            <button id="openAdsBtn" type="button" onclick="closeMobileSidebar();" class="text-xs font-medium px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 cursor-pointer">Ads</button>
+          </div>
+          <button id="logoutBtn" type="button" onclick="closeMobileSidebar();" class="w-full text-xs font-semibold px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">লগআউট</button>
+        </div>
       </div>
     </aside>
 
@@ -689,11 +692,13 @@
     }
 
     function updateAdminUI() {
-      document.getElementById('openLoginBtn').classList.toggle('hidden', isAdmin);
+      document.getElementById('openLoginBtn')?.classList.toggle('hidden', isAdmin);
       const adminCtrls = document.getElementById('adminControls');
-      adminCtrls.classList.toggle('hidden', !isAdmin);
-      adminCtrls.classList.toggle('flex', isAdmin);
-      document.getElementById('pendingBadgeCount').textContent = String(appState.pendingSubmissions.length);
+      adminCtrls?.classList.toggle('hidden', !isAdmin);
+      adminCtrls?.classList.toggle('flex', isAdmin);
+      const pendingCountStr = String(appState.pendingSubmissions.length);
+      const badge = document.getElementById('pendingBadgeCount');
+      if (badge) badge.textContent = pendingCountStr;
       renderPapers();
     }
 
