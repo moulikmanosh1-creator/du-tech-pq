@@ -865,6 +865,10 @@
       pubFileName = f.name;
       try { pubFileData = await readFileAsDataUrl(f); } catch { pubFileData = ''; }
       document.getElementById('pubFilePreview').textContent = `✓ নির্বাচিত: ${f.name}`;
+      const titleInp = document.getElementById('pubTitle');
+      if (titleInp && !titleInp.value.trim()) {
+        titleInp.value = f.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
+      }
     }
 
     async function handleAdminFileChange(inp) {
@@ -873,6 +877,10 @@
       adminFileName = f.name;
       try { adminFileData = await readFileAsDataUrl(f); } catch { adminFileData = ''; }
       document.getElementById('upFilePreview').textContent = `✓ নির্বাচিত: ${f.name}`;
+      const titleInp = document.getElementById('upTitle');
+      if (titleInp && !titleInp.value.trim()) {
+        titleInp.value = f.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
+      }
     }
 
     function populateFilters() {
