@@ -6,6 +6,7 @@
   <title>ইঞ্জিনিয়ারিং প্রশ্ন ব্যাংক | Engineering Question Bank Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
     body { font-family: 'Hind Siliguri', 'Inter', sans-serif; }
@@ -23,6 +24,7 @@
       box-shadow: 0 12px 35px rgba(15, 23, 42, 0.16);
       position: relative;
       overflow: hidden;
+      border-radius: 12px;
     }
     .watermark-layer {
       position: absolute;
@@ -36,6 +38,14 @@
       opacity: 0.08;
       transform: rotate(-24deg) scale(1.15);
       user-select: none;
+      z-index: 20;
+    }
+    .pdf-page-canvas {
+      display: block;
+      margin: 0 auto;
+      border-radius: 8px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+      background: #ffffff;
     }
     .rich-editor ul { list-style: disc; padding-left: 1.4rem; }
     .rich-editor ol { list-style: decimal; padding-left: 1.4rem; }
@@ -73,6 +83,9 @@
           <span class="text-slate-600">|</span>
           <span class="text-sky-300"><span id="totalViewersCount">0</span> Views</span>
         </div>
+        <button id="headerResetViewsBtn" type="button" onclick="resetViewsGlobal()" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-600 hover:bg-rose-500 text-white cursor-pointer transition" title="সব ডিভাইসে Views রিসেট করুন">
+          Reset Views
+        </button>
       </div>
     </div>
   </header>
@@ -115,6 +128,9 @@
             </button>
             <button id="openAdsBtn" type="button" onclick="closeMobileSidebar();" class="text-xs font-medium px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 cursor-pointer">Ads</button>
           </div>
+          <button type="button" onclick="resetViewsGlobal(); closeMobileSidebar();" class="w-full text-xs font-semibold px-3 py-2 rounded-lg bg-amber-900/90 hover:bg-amber-800 text-amber-100 cursor-pointer">
+            সব ডিভাইসে Views রিসেট
+          </button>
           <button id="logoutBtn" type="button" onclick="closeMobileSidebar();" class="w-full text-xs font-semibold px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">লগআউট</button>
         </div>
       </div>
@@ -563,15 +579,26 @@
     </div>
   </div>
 
-  <!-- Viewer Modal -->
-  <div id="viewerModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-slate-200 rounded-2xl shadow-2xl max-w-5xl w-full max-h-[94vh] flex flex-col overflow-hidden">
+  <!-- Smart Viewer Modal -->
+  <div id="viewerModal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-slate-200 rounded-2xl shadow-2xl max-w-6xl w-full max-h-[95vh] flex flex-col overflow-hidden">
       <div class="bg-slate-900 text-white px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 no-print">
         <div class="min-w-0">
           <h3 id="viewerTitle" class="font-bold text-sm sm:text-base truncate">প্রশ্নপত্র</h3>
           <p id="viewerMeta" class="text-[11px] text-slate-400 truncate"></p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div id="smartViewerToolbar" class="hidden items-center gap-1 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-xs">
+            <button type="button" onclick="viewerStepPage(-1)" class="px-1.5 py-0.5 rounded hover:bg-slate-700 cursor-pointer" title="Previous Page">‹</button>
+            <span id="viewerPageInfo" class="px-1 text-[11px] text-slate-200 font-semibold">1/1</span>
+            <button type="button" onclick="viewerStepPage(1)" class="px-1.5 py-0.5 rounded hover:bg-slate-700 cursor-pointer" title="Next Page">›</button>
+            <span class="text-slate-600">|</span>
+            <button type="button" onclick="viewerAdjustZoom(-0.2)" class="px-1.5 py-0.5 rounded hover:bg-slate-700 cursor-pointer" title="Zoom Out">−</button>
+            <span id="viewerZoomLabel" class="px-1 text-[11px] text-sky-300 font-semibold">100%</span>
+            <button type="button" onclick="viewerAdjustZoom(0.2)" class="px-1.5 py-0.5 rounded hover:bg-slate-700 cursor-pointer" title="Zoom In">+</button>
+            <button type="button" id="viewerRotateBtn" onclick="viewerRotateMedia()" class="hidden px-1.5 py-0.5 rounded hover:bg-slate-700 cursor-pointer" title="Rotate">↻</button>
+            <button type="button" onclick="viewerResetMedia()" class="px-1.5 py-0.5 rounded hover:bg-slate-700 cursor-pointer text-[11px]">Fit</button>
+          </div>
           <button type="button" onclick="toggleWatermarkWithAd()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer">Watermark রিমুভ</button>
           <button type="button" onclick="requestGatedAction('DOWNLOAD', 10)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">ডাউনলোড</button>
           <button type="button" onclick="requestGatedAction('PRINT', 10)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">প্রিন্ট</button>
@@ -594,6 +621,7 @@
     const STORAGE_BUCKET = 'question-files';
     const VIEW_COUNTED_KEY = 'qb_view_counted_v1';
     const VIEW_DAY_KEY = 'qb_view_counted_day_v1';
+    const VIEW_RESET_AT_KEY = 'qb_views_reset_at_v1';
 
     const SEMESTERS = [
       { id: '1-1', year: 1, yearLabel: '১ম বর্ষ', semLabel: '১ম সেমিস্টার' },
@@ -670,7 +698,9 @@
     let isAdmin = false;
     let adminAuthMode = 'guest';
     let supabaseClient = null;
+    let syncChannel = null;
     let pollingTimer = null;
+    let lastKnownResetAt = localStorage.getItem(VIEW_RESET_AT_KEY) || '';
     let activeSemId = 'ALL';
     let activeNavMode = 'ALL_QUESTIONS';
     let activeCollege = '';
@@ -698,6 +728,13 @@
     let activeViewerPaper = null;
     let pendingViewerPaper = null;
     let viewerWatermark = true;
+    let viewerZoom = 1;
+    let viewerRotation = 0;
+    let viewerCurrentPage = 1;
+    let viewerTotalPages = 1;
+    let viewerPdfDoc = null;
+    let viewerRenderToken = 0;
+
     let pendingAdAction = null;
     let adTimer = null;
     let adGateNonce = 0;
@@ -850,9 +887,76 @@
       const adminCtrls = document.getElementById('adminControls');
       adminCtrls?.classList.toggle('hidden', !isAdmin);
       adminCtrls?.classList.toggle('flex', isAdmin);
+      const headerResetBtn = document.getElementById('headerResetViewsBtn');
+      if (headerResetBtn) {
+        headerResetBtn.classList.toggle('hidden', !isAdmin);
+        headerResetBtn.classList.toggle('sm:inline-flex', isAdmin);
+      }
       const badge = document.getElementById('pendingBadgeCount');
       if (badge) badge.textContent = String(appState.pendingSubmissions.length);
       renderPapers();
+    }
+
+    // Cross-device real-time Views Reset
+    function setViewsLocalOnly(views, resetAt = '') {
+      const safe = Math.max(0, Number(views) || 0);
+      try { localStorage.setItem('qb_views', String(safe)); } catch {}
+      if (resetAt) {
+        lastKnownResetAt = resetAt;
+        try {
+          localStorage.setItem(VIEW_RESET_AT_KEY, resetAt);
+          sessionStorage.removeItem(VIEW_COUNTED_KEY);
+          localStorage.removeItem(VIEW_DAY_KEY);
+        } catch {}
+      }
+      const el = document.getElementById('totalViewersCount');
+      if (el) el.textContent = String(safe);
+    }
+
+    function applyRemoteViewResetIfNeeded(resetAt, remoteViews = 0) {
+      const cleanResetAt = String(resetAt || '').trim();
+      if (!cleanResetAt) return false;
+      const prevTime = new Date(lastKnownResetAt || 0).getTime();
+      const nextTime = new Date(cleanResetAt).getTime();
+      if (nextTime > prevTime) {
+        setViewsLocalOnly(Number(remoteViews) || 0, cleanResetAt);
+        showToast('অ্যাডমিন সব ডিভাইসের ভিউ কাউন্ট রিসেট করেছেন।');
+        return true;
+      }
+      return false;
+    }
+
+    async function resetViewsGlobal() {
+      if (!isAdmin) return showToast('আগে অ্যাডমিন লগইন করুন।', 'error');
+      const resetAt = new Date().toISOString();
+      setViewsLocalOnly(0, resetAt);
+
+      if (supabaseClient) {
+        try {
+          const { error: statsErr } = await supabaseClient
+            .from('site_stats')
+            .upsert({ id: 'global', total_views: 0, reset_at: resetAt, updated_at: resetAt }, { onConflict: 'id' });
+          if (statsErr) {
+            await supabaseClient
+              .from('site_stats')
+              .upsert({ id: 'global', total_views: 0, updated_at: resetAt }, { onConflict: 'id' });
+          }
+          await supabaseClient
+            .from(SYNC_TABLE)
+            .upsert({ key: 'views_reset', payload: { total_views: 0, reset_at: resetAt }, updated_at: resetAt }, { onConflict: 'key' });
+
+          if (syncChannel) {
+            await syncChannel.send({
+              type: 'broadcast',
+              event: 'views_reset',
+              payload: { total_views: 0, reset_at: resetAt }
+            });
+          }
+        } catch (err) {
+          console.warn('Reset views sync warning:', err);
+        }
+      }
+      showToast('সব ডিভাইসে Views রিসেট পাঠানো হয়েছে।');
     }
 
     function setPublicSubmitMode(mode) {
@@ -1101,10 +1205,16 @@
       const empty = document.getElementById('emptyState');
       if (!list.length) { grid.innerHTML = ''; empty.classList.remove('hidden'); return; }
       empty.classList.add('hidden');
-      grid.innerHTML = list.map(p => `
+      grid.innerHTML = list.map(p => {
+        const kind = detectFileKind(p);
+        const badge = kind === 'PDF' ? 'PDF' : (kind === 'IMAGE' ? 'IMAGE' : (p.type || 'DOC'));
+        return `
         <article class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
           <div>
-            <div class="text-xs font-bold text-indigo-600">${CATEGORY_LABELS[p.category || 'BOARD_QUESTION'] || 'প্রশ্ন'} • ${p.college ? escapeHtml(p.college) + ' • ' : ''}${escapeHtml(p.dept)} • Sem ${escapeHtml(p.semId)} • ${escapeHtml(p.year)}</div>
+            <div class="flex items-center justify-between gap-2 text-xs font-bold text-indigo-600">
+              <span class="truncate">${CATEGORY_LABELS[p.category || 'BOARD_QUESTION'] || 'প্রশ্ন'} • ${p.college ? escapeHtml(p.college) + ' • ' : ''}${escapeHtml(p.dept)} • Sem ${escapeHtml(p.semId)} • ${escapeHtml(p.year)}</span>
+              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] shrink-0">${escapeHtml(badge)}</span>
+            </div>
             <h3 class="text-sm font-bold text-slate-900 mt-1">${escapeHtml(p.courseCode)}: ${escapeHtml(p.courseName)}</h3>
             <p class="text-xs text-slate-500 mt-1">${escapeHtml(p.title)}</p>
           </div>
@@ -1114,7 +1224,8 @@
             ${isAdmin ? `<button type="button" onclick="deletePaper('${p.id}')" class="text-xs font-semibold px-3 py-2 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white cursor-pointer">মুছুন</button>` : ''}
           </div>
         </article>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function viewPaper(id) {
@@ -1125,26 +1236,147 @@
       requestGatedAction('VIEW_PAPER', 5);
     }
 
+    function detectFileKind(p) {
+      const src = String(p?.fileUrl || p?.fileData || '');
+      const name = String(p?.fileName || '').toLowerCase();
+      if (!src) return 'NONE';
+      if (name.endsWith('.pdf') || src.startsWith('data:application/pdf') || src.toLowerCase().includes('.pdf')) return 'PDF';
+      if (src.startsWith('data:image/') || /\.(png|jpe?g|webp|gif|bmp|svg)(\?|$)/i.test(name || src)) return 'IMAGE';
+      return 'OTHER';
+    }
+
     function openPaperViewerDirect(p) {
       if (!p) return;
       activeViewerPaper = p;
       viewerWatermark = true;
+      viewerZoom = 1;
+      viewerRotation = 0;
+      viewerCurrentPage = 1;
+      viewerTotalPages = 1;
+      viewerPdfDoc = null;
       document.getElementById('viewerTitle').textContent = `${p.courseCode}: ${p.courseName}`;
       document.getElementById('viewerMeta').textContent = `${p.dept} • Sem ${p.semId} • ${p.year} • ${p.batch}`;
       renderPaperContentIntoViewer(p);
       openModal('viewerModal');
     }
 
+    function updateViewerToolbarUI(kind) {
+      const bar = document.getElementById('smartViewerToolbar');
+      const rotBtn = document.getElementById('viewerRotateBtn');
+      const zoomLbl = document.getElementById('viewerZoomLabel');
+      const pageInfo = document.getElementById('viewerPageInfo');
+      if (!bar) return;
+      if (kind === 'PDF' || kind === 'IMAGE') {
+        bar.classList.remove('hidden');
+        bar.classList.add('flex');
+      } else {
+        bar.classList.add('hidden');
+        bar.classList.remove('flex');
+      }
+      if (rotBtn) rotBtn.classList.toggle('hidden', kind !== 'IMAGE');
+      if (zoomLbl) zoomLbl.textContent = `${Math.round(viewerZoom * 100)}%`;
+      if (pageInfo) pageInfo.textContent = kind === 'PDF' ? `${viewerCurrentPage}/${viewerTotalPages}` : 'IMG';
+    }
+
+    function viewerAdjustZoom(delta) {
+      viewerZoom = Math.min(2.5, Math.max(0.6, Number((viewerZoom + delta).toFixed(2))));
+      if (activeViewerPaper) renderPaperContentIntoViewer(activeViewerPaper);
+    }
+
+    function viewerRotateMedia() {
+      viewerRotation = (viewerRotation + 90) % 360;
+      if (activeViewerPaper) renderPaperContentIntoViewer(activeViewerPaper);
+    }
+
+    function viewerResetMedia() {
+      viewerZoom = 1;
+      viewerRotation = 0;
+      viewerCurrentPage = 1;
+      if (activeViewerPaper) renderPaperContentIntoViewer(activeViewerPaper);
+    }
+
+    function viewerStepPage(delta) {
+      if (!viewerPdfDoc) return;
+      const next = Math.min(viewerTotalPages, Math.max(1, viewerCurrentPage + delta));
+      if (next === viewerCurrentPage) return;
+      viewerCurrentPage = next;
+      renderPdfCanvasPage(viewerRenderToken);
+    }
+
+    async function renderPdfCanvasPage(token) {
+      const container = document.getElementById('pdfSmartContainer');
+      if (!container || !viewerPdfDoc) return;
+      try {
+        const page = await viewerPdfDoc.getPage(viewerCurrentPage);
+        if (token !== viewerRenderToken) return;
+        const containerWidth = Math.max(280, container.clientWidth - 24);
+        const unscaled = page.getViewport({ scale: 1 });
+        const fitScale = containerWidth / unscaled.width;
+        const scale = Math.min(2.5, Math.max(0.6, fitScale * viewerZoom));
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        canvas.className = 'pdf-page-canvas';
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(viewport.width * dpr);
+        canvas.height = Math.floor(viewport.height * dpr);
+        canvas.style.width = `${Math.floor(viewport.width)}px`;
+        canvas.style.height = `${Math.floor(viewport.height)}px`;
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        if (token !== viewerRenderToken) return;
+        container.innerHTML = '';
+        container.appendChild(canvas);
+        updateViewerToolbarUI('PDF');
+      } catch {
+        const fileSrc = activeViewerPaper?.fileUrl || activeViewerPaper?.fileData || '';
+        container.innerHTML = `<iframe src="${fileSrc}" class="w-full h-[70vh] rounded-lg border border-slate-200"></iframe>`;
+      }
+    }
+
+    function initSmartPdfViewer(fileSrc) {
+      const token = ++viewerRenderToken;
+      const container = document.getElementById('pdfSmartContainer');
+      if (!container) return;
+      const pdfjsLib = window.pdfjsLib;
+      if (!pdfjsLib) {
+        container.innerHTML = `<iframe src="${fileSrc}" class="w-full h-[70vh] rounded-lg border border-slate-200"></iframe>`;
+        return;
+      }
+      if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+      container.innerHTML = '<div class="py-10 text-center text-xs font-semibold text-slate-500">PDF লোড হচ্ছে...</div>';
+      pdfjsLib.getDocument(fileSrc).promise.then(async (doc) => {
+        if (token !== viewerRenderToken) return;
+        viewerPdfDoc = doc;
+        viewerTotalPages = doc.numPages || 1;
+        viewerCurrentPage = 1;
+        await renderPdfCanvasPage(token);
+      }).catch(() => {
+        if (token !== viewerRenderToken) return;
+        container.innerHTML = `<iframe src="${fileSrc}" class="w-full h-[70vh] rounded-lg border border-slate-200"></iframe>`;
+      });
+    }
+
     function renderPaperContentIntoViewer(p) {
+      const kind = detectFileKind(p);
+      const fileSrc = p.fileUrl || p.fileData || '';
       const wmHtml = viewerWatermark
         ? `<div class="watermark-layer">${Array.from({ length: 12 }).map(() => `<span class="text-lg font-extrabold tracking-widest text-slate-900">${escapeHtml(brandingState.title || 'QUESTION BANK')}</span>`).join('')}</div>`
         : '';
-      const fileSrc = p.fileUrl || p.fileData || '';
-      const mediaHtml = fileSrc
-        ? ((p.fileName || fileSrc).toLowerCase().includes('.pdf') || fileSrc.startsWith('data:application/pdf')
-          ? `<iframe src="${fileSrc}" class="w-full h-[65vh] rounded-lg border border-slate-200 mb-4"></iframe>`
-          : `<img src="${fileSrc}" alt="${escapeHtml(p.title)}" class="max-w-full rounded-lg border border-slate-200 mb-4 mx-auto" />`)
-        : '';
+
+      let mediaHtml = '';
+      if (kind === 'PDF' && fileSrc) {
+        mediaHtml = `<div id="pdfSmartContainer" class="w-full min-h-[55vh] rounded-xl border border-slate-200 bg-slate-100 p-3 mb-4 overflow-x-auto"></div>`;
+      } else if (kind === 'IMAGE' && fileSrc) {
+        mediaHtml = `<div class="w-full rounded-xl border border-slate-200 bg-slate-100 p-3 mb-4 overflow-auto flex justify-center">
+          <img src="${fileSrc}" alt="${escapeHtml(p.title)}" style="transform:scale(${viewerZoom}) rotate(${viewerRotation}deg);transform-origin:center center;transition:transform 0.2s ease;" class="max-w-full max-h-[70vh] object-contain rounded-lg" />
+        </div>`;
+      } else if (fileSrc) {
+        mediaHtml = `<iframe src="${fileSrc}" class="w-full h-[65vh] rounded-lg border border-slate-200 mb-4"></iframe>`;
+      }
+
       const contentHtml = p.codeSource
         ? (p.codeLang === 'text'
           ? `<pre class="whitespace-pre-wrap font-mono text-xs bg-slate-900 text-emerald-300 p-4 rounded-xl">${escapeHtml(p.codeSource)}</pre>`
@@ -1167,6 +1399,9 @@
           </div>
         </div>
       `;
+
+      updateViewerToolbarUI(kind);
+      if (kind === 'PDF' && fileSrc) initSmartPdfViewer(fileSrc);
     }
 
     function toggleWatermarkWithAd() {
@@ -1383,6 +1618,10 @@
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch {}
             populateFilters(); renderSidebar(); renderPapers(); updateAdminUI();
           }
+        }
+        const { data: resetRow } = await supabaseClient.from(SYNC_TABLE).select('payload, updated_at').eq('key', 'views_reset').maybeSingle();
+        if (resetRow?.payload?.reset_at) {
+          applyRemoteViewResetIfNeeded(resetRow.payload.reset_at, resetRow.payload.total_views || 0);
         }
       } catch {}
     }
@@ -1879,23 +2118,12 @@
       const todayKey = new Date().toISOString().slice(0, 10);
       let hasCountedThisSession = false;
       let hasCountedToday = false;
-      try {
-        hasCountedThisSession = sessionStorage.getItem(VIEW_COUNTED_KEY) === '1';
-      } catch {}
-      try {
-        hasCountedToday = localStorage.getItem(VIEW_DAY_KEY) === todayKey;
-      } catch {}
+      try { hasCountedThisSession = sessionStorage.getItem(VIEW_COUNTED_KEY) === '1'; } catch {}
+      try { hasCountedToday = localStorage.getItem(VIEW_DAY_KEY) === todayKey; } catch {}
       const shouldIncrementView = !hasCountedThisSession && !hasCountedToday;
 
-      const setViewsUI = (v) => {
-        const safe = Math.max(0, Number(v) || 0);
-        try { localStorage.setItem('qb_views', String(safe)); } catch {}
-        const el = document.getElementById('totalViewersCount');
-        if (el) el.textContent = String(safe);
-      };
-
       const initialViews = shouldIncrementView ? localViews + 1 : localViews;
-      setViewsUI(initialViews);
+      setViewsLocalOnly(initialViews);
       if (shouldIncrementView) {
         try { sessionStorage.setItem(VIEW_COUNTED_KEY, '1'); } catch {}
         try { localStorage.setItem(VIEW_DAY_KEY, todayKey); } catch {}
@@ -1907,13 +2135,22 @@
         const { data: sessionData } = await supabaseClient.auth.getSession();
         if (sessionData?.session) { isAdmin = true; adminAuthMode = 'supabase'; updateAdminUI(); }
         await loadAdsFromSupabase(); await loadBrandingAndStateFromSupabase();
-        supabaseClient.channel('site-sync-live')
+
+        syncChannel = supabaseClient.channel('site-sync-live')
           .on('postgres_changes', { event: '*', schema: 'public', table: 'site_ads', filter: 'id=eq.global' }, () => loadAdsFromSupabase())
           .on('postgres_changes', { event: '*', schema: 'public', table: SYNC_TABLE }, (payload) => {
             const k = payload?.new?.key || payload?.old?.key;
             if (k === 'ads') loadAdsFromSupabase();
             if (k === 'branding' || k === 'portal_state') loadBrandingAndStateFromSupabase();
-          }).subscribe((status) => {
+            if (k === 'views_reset' && payload?.new?.payload?.reset_at) {
+              applyRemoteViewResetIfNeeded(payload.new.payload.reset_at, payload.new.payload.total_views || 0);
+            }
+          })
+          .on('broadcast', { event: 'views_reset' }, (msg) => {
+            const p = msg?.payload || {};
+            applyRemoteViewResetIfNeeded(p.reset_at || new Date().toISOString(), p.total_views || 0);
+          })
+          .subscribe((status) => {
             if (status === 'SUBSCRIBED') console.info('Supabase Realtime channel SUBSCRIBED');
           });
 
@@ -1924,17 +2161,23 @@
           await loadBrandingAndStateFromSupabase();
         }, 25000);
 
-        const { data: statRow, error: statErr } = await supabaseClient.from('site_stats').select('total_views').eq('id', 'global').maybeSingle();
+        const { data: statRow, error: statErr } = await supabaseClient.from('site_stats').select('*').eq('id', 'global').maybeSingle();
         if (!statErr) {
+          const resetApplied = applyRemoteViewResetIfNeeded(statRow?.reset_at, statRow?.total_views || 0);
           const remoteViews = Number(statRow?.total_views || 0);
-          if (shouldIncrementView) {
+          if (!resetApplied && shouldIncrementView) {
             const nextGlobal = Math.max(Number(localStorage.getItem('qb_views') || '0'), remoteViews + 1);
             await supabaseClient.from('site_stats').upsert({ id: 'global', total_views: nextGlobal, updated_at: new Date().toISOString() }, { onConflict: 'id' });
-            setViewsUI(nextGlobal);
-          } else {
-            setViewsUI(Math.max(Number(localStorage.getItem('qb_views') || '0'), remoteViews));
+            setViewsLocalOnly(nextGlobal);
+          } else if (!resetApplied) {
+            setViewsLocalOnly(Math.max(Number(localStorage.getItem('qb_views') || '0'), remoteViews));
           }
-          supabaseClient.channel('site-stats-live').on('postgres_changes', { event: '*', schema: 'public', table: 'site_stats', filter: 'id=eq.global' }, payload => { const v = Number(payload.new?.total_views); if (!Number.isNaN(v) && v >= 0) setViewsUI(v); }).subscribe();
+          supabaseClient.channel('site-stats-live').on('postgres_changes', { event: '*', schema: 'public', table: 'site_stats', filter: 'id=eq.global' }, payload => {
+            const row = payload?.new || {};
+            if (row.reset_at && applyRemoteViewResetIfNeeded(row.reset_at, row.total_views || 0)) return;
+            const v = Number(row.total_views);
+            if (!Number.isNaN(v) && v >= 0) setViewsLocalOnly(v);
+          }).subscribe();
         }
         const tabId = 'u-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
         const pres = supabaseClient.channel('online-presence', { config: { presence: { key: tabId } } });
