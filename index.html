@@ -98,12 +98,6 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <span id="cloudStatusBadge"
-          class="hidden md:inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-          Local Mode
-        </span>
-
         <!-- Live Online & Total Viewers Counters -->
         <div class="hidden sm:flex items-center gap-2 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-200 border border-slate-700"
           title="রিয়েল-টাইম অনলাইন ও সর্বমোট ভিউয়ার্স">
@@ -155,8 +149,8 @@
           </button>
           <button id="openCloudBtn" type="button"
             class="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300 transition cursor-pointer"
-            title="Supabase Cloud ও AdSense সেটিংস">
-            <span class="hidden md:inline">Cloud / Ads</span>
+            title="অ্যাডমিন লগইন তথ্য ও Ads সেটিংস">
+            <span class="hidden md:inline">Admin / Ads</span>
           </button>
           <button id="logoutBtn" type="button"
             class="text-xs font-semibold px-2.5 py-2 rounded-lg bg-rose-600/20 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/40 transition cursor-pointer">
@@ -227,14 +221,14 @@
         <p class="text-xs text-slate-500">অন্য সেমিস্টার, ডিপার্টমেন্ট বা সাল নির্বাচন করুন অথবা অ্যাডমিন হিসেবে নতুন প্রশ্নপত্র আপলোড দিন।</p>
       </div>
 
-      <!-- Optional Google AdSense Banner Slot -->
+      <!-- Optional Google AdSense / Direct Link Banner Slot -->
       <section id="adsenseBannerSection" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
         <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2">
           <span>Sponsored / Google AdSense</span>
           <span id="adsenseStatusLabel">Slot Ready</span>
         </div>
         <div id="adsenseSlotContainer" class="min-h-[84px] rounded-xl bg-slate-50 border border-dashed border-slate-300 flex items-center justify-center text-xs text-slate-500 p-3 text-center">
-          Cloud / Ads বাটন থেকে Google AdSense Client ID ও Slot ID সেট করলে এখানে বিজ্ঞাপন দেখাবে।
+          Admin / Ads বাটন থেকে Google AdSense অথবা Direct Link সেট করলে এখানে বিজ্ঞাপন দেখাবে।
         </div>
       </section>
     </main>
@@ -260,10 +254,6 @@
           <label class="block text-xs font-semibold text-slate-700 mb-1">পাসওয়ার্ড</label>
           <input id="loginPass" type="password" required placeholder="••••••••"
             class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-        </div>
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 flex items-center justify-between gap-2">
-          <span>Demo Local: <b>admin</b> / <b>admin123</b></span>
-          <button type="button" onclick="fillDemoLogin()" class="text-indigo-600 font-semibold hover:underline cursor-pointer">Auto-fill</button>
         </div>
         <div class="flex justify-end gap-2">
           <button type="button" onclick="closeModal('loginModal')" class="px-4 py-2 text-sm rounded-lg bg-slate-100 hover:bg-slate-200 cursor-pointer">বাতিল</button>
@@ -361,15 +351,7 @@
               Sample কোড বসান
             </button>
           </div>
-          <textarea id="upCodeSource" rows="7" oninput="renderLiveCodePreview()" placeholder='{
-  "header": "University of Dhaka • Final Examination-2025",
-  "time": "3.00 Hours",
-  "marks": "70",
-  "questions": [
-    { "no": "1.", "parts": ["a) Define ethics and morality. [3]", "b) Differentiate between ethics and values. [2]"] }
-  ]
-}'
-            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono bg-slate-900 text-emerald-300"></textarea>
+          <textarea id="upCodeSource" rows="7" oninput="renderLiveCodePreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono bg-slate-900 text-emerald-300"></textarea>
           <div class="border border-slate-200 rounded-xl bg-slate-100 p-3">
             <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Live Question Preview</div>
             <div id="codeLivePreview" class="a4-paper watermark-as p-5 rounded-lg text-xs max-h-64 overflow-y-auto custom-scroll"></div>
@@ -479,37 +461,45 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 4: SUPABASE CLOUD CONFIG ================= -->
+  <!-- ================= MODAL 4: ADMIN CREDENTIALS & ADS CONFIG ================= -->
   <div id="cloudModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
       <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
-        <h3 class="font-bold text-sm sm:text-base">Supabase Cloud Sync & Realtime</h3>
+        <h3 class="font-bold text-sm sm:text-base">অ্যাডমিন লগইন তথ্য ও Ads সেটিংস</h3>
         <button type="button" onclick="closeModal('cloudModal')" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
       </div>
-      <form id="cloudForm" class="p-5 space-y-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Supabase Project URL</label>
-          <input id="sbUrl" type="url" placeholder="https://xxxx.supabase.co" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+      <form id="adminCredsForm" class="p-5 space-y-3">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">অ্যাডমিন লগইন ইনফরমেশন পরিবর্তন</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">নতুন অ্যাডমিন ইউজারনেম</label>
+            <input id="adminNewUser" type="text" required placeholder="admin" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">পুরনো পাসওয়ার্ড *</label>
+            <input id="adminOldPass" type="password" required placeholder="বর্তমান পাসওয়ার্ড" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Supabase Anon / Publishable Key</label>
-          <input id="sbKey" type="text" placeholder="eyJhbGciOi..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-mono" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">নতুন পাসওয়ার্ড *</label>
+            <input id="adminNewPass" type="password" required placeholder="নতুন পাসওয়ার্ড লিখুন" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">নতুন পাসওয়ার্ড নিশ্চিত করুন *</label>
+            <input id="adminConfirmPass" type="password" required placeholder="আবার নতুন পাসওয়ার্ড লিখুন" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Storage Bucket Name</label>
-          <input id="sbBucket" type="text" value="question-pdfs" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-        </div>
-        <p class="text-[11px] text-slate-500">কনফিগার করলে `papers` টেবিল থেকে ডেটা লোড, `question-pdfs` বাকেটে PDF আপলোড এবং Realtime সিঙ্ক চালু হবে।</p>
-        <div class="flex justify-between pt-2">
-          <button type="button" onclick="disconnectCloud()" class="px-3 py-2 text-xs font-semibold rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 cursor-pointer">Disconnect</button>
+        <div class="flex justify-between items-center pt-1 gap-2">
+          <button type="button" onclick="resetAdminCredsToDefault()" class="px-3 py-2 text-xs font-semibold rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 cursor-pointer">ডিফল্টে রিসেট</button>
           <div class="flex gap-2">
             <button type="button" onclick="closeModal('cloudModal')" class="px-4 py-2 text-sm rounded-lg bg-slate-100 hover:bg-slate-200 cursor-pointer">বাতিল</button>
-            <button type="submit" class="px-4 py-2 text-sm font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">সংযোগ ও সিঙ্ক</button>
+            <button type="submit" class="px-4 py-2 text-sm font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">লগইন তথ্য সংরক্ষণ</button>
           </div>
         </div>
       </form>
       <form id="adsForm" class="p-5 pt-0 border-t border-slate-200 space-y-3 bg-slate-50">
-        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 pt-3">Google AdSense & 10s Download Gate</h4>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 pt-3">Google AdSense / Direct Link & 10s Gate</h4>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block text-[11px] font-semibold text-slate-700 mb-1">AdSense Client ID</label>
@@ -519,6 +509,10 @@
             <label class="block text-[11px] font-semibold text-slate-700 mb-1">AdSense Slot ID</label>
             <input id="adsSlotId" type="text" placeholder="1234567890" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-white font-mono" />
           </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Direct Link URL (ঐচ্ছিক — AdSense না থাকলে কাজ করবে)</label>
+          <input id="adsDirectLink" type="url" placeholder="https://example.com/direct-ad" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-white font-mono" />
         </div>
         <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
           <input id="adsGateEnabled" type="checkbox" checked class="rounded" />
@@ -692,10 +686,7 @@
             '1. a) Define ethics and morality. [3]',
             'b) Differentiate between ethics and values. [2]',
             'c) "Ethics is the systematic examination, justification and critical analysis of morals and values." - Justify. [5]',
-            'd) Briefly explain the main branches of ethics. [4]',
-            '2. a) Define ethical dilemma. [3]',
-            'b) PCB flaw causing skin cancer vs. company confidentiality dilemma - how to solve? [6]',
-            'c) Explain the causes - "why people act unethically?" [5]'
+            'd) Briefly explain the main branches of ethics. [4]'
           ]
         },
         {
@@ -706,38 +697,18 @@
           rawQuestions: [
             '1. a) What is input offset voltage and input bias current? [3]',
             'b) What electrical characteristics would an ideal op-amp exhibit? [3]',
-            'c) Derive an equation of closed loop voltage gain of a non-inverting amplifier. [3]',
-            'd) Determine the bandwidth of each amplifier in Fig. 1. [5]'
-          ]
-        },
-        {
-          id: 'p-eee405-2022', semId: '2-2', dept: 'EEE', courseId: 'c-eee405',
-          courseCode: 'EEE 405', courseName: 'Energy Conversion II',
-          year: '2022', batch: 'Regular', title: 'Final Examination-2022 (Time: 3h, Marks: 70)',
-          type: 'STRUCTURED',
-          rawQuestions: [
-            '1. a) Why does the speed of an induction motor always lag behind synchronous speed? [3]',
-            'b) Explain the mechanism of rotation of a 3-phase induction motor. [5]',
-            'c) Slip-ring induction motor starting current and torque numerical. [6]'
-          ]
-        },
-        {
-          id: 'p-eee407-2022', semId: '2-2', dept: 'EEE', courseId: 'c-eee407',
-          courseCode: 'EEE 407', courseName: 'Engineering Electromagnetics',
-          year: '2022', batch: 'Regular', title: 'Final Examination-2022 (Time: 3h, Marks: 70)',
-          type: 'STRUCTURED',
-          rawQuestions: [
-            '1. a) Define electric field intensity and postulates of electrostatics. [4]',
-            'b) Derive electric field intensity due to a point charge. [5]',
-            'c) Electric field intensity numerical in millimeters. [5]'
+            'c) Derive an equation of closed loop voltage gain of a non-inverting amplifier. [3]'
           ]
         }
-      ]
+      ],
+      pendingSubmissions: []
     };
 
     const STORAGE_KEY = 'eng_qbank_portal_v2';
     const CLOUD_CFG_KEY = 'eng_qbank_supabase_cfg_v1';
     const ADMIN_PASS_KEY = 'eng_qbank_custom_admin_pass_v1';
+    const ADMIN_USER_KEY = 'eng_qbank_custom_admin_user_v1';
+    const ADMIN_AUTH_CONFIG = Object.freeze({ user: 'admin', pass: 'admin123' });
     const DEFAULT_SUPABASE_URL = 'https://apgmeiuwifomzkywiwdw.supabase.co';
     const DEFAULT_SUPABASE_KEY = 'sb_publishable_QER1j2_EZZAH09sTUc2NHw_yOLLYVl7';
 
@@ -753,13 +724,21 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      } catch (err) {
+      } catch {
         showToast('ব্রাউজার স্টোরেজে সংরক্ষণ করা যায়নি (ফাইল সাইজ বড় হতে পারে)।', 'error');
       }
     }
 
     function getDeptCodes() {
       return appState.departments.map(d => d.code);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function showToast(msg, type = 'success') {
@@ -794,39 +773,10 @@
       if (bd) bd.classList.add('hidden');
     }
 
-    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-    if (mobileMenuBtn) {
-      mobileMenuBtn.addEventListener('click', () => {
-        const sb = document.getElementById('sidebar');
-        const bd = document.getElementById('sidebarBackdrop');
-        if (sb) sb.classList.remove('-translate-x-full');
-        if (bd) bd.classList.remove('hidden');
-      });
-    }
-
-    async function deletePaper(id) {
-      if (!isAdmin) return;
-      appState.papers = appState.papers.filter(p => p.id !== id);
-      bulkSelectedIds.delete(id);
-      saveState();
-      if (supabaseClient) {
-        try { await supabaseClient.from('papers').delete().eq('id', id); } catch {}
-      }
-      renderSidebar();
-      renderPapers();
-      if (activeMgrTab === 'files') renderManagerFiles();
-      showToast('প্রশ্নপত্র মুছে ফেলা হয়েছে।', 'info');
-    }
-
-    let appState = normalizeState(loadState());
-    let isAdmin = sessionStorage.getItem('eng_qbank_admin') === '1';
-    let activeSemId = 'ALL';
-    let activeMgrTab = 'semesters';
-    let viewerWatermark = true;
-    let bulkSelectedIds = new Set();
-
-    let supabaseClient = null;
-    let realtimeChannel = null;
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.remove('hidden');
+    });
 
     function normalizeState(raw) {
       const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -853,6 +803,15 @@
       };
     }
 
+    let appState = normalizeState(loadState());
+    let isAdmin = sessionStorage.getItem('eng_qbank_admin') === '1';
+    let activeSemId = 'ALL';
+    let activeMgrTab = 'semesters';
+    let viewerWatermark = true;
+    let bulkSelectedIds = new Set();
+    let supabaseClient = null;
+    let realtimeChannel = null;
+
     const ADS_CFG_KEY = 'eng_qbank_ads_cfg_v1';
     let activeViewerPaper = null;
     let pendingAdAction = null;
@@ -860,9 +819,8 @@
     let activeAdDuration = 10;
     let activeAdMode = 'SPONSOR';
 
-    // ================= 2B. LIVE ONLINE & TOTAL VIEWERS =================
+    // ================= 2. VIEWERS & ADS =================
     const VIEW_STATS_KEY = 'eng_qbank_view_stats_v1';
-    const PRESENCE_CHANNEL_KEY = 'eng_qbank_presence_v1';
     let presenceTabId = 'tab-' + Math.random().toString(36).slice(2, 10);
     let presencePeers = {};
     let presenceBroadcast = null;
@@ -878,9 +836,7 @@
     }
 
     function saveViewStats(stats) {
-      try {
-        localStorage.setItem(VIEW_STATS_KEY, JSON.stringify(stats));
-      } catch {}
+      try { localStorage.setItem(VIEW_STATS_KEY, JSON.stringify(stats)); } catch {}
     }
 
     function renderViewerCounters() {
@@ -890,10 +846,8 @@
         if (now - presencePeers[k] > 12000) delete presencePeers[k];
       });
       presencePeers[presenceTabId] = now;
-      const onlineEl = document.getElementById('onlineUsersCount');
-      const totalEl = document.getElementById('totalViewersCount');
-      if (onlineEl) onlineEl.textContent = String(Math.max(1, Object.keys(presencePeers).length));
-      if (totalEl) totalEl.textContent = String(stats.totalViews || 0);
+      document.getElementById('onlineUsersCount').textContent = String(Math.max(1, Object.keys(presencePeers).length));
+      document.getElementById('totalViewersCount').textContent = String(stats.totalViews || 0);
     }
 
     function initPresenceAndViews() {
@@ -905,23 +859,18 @@
       }
       presencePeers[presenceTabId] = Date.now();
       renderViewerCounters();
-
       if ('BroadcastChannel' in window) {
-        presenceBroadcast = new BroadcastChannel(PRESENCE_CHANNEL_KEY);
+        presenceBroadcast = new BroadcastChannel('eng_qbank_presence_v1');
         presenceBroadcast.onmessage = (ev) => {
-          const msg = ev.data || {};
-          if (msg.type === 'ping' && msg.id) {
-            presencePeers[msg.id] = Date.now();
+          if (ev.data?.type === 'ping' && ev.data?.id) {
+            presencePeers[ev.data.id] = Date.now();
             renderViewerCounters();
           }
         };
       }
-
       setInterval(() => {
         presencePeers[presenceTabId] = Date.now();
-        if (presenceBroadcast) {
-          try { presenceBroadcast.postMessage({ type: 'ping', id: presenceTabId }); } catch {}
-        }
+        try { presenceBroadcast?.postMessage({ type: 'ping', id: presenceTabId }); } catch {}
         renderViewerCounters();
       }, 4000);
     }
@@ -936,16 +885,12 @@
           config: { presence: { key: presenceTabId } }
         });
         realtimePresenceChannel.on('presence', { event: 'sync' }, () => {
-          const state = realtimePresenceChannel.presenceState();
-          const remoteCount = Object.keys(state || {}).length;
+          const remoteCount = Object.keys(realtimePresenceChannel.presenceState() || {}).length;
           const localCount = Math.max(1, Object.keys(presencePeers).length);
-          const onlineEl = document.getElementById('onlineUsersCount');
-          if (onlineEl) onlineEl.textContent = String(Math.max(remoteCount, localCount));
+          document.getElementById('onlineUsersCount').textContent = String(Math.max(remoteCount, localCount));
         });
         realtimePresenceChannel.subscribe(async (status) => {
-          if (status === 'SUBSCRIBED') {
-            await realtimePresenceChannel.track({ joined_at: Date.now() });
-          }
+          if (status === 'SUBSCRIBED') await realtimePresenceChannel.track({ joined_at: Date.now() });
         });
       } catch {}
     }
@@ -953,9 +898,9 @@
     function getAdsCfg() {
       try {
         const raw = localStorage.getItem(ADS_CFG_KEY);
-        return raw ? JSON.parse(raw) : { clientId: '', slotId: '', gateEnabled: true };
+        return raw ? JSON.parse(raw) : { clientId: '', slotId: '', directLink: '', gateEnabled: true };
       } catch {
-        return { clientId: '', slotId: '', gateEnabled: true };
+        return { clientId: '', slotId: '', directLink: '', gateEnabled: true };
       }
     }
 
@@ -963,31 +908,47 @@
       const cfg = getAdsCfg();
       const box = document.getElementById('adsenseSlotContainer');
       const status = document.getElementById('adsenseStatusLabel');
-      if (!cfg.clientId || !cfg.slotId) {
-        status.textContent = 'Slot Ready';
-        box.innerHTML = 'Cloud / Ads বাটন থেকে Google AdSense Client ID ও Slot ID সেট করলে এখানে বিজ্ঞাপন দেখাবে।';
+      if (cfg.clientId && cfg.slotId) {
+        if (!document.querySelector('script[data-adsense-sdk="1"]')) {
+          const s = document.createElement('script');
+          s.async = true;
+          s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(cfg.clientId)}`;
+          s.crossOrigin = 'anonymous';
+          s.dataset.adsenseSdk = '1';
+          document.head.appendChild(s);
+        }
+        status.textContent = 'AdSense Active';
+        box.innerHTML = `<ins class="adsbygoogle block w-full" style="display:block" data-ad-client="${cfg.clientId}" data-ad-slot="${cfg.slotId}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
+        try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
         return;
       }
-      if (!document.querySelector('script[data-adsense-sdk="1"]')) {
-        const s = document.createElement('script');
-        s.async = true;
-        s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(cfg.clientId)}`;
-        s.crossOrigin = 'anonymous';
-        s.dataset.adsenseSdk = '1';
-        document.head.appendChild(s);
+      if (cfg.directLink) {
+        status.textContent = 'Direct Link Active';
+        box.innerHTML = `<a href="${escapeHtml(cfg.directLink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">Sponsored Direct Link খুলুন</a>`;
+        return;
       }
-      status.textContent = 'AdSense Active';
-      box.innerHTML = `<ins class="adsbygoogle block w-full" style="display:block" data-ad-client="${cfg.clientId}" data-ad-slot="${cfg.slotId}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
-      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
+      status.textContent = 'Slot Ready';
+      box.innerHTML = 'Admin / Ads বাটন থেকে Google AdSense অথবা Direct Link সেট করলে এখানে বিজ্ঞাপন দেখাবে।';
     }
 
     function updatePendingBadge() {
-      const count = (appState.pendingSubmissions || []).length;
-      const badge = document.getElementById('pendingBadgeCount');
-      if (badge) badge.textContent = String(count);
+      document.getElementById('pendingBadgeCount').textContent = String((appState.pendingSubmissions || []).length);
     }
 
-    // ================= 3. ADMIN AUTH =================
+    // ================= 3. SEPARATE ADMIN AUTH =================
+    function getSeparateAdminCredentials() {
+      try {
+        const storedUser = (localStorage.getItem(ADMIN_USER_KEY) || '').trim();
+        const storedPass = (localStorage.getItem(ADMIN_PASS_KEY) || '').trim();
+        return {
+          user: storedUser || ADMIN_AUTH_CONFIG.user,
+          pass: storedPass || ADMIN_AUTH_CONFIG.pass
+        };
+      } catch {
+        return { user: ADMIN_AUTH_CONFIG.user, pass: ADMIN_AUTH_CONFIG.pass };
+      }
+    }
+
     function updateAdminUI() {
       document.getElementById('openLoginBtn').classList.toggle('hidden', isAdmin);
       document.getElementById('adminControls').classList.toggle('hidden', !isAdmin);
@@ -997,52 +958,20 @@
       renderPapers();
     }
 
-    function fillDemoLogin() {
-      document.getElementById('loginUser').value = 'admin';
-      document.getElementById('loginPass').value = getCustomAdminPass() || 'admin123';
-    }
-
-    function getCustomAdminPass() {
-      try {
-        return localStorage.getItem(ADMIN_PASS_KEY) || '';
-      } catch {
-        return '';
-      }
-    }
-
-    function setCustomAdminPass(newPass) {
-      const cleaned = (newPass || '').trim();
-      if (!cleaned) {
-        showToast('নতুন পাসওয়ার্ড খালি রাখা যাবে না।', 'error');
-        return;
-      }
-      try {
-        localStorage.setItem(ADMIN_PASS_KEY, cleaned);
-        showToast('নতুন অ্যাডমিন পাসওয়ার্ড সংরক্ষিত হয়েছে!');
-      } catch {
-        showToast('পাসওয়ার্ড সংরক্ষণ করা যায়নি।', 'error');
-      }
-    }
-
     document.getElementById('openLoginBtn').addEventListener('click', () => openModal('loginModal'));
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const user = document.getElementById('loginUser').value.trim();
       const pass = document.getElementById('loginPass').value;
+      const creds = getSeparateAdminCredentials();
 
-      if (user.toLowerCase() === 'admin' && pass.trim().length > 0) {
-        const customPass = getCustomAdminPass();
-        const isValidPass = customPass ? (pass === customPass || pass === 'admin123') : true;
-        if (!isValidPass) {
-          showToast('নতুন সেট করা অ্যাডমিন পাসওয়ার্ড মিলছে না।', 'error');
-          return;
-        }
+      if (user.toLowerCase() === creds.user.toLowerCase() && pass === creds.pass) {
         isAdmin = true;
         sessionStorage.setItem('eng_qbank_admin', '1');
         closeModal('loginModal');
         updateAdminUI();
-        showToast(customPass && pass === customPass ? 'নতুন পাসওয়ার্ড দিয়ে অ্যাডমিন লগইন সফল!' : 'অ্যাডমিন মোড চালু হয়েছে!');
+        showToast('অ্যাডমিন মোড চালু হয়েছে!');
         return;
       }
 
@@ -1065,7 +994,7 @@
         }
       }
 
-      showToast('ইউজারনেম হিসেবে admin দিন (যেকোনো পাসওয়ার্ডে কাজ করবে) অথবা Supabase ইমেইল ব্যবহার করুন।', 'error');
+      showToast('ভুল অ্যাডমিন ইউজারনেম বা পাসওয়ার্ড।', 'error');
     });
 
     document.getElementById('logoutBtn').addEventListener('click', async () => {
@@ -1090,8 +1019,7 @@
       }`;
       allBtn.onclick = () => selectSemester('ALL');
 
-      const years = [1, 2, 3, 4];
-      tree.innerHTML = years.map(y => {
+      tree.innerHTML = [1, 2, 3, 4].map(y => {
         const sems = appState.semesters.filter(s => s.year === y && (isAdmin || s.visible !== false));
         if (!sems.length) return '';
         return `
@@ -1101,13 +1029,12 @@
               ${sems.map(s => {
                 const count = appState.papers.filter(p => p.semId === s.id).length;
                 const active = activeSemId === s.id;
-                const hiddenTag = s.visible === false ? '<span class="text-[10px] text-amber-600 ml-1">(Hidden)</span>' : '';
                 return `
                   <button type="button" onclick="selectSemester('${s.id}')"
                     class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition cursor-pointer ${
                       active ? 'bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold' : 'text-slate-600 hover:bg-slate-100'
                     }">
-                    <span class="truncate">${s.semLabel}${hiddenTag}</span>
+                    <span class="truncate">${s.semLabel}</span>
                     <span class="text-[11px] px-2 py-0.5 rounded-full font-bold shrink-0 ${active ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'}">${count}</span>
                   </button>
                 `;
@@ -1164,8 +1091,7 @@
       });
       courseSel.innerHTML = `<option value="ALL">সকল কোর্স (All)</option>` +
         courses.map(c => `<option value="${c.id}">${c.code}: ${c.name}</option>`).join('');
-      if (courses.some(c => c.id === prev)) courseSel.value = prev;
-      else courseSel.value = 'ALL';
+      courseSel.value = courses.some(c => c.id === prev) ? prev : 'ALL';
     }
 
     function resetFilters() {
@@ -1190,7 +1116,7 @@
     document.getElementById('courseFilter').addEventListener('change', renderPapers);
     document.getElementById('searchInput').addEventListener('input', renderPapers);
 
-    // ================= 5. RENDER PAPERS GRID =================
+    // ================= 5. RENDER PAPERS =================
     function renderPapers() {
       const dept = document.getElementById('deptFilter').value;
       const courseId = document.getElementById('courseFilter').value;
@@ -1223,62 +1149,32 @@
       empty.classList.add('hidden');
 
       grid.innerHTML = filtered.map(p => {
-        const sem = appState.semesters.find(s => s.id === p.semId);
         const typeBadge = p.type === 'PDF'
           ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-700">PDF</span>'
           : p.type === 'IMAGE'
           ? '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-700">IMAGE</span>'
           : '<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-100 text-indigo-700">A4 Paper</span>';
 
-        const quickCourseOptions = appState.courses.map(c =>
-          `<option value="${c.id}" ${c.id === p.courseId ? 'selected' : ''}>${c.code} (${c.dept} • ${c.semId})</option>`
-        ).join('');
-
         return `
           <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition p-4 flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between gap-2 mb-2.5">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-900 text-white">${p.dept}</span>
-                  <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700">${sem ? sem.id : p.semId}</span>
+                  <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-900 text-white">${escapeHtml(p.dept)}</span>
+                  <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700">${escapeHtml(p.semId)}</span>
                   ${typeBadge}
                 </div>
-                <span class="text-xs font-bold text-indigo-600">${p.year}</span>
+                <span class="text-xs font-bold text-indigo-600">${escapeHtml(p.year)}</span>
               </div>
-
-              <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug mb-1">${p.courseCode}: ${p.courseName}</h3>
-              <p class="text-xs text-slate-500 mb-3">${p.title}</p>
-
-              <div class="flex items-center gap-1.5 flex-wrap mb-3">
-                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${p.batch}</span>
-              </div>
-
-              ${isAdmin ? `
-                <div class="mb-3">
-                  <label class="block text-[10px] font-semibold text-slate-400 mb-1">Quick Move to Course</label>
-                  <select onchange="quickMovePaper('${p.id}', this.value)" class="w-full text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-700">
-                    ${quickCourseOptions}
-                  </select>
-                </div>
-              ` : ''}
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug mb-1">${escapeHtml(p.courseCode)}: ${escapeHtml(p.courseName)}</h3>
+              <p class="text-xs text-slate-500 mb-3">${escapeHtml(p.title)}</p>
+              <span class="inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 mb-3">${escapeHtml(p.batch)}</span>
             </div>
-
             <div class="flex items-center justify-between gap-1.5 pt-3 border-t border-slate-100">
-              <button type="button" onclick="viewPaper('${p.id}')"
-                class="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition cursor-pointer">
-                দেখুন / প্রিভিউ
-              </button>
+              <button type="button" onclick="viewPaper('${p.id}')" class="flex-1 text-xs font-semibold px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">দেখুন / প্রিভিউ</button>
               ${isAdmin ? `
-                <button type="button" onclick="openEditPaperModal('${p.id}')" title="এডিট ও মুভ করুন"
-                  class="px-2.5 py-2 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-200 text-xs font-semibold transition cursor-pointer">
-                  Edit
-                </button>
-                <button type="button" onclick="deletePaper('${p.id}')" title="মুছে ফেলুন"
-                  class="p-2 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 transition cursor-pointer">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                </button>
+                <button type="button" onclick="openEditPaperModal('${p.id}')" class="px-2.5 py-2 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-200 text-xs font-semibold cursor-pointer">Edit</button>
+                <button type="button" onclick="deletePaper('${p.id}')" class="px-2.5 py-2 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-xs font-semibold cursor-pointer">Del</button>
               ` : ''}
             </div>
           </article>
@@ -1286,64 +1182,53 @@
       }).join('');
     }
 
-    // ================= 6. VIEWER MODAL =================
+    async function deletePaper(id) {
+      if (!isAdmin) return;
+      appState.papers = appState.papers.filter(p => p.id !== id);
+      saveState();
+      if (supabaseClient) {
+        try { await supabaseClient.from('papers').delete().eq('id', id); } catch {}
+      }
+      renderSidebar();
+      renderPapers();
+      showToast('প্রশ্নপত্র মুছে ফেলা হয়েছে।', 'info');
+    }
+
+    // ================= 6. VIEWER & AD GATE =================
     function viewPaper(id) {
       const p = appState.papers.find(x => x.id === id);
       if (!p) return;
       activeViewerPaper = p;
       document.getElementById('viewerTitle').textContent = `${p.courseCode}: ${p.courseName}`;
       document.getElementById('viewerMeta').textContent = `${p.dept} • Sem ${p.semId} • ${p.year} • ${p.batch} • ${p.title}`;
-
-      const dlBtn = document.getElementById('viewerDownloadBtn');
-      if (dlBtn) dlBtn.classList.toggle('hidden', !(p.fileUrl || p.fileData));
-
+      document.getElementById('viewerDownloadBtn').classList.toggle('hidden', !(p.fileUrl || p.fileData));
       const body = document.getElementById('viewerBody');
       const src = p.fileUrl || p.fileData;
-
       if (p.type === 'PDF' && src) {
         body.innerHTML = `<iframe src="${src}" class="w-full h-[72vh] rounded-xl border border-slate-300 bg-white"></iframe>`;
       } else if (p.type === 'IMAGE' && src) {
-        body.innerHTML = `<div class="bg-white p-4 rounded-xl border border-slate-200 text-center"><img src="${src}" alt="${p.title}" class="max-w-full h-auto mx-auto rounded-lg" /></div>`;
-      } else if (p.type === 'CODE_FORMAT') {
-        const rendered = renderCodeFormatHtml(p.codeSource || '', p);
-        body.innerHTML = `
-          <div class="a4-paper ${viewerWatermark ? 'watermark-as' : ''} max-w-3xl mx-auto p-6 sm:p-10 rounded-xl relative z-10">
-            ${rendered}
-          </div>
-        `;
+        body.innerHTML = `<div class="bg-white p-4 rounded-xl border border-slate-200 text-center"><img src="${src}" class="max-w-full h-auto mx-auto rounded-lg" /></div>`;
       } else {
-        const qs = (p.rawQuestions || []).map(line => `<p class="text-sm text-slate-800 leading-relaxed py-1">${line}</p>`).join('');
-        body.innerHTML = `
-          <div class="a4-paper ${viewerWatermark ? 'watermark-as' : ''} max-w-3xl mx-auto p-6 sm:p-10 rounded-xl">
-            <div class="text-center border-b-2 border-slate-900 pb-4 mb-5 relative z-10">
-              <h4 class="text-lg font-bold uppercase">Department of ${p.dept}</h4>
-              <p class="text-xs font-semibold text-slate-600">Semester: ${p.semId} • Year: ${p.year} • Batch: ${p.batch}</p>
-              <p class="text-sm font-bold mt-1">${p.courseCode}: ${p.courseName}</p>
-              <p class="text-xs text-slate-700 mt-0.5">${p.title}</p>
-            </div>
-            <div class="space-y-1 relative z-10">${qs || '<p class="text-sm text-slate-500">কোনো প্রশ্ন যুক্ত করা হয়নি।</p>'}</div>
-          </div>
-        `;
+        const qs = (p.rawQuestions || []).map(line => `<p class="text-sm text-slate-800 py-1">${escapeHtml(line)}</p>`).join('');
+        body.innerHTML = `<div class="a4-paper ${viewerWatermark ? 'watermark-as' : ''} max-w-3xl mx-auto p-6 sm:p-10 rounded-xl">${qs || '<p class="text-sm text-slate-500">কোনো প্রশ্ন নেই।</p>'}</div>`;
       }
       openModal('viewerModal');
     }
 
     function toggleViewerWatermark() {
       viewerWatermark = !viewerWatermark;
-      const paper = document.querySelector('#viewerBody .a4-paper');
-      if (paper) paper.classList.toggle('watermark-as', viewerWatermark);
+      document.querySelector('#viewerBody .a4-paper')?.classList.toggle('watermark-as', viewerWatermark);
     }
 
     function requestGatedAction(action) {
       const cfg = getAdsCfg();
       pendingAdAction = action;
-      const needsNoWatermarkVideoAd = !viewerWatermark;
-      if (!cfg.gateEnabled && !needsNoWatermarkVideoAd) {
+      if (!cfg.gateEnabled && viewerWatermark) {
         completeAdGate();
         return;
       }
-      activeAdMode = needsNoWatermarkVideoAd ? 'VIDEO_NO_WATERMARK' : 'SPONSOR';
-      activeAdDuration = needsNoWatermarkVideoAd ? 20 : 10;
+      activeAdMode = !viewerWatermark ? 'VIDEO_NO_WATERMARK' : 'SPONSOR';
+      activeAdDuration = !viewerWatermark ? 20 : 10;
       openAdGateModal();
     }
 
@@ -1353,32 +1238,15 @@
       const bar = document.getElementById('adProgressBar');
       const btn = document.getElementById('adContinueBtn');
       const slotBox = document.getElementById('adGateSlotBox');
-      const modalTitle = document.querySelector('#adGateModal .bg-slate-900 span.text-amber-300');
       const cfg = getAdsCfg();
 
-      if (modalTitle) {
-        modalTitle.textContent = activeAdMode === 'VIDEO_NO_WATERMARK'
-          ? `ওয়াটারমার্ক ছাড়া Video Ad • ${activeAdDuration} সেকেন্ড দেখুন`
-          : `Sponsor Ad • ${activeAdDuration} সেকেন্ড অপেক্ষা করুন`;
-      }
-
-      if (activeAdMode === 'VIDEO_NO_WATERMARK') {
-        slotBox.innerHTML = `
-          <div class="w-full space-y-2 text-left">
-            <div class="relative w-full h-36 rounded-xl bg-slate-950 text-white overflow-hidden flex flex-col items-center justify-center p-4 border border-slate-800">
-              <div class="w-11 h-11 rounded-full bg-rose-600/90 flex items-center justify-center mb-2 shadow-lg">
-                <svg class="w-5 h-5 text-white ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-              </div>
-              <p class="text-xs sm:text-sm font-bold">Watermark-Free Video Ad Playing...</p>
-              <p class="text-[11px] text-slate-300 mt-0.5">ওয়াটারমার্ক ছাড়া ফাইল পেতে ২০ সেকেন্ডের ভিডিও অ্যাড শেষ হওয়া পর্যন্ত অপেক্ষা করুন।</p>
-            </div>
-          </div>
-        `;
-      } else if (cfg.clientId && cfg.slotId) {
+      if (cfg.clientId && cfg.slotId && activeAdMode === 'SPONSOR') {
         slotBox.innerHTML = `<ins class="adsbygoogle block w-full" style="display:block" data-ad-client="${cfg.clientId}" data-ad-slot="${cfg.slotId}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
         try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
+      } else if (cfg.directLink) {
+        slotBox.innerHTML = `<a href="${escapeHtml(cfg.directLink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Direct Link Sponsor খুলুন</a>`;
       } else {
-        slotBox.innerHTML = `<p class="text-sm font-bold text-slate-800">Sponsor Ad Slot (${activeAdDuration}s Gate)</p><p class="text-xs text-slate-500 mt-1">AdSense Client/Slot ID যুক্ত করলে এখানে লাইভ অ্যাড দেখাবে।</p>`;
+        slotBox.innerHTML = `<p class="text-sm font-bold text-slate-800">Sponsor Ad Slot (${activeAdDuration}s Gate)</p>`;
       }
 
       badge.textContent = `${remaining}s`;
@@ -1391,8 +1259,7 @@
       clearInterval(adTimerInterval);
       adTimerInterval = setInterval(() => {
         remaining -= 1;
-        const pct = Math.min(100, Math.round(((activeAdDuration - remaining) / activeAdDuration) * 100));
-        bar.style.width = `${pct}%`;
+        bar.style.width = `${Math.min(100, Math.round(((activeAdDuration - remaining) / activeAdDuration) * 100))}%`;
         if (remaining > 0) {
           badge.textContent = `${remaining}s`;
           btn.textContent = `অপেক্ষা করুন (${remaining}s)...`;
@@ -1417,230 +1284,32 @@
       const action = pendingAdAction;
       pendingAdAction = null;
       closeModal('adGateModal');
-
       if (action === 'DOWNLOAD' && activeViewerPaper) {
         const src = activeViewerPaper.fileUrl || activeViewerPaper.fileData;
         if (src) {
           const a = document.createElement('a');
           a.href = src;
-          a.download = activeViewerPaper.fileName || `${activeViewerPaper.courseCode}-${activeViewerPaper.year}.pdf`;
+          a.download = activeViewerPaper.fileName || `${activeViewerPaper.courseCode}.pdf`;
           document.body.appendChild(a);
           a.click();
           a.remove();
-          showToast('ফাইল ডাউনলোড শুরু হয়েছে!');
           return;
         }
       }
       window.print();
     }
 
-    // ================= 7B. PUBLIC SUBMISSION & ADMIN QUEUE =================
-    document.getElementById('openPublicUploadBtn').addEventListener('click', () => {
-      document.getElementById('publicUploadForm').reset();
-      document.getElementById('pubSemester').innerHTML = appState.semesters.map(s => `<option value="${s.id}">${s.yearLabel} - ${s.semLabel}</option>`).join('');
-      document.getElementById('pubDept').innerHTML = appState.departments.map(d => `<option value="${d.code}">${d.code} — ${d.name}</option>`).join('');
-      document.getElementById('pubYear').innerHTML = [...appState.years].sort().reverse().map(y => `<option value="${y}">${y}</option>`).join('');
-      document.getElementById('pubBatch').innerHTML = appState.batches.map(b => `<option value="${b}">${b}</option>`).join('');
-      openModal('publicUploadModal');
-    });
-
-    document.getElementById('publicUploadForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const submitter = document.getElementById('pubSubmitter').value.trim() || 'Anonymous Student';
-      const semId = document.getElementById('pubSemester').value;
-      const dept = document.getElementById('pubDept').value;
-      const year = document.getElementById('pubYear').value;
-      const batch = document.getElementById('pubBatch').value;
-      const rawCourse = document.getElementById('pubCourseRaw').value.trim();
-      const title = document.getElementById('pubTitle').value.trim();
-      const qText = document.getElementById('pubQuestionsText').value.trim();
-      const file = document.getElementById('pubFile').files[0];
-
-      const parts = rawCourse.split(':');
-      const courseCode = parts[0].trim();
-      const courseName = (parts[1] || parts[0]).trim();
-
-      const savePending = (filePayload = {}) => {
-        const entry = {
-          id: 'pub-' + Date.now(),
-          submittedBy: submitter,
-          submittedAt: new Date().toLocaleString(),
-          semId, dept, year, batch, courseCode, courseName, title,
-          type: filePayload.type || 'STRUCTURED',
-          fileName: filePayload.fileName || '',
-          fileData: filePayload.fileData || '',
-          rawQuestions: qText ? qText.split('\n').filter(Boolean) : []
-        };
-        appState.pendingSubmissions = appState.pendingSubmissions || [];
-        appState.pendingSubmissions.unshift(entry);
-        saveState();
-        updatePendingBadge();
-        closeModal('publicUploadModal');
-        showToast('আপনার প্রশ্নপত্র রিভিউ কিউতে পাঠানো হয়েছে!');
-      };
-
-      if (file) {
-        if (file.size > 3.2 * 1024 * 1024) {
-          showToast('ফাইলের সাইজ ৩ MB এর বেশি হওয়া যাবে না।', 'error');
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = () => savePending({
-          type: file.type.includes('pdf') ? 'PDF' : 'IMAGE',
-          fileName: file.name,
-          fileData: reader.result
-        });
-        reader.readAsDataURL(file);
-      } else {
-        savePending({});
-      }
-    });
-
-    document.getElementById('openPendingBtn').addEventListener('click', () => {
-      if (!isAdmin) return;
-      renderPendingQueue();
-      openModal('pendingModal');
-    });
-
-    function renderPendingQueue() {
-      const body = document.getElementById('pendingListBody');
-      const list = appState.pendingSubmissions || [];
-      if (!list.length) {
-        body.innerHTML = '<div class="text-center py-10 text-sm text-slate-500">কোনো পেন্ডিং পাবলিক সাবমিশন নেই।</div>';
-        return;
-      }
-      body.innerHTML = list.map(item => `
-        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <div class="text-sm font-bold text-slate-900">${item.courseCode}: ${item.courseName} — ${item.title}</div>
-              <div class="text-[11px] text-slate-500">জমাদানকারী: <b>${item.submittedBy}</b> • ${item.dept} • Sem ${item.semId} • ${item.year} • ${item.batch} • ${item.type}</div>
-            </div>
-            <div class="flex items-center gap-1.5 flex-wrap shrink-0">
-              <button type="button" onclick="previewPending('${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold cursor-pointer">Preview</button>
-              <button type="button" onclick="editPending('${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold cursor-pointer">Edit</button>
-              <button type="button" onclick="approvePending('${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer">Approve</button>
-              <button type="button" onclick="deletePending('${item.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold cursor-pointer">Delete</button>
-            </div>
-          </div>
-          <div id="pendingEditBox-${item.id}" class="hidden bg-white border border-slate-200 rounded-lg p-3 space-y-2">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input id="peTitle-${item.id}" type="text" value="${item.title}" class="border border-slate-300 rounded px-2.5 py-1 text-xs" />
-              <select id="peSem-${item.id}" class="border border-slate-300 rounded px-2 py-1 text-xs">${appState.semesters.map(s => `<option value="${s.id}" ${s.id === item.semId ? 'selected' : ''}>${s.id}</option>`).join('')}</select>
-              <select id="peDept-${item.id}" class="border border-slate-300 rounded px-2 py-1 text-xs">${appState.departments.map(d => `<option value="${d.code}" ${d.code === item.dept ? 'selected' : ''}>${d.code}</option>`).join('')}</select>
-            </div>
-            <textarea id="peQs-${item.id}" rows="3" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs font-mono">${(item.rawQuestions || []).join('\n')}</textarea>
-            <button type="button" onclick="savePendingEdit('${item.id}')" class="px-3 py-1 rounded bg-indigo-600 text-white text-xs font-semibold cursor-pointer">Save Edit</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function previewPending(id) {
-      const item = (appState.pendingSubmissions || []).find(x => x.id === id);
-      if (!item) return;
-      activeViewerPaper = item;
-      document.getElementById('viewerTitle').textContent = `[PENDING] ${item.courseCode}: ${item.courseName}`;
-      document.getElementById('viewerMeta').textContent = `By ${item.submittedBy} • ${item.dept} • Sem ${item.semId} • ${item.year}`;
-      const body = document.getElementById('viewerBody');
-      if (item.type === 'PDF' && item.fileData) {
-        body.innerHTML = `<iframe src="${item.fileData}" class="w-full h-[72vh] rounded-xl border border-slate-300 bg-white"></iframe>`;
-      } else if (item.type === 'IMAGE' && item.fileData) {
-        body.innerHTML = `<div class="bg-white p-4 rounded-xl border border-slate-200 text-center"><img src="${item.fileData}" class="max-w-full h-auto mx-auto rounded-lg" /></div>`;
-      } else {
-        const qs = (item.rawQuestions || []).map(line => `<p class="text-sm text-slate-800 py-1">${line}</p>`).join('');
-        body.innerHTML = `<div class="a4-paper watermark-as max-w-3xl mx-auto p-8 rounded-xl">${qs || '<p class="text-sm text-slate-500">কোনো টেক্সট প্রশ্ন নেই।</p>'}</div>`;
-      }
-      openModal('viewerModal');
-    }
-
-    function editPending(id) {
-      const box = document.getElementById(`pendingEditBox-${id}`);
-      if (box) box.classList.toggle('hidden');
-    }
-
-    function savePendingEdit(id) {
-      const item = (appState.pendingSubmissions || []).find(x => x.id === id);
-      if (!item) return;
-      item.title = document.getElementById(`peTitle-${id}`).value.trim() || item.title;
-      item.semId = document.getElementById(`peSem-${id}`).value;
-      item.dept = document.getElementById(`peDept-${id}`).value;
-      item.rawQuestions = document.getElementById(`peQs-${id}`).value.split('\n').filter(Boolean);
-      saveState();
-      renderPendingQueue();
-      showToast('পেন্ডিং সাবমিশন আপডেট হয়েছে!');
-    }
-
-    async function approvePending(id) {
-      const idx = (appState.pendingSubmissions || []).findIndex(x => x.id === id);
-      if (idx === -1) return;
-      const item = appState.pendingSubmissions[idx];
-      let course = appState.courses.find(c => c.code.toLowerCase() === item.courseCode.toLowerCase() && c.dept === item.dept);
-      if (!course) {
-        course = { id: 'c-' + Date.now(), semId: item.semId, dept: item.dept, code: item.courseCode, name: item.courseName };
-        appState.courses.push(course);
-      }
-      const paper = {
-        id: 'p-' + Date.now(),
-        semId: item.semId,
-        dept: item.dept,
-        courseId: course.id,
-        courseCode: course.code,
-        courseName: course.name,
-        year: item.year,
-        batch: item.batch,
-        title: item.title,
-        type: item.type || 'STRUCTURED',
-        fileName: item.fileName || '',
-        fileData: item.fileData || '',
-        rawQuestions: item.rawQuestions || []
-      };
-      appState.papers.unshift(paper);
-      appState.pendingSubmissions.splice(idx, 1);
-      saveState();
-      if (supabaseClient) {
-        try {
-          await supabaseClient.from('papers').upsert({
-            id: paper.id, title: paper.title, sem_id: paper.semId, department: paper.dept,
-            course_id: paper.courseId, course_code: paper.courseCode, course_name: paper.courseName,
-            exam_year: paper.year, batch: paper.batch, type: paper.type,
-            file_name: paper.fileName || null, file_url: paper.fileUrl || null,
-            questions: paper.rawQuestions || []
-          });
-        } catch {}
-      }
-      updatePendingBadge();
-      populateFilterDropdowns();
-      renderSidebar();
-      renderPapers();
-      renderPendingQueue();
-      showToast('সাবমিশন অনুমোদিত হয়ে প্রশ্নব্যাংকে যুক্ত হয়েছে!');
-    }
-
-    function deletePending(id) {
-      appState.pendingSubmissions = (appState.pendingSubmissions || []).filter(x => x.id !== id);
-      saveState();
-      updatePendingBadge();
-      renderPendingQueue();
-      showToast('পেন্ডিং সাবমিশন মুছে ফেলা হয়েছে।', 'info');
-    }
-
-    // ================= 7. UPLOAD / EDIT PAPER MODAL LOGIC =================
+    // ================= 7. UPLOAD, PUBLIC SUBMISSION & MANAGER =================
     function openUploadModal() {
       if (!isAdmin) return;
       document.getElementById('editPaperId').value = '';
       document.getElementById('uploadModalTitle').textContent = 'নতুন প্রশ্নপত্র / PDF আপলোড করুন';
-      document.getElementById('uploadSubmitBtn').textContent = 'সংরক্ষণ ও প্রকাশ করুন';
-      document.getElementById('currentFileHint').classList.add('hidden');
       document.getElementById('uploadForm').reset();
-
       document.getElementById('upSemester').innerHTML = appState.semesters.map(s => `<option value="${s.id}">${s.yearLabel} - ${s.semLabel}</option>`).join('');
       document.getElementById('upDept').innerHTML = appState.departments.map(d => `<option value="${d.code}">${d.code} — ${d.name}</option>`).join('');
       document.getElementById('upYear').innerHTML = [...appState.years].sort().reverse().map(y => `<option value="${y}">${y}</option>`).join('');
       document.getElementById('upBatch').innerHTML = appState.batches.map(b => `<option value="${b}">${b}</option>`).join('');
       refreshUploadCourseSelect();
-      document.getElementById('fileUploadBox').classList.remove('hidden');
-      document.getElementById('structuredTextBox').classList.add('hidden');
       openModal('uploadModal');
     }
 
@@ -1648,84 +1317,25 @@
       if (!isAdmin) return;
       const p = appState.papers.find(x => x.id === paperId);
       if (!p) return;
-
+      openUploadModal();
       document.getElementById('editPaperId').value = p.id;
-      document.getElementById('uploadModalTitle').textContent = 'প্রশ্নপত্র এডিট ও মুভ করুন (Edit & Move)';
-      document.getElementById('uploadSubmitBtn').textContent = 'আপডেট সংরক্ষণ করুন';
-
-      document.getElementById('upSemester').innerHTML = appState.semesters.map(s => `<option value="${s.id}">${s.yearLabel} - ${s.semLabel}</option>`).join('');
-      document.getElementById('upDept').innerHTML = appState.departments.map(d => `<option value="${d.code}">${d.code} — ${d.name}</option>`).join('');
-      document.getElementById('upYear').innerHTML = [...appState.years].sort().reverse().map(y => `<option value="${y}">${y}</option>`).join('');
-      document.getElementById('upBatch').innerHTML = appState.batches.map(b => `<option value="${b}">${b}</option>`).join('');
-
+      document.getElementById('uploadModalTitle').textContent = 'প্রশ্নপত্র এডিট করুন';
       document.getElementById('upSemester').value = p.semId;
       document.getElementById('upDept').value = p.dept;
       document.getElementById('upYear').value = p.year;
       document.getElementById('upBatch').value = p.batch;
       document.getElementById('upTitle').value = p.title;
-      document.getElementById('upNewCourse').value = '';
-      document.getElementById('upFile').value = '';
-
       refreshUploadCourseSelect(p.courseId);
-
-      const isStruct = p.type === 'STRUCTURED';
-      const isCode = p.type === 'CODE_FORMAT';
-      const radioVal = isCode ? 'CODE_FORMAT' : (isStruct ? 'STRUCTURED' : 'FILE');
-      document.querySelectorAll('input[name="upType"]').forEach(r => { r.checked = (r.value === radioVal); });
-      document.getElementById('fileUploadBox').classList.toggle('hidden', isStruct || isCode);
-      document.getElementById('structuredTextBox').classList.toggle('hidden', !isStruct);
-      document.getElementById('codeFormatBox').classList.toggle('hidden', !isCode);
-
-      const hint = document.getElementById('currentFileHint');
-      if (radioVal === 'FILE' && p.fileName) {
-        hint.textContent = `বর্তমান ফাইল: ${p.fileName} (${p.type})`;
-        hint.classList.remove('hidden');
-      } else {
-        hint.classList.add('hidden');
-      }
-
       document.getElementById('upQuestionsText').value = (p.rawQuestions || []).join('\n');
-      document.getElementById('upCodeSource').value = p.codeSource || '';
-      if (isCode) renderLiveCodePreview();
-      openModal('uploadModal');
     }
 
-    function refreshUploadCourseSelect(preferredCourseId = '') {
+    function refreshUploadCourseSelect(preferredId = '') {
       const sem = document.getElementById('upSemester').value;
       const dept = document.getElementById('upDept').value;
       const list = appState.courses.filter(c => c.semId === sem && c.dept === dept);
-      const fallbackList = list.length ? list : appState.courses;
-      document.getElementById('upCourse').innerHTML = fallbackList.length
-        ? fallbackList.map(c => `<option value="${c.id}">${c.code}: ${c.name} (${c.dept} • ${c.semId})</option>`).join('')
-        : `<option value="">-- কোনো কোর্স নেই (ডানপাশে নতুন লিখুন) --</option>`;
-      if (preferredCourseId && appState.courses.some(c => c.id === preferredCourseId)) {
-        document.getElementById('upCourse').value = preferredCourseId;
-      }
-    }
-
-    async function quickMovePaper(paperId, targetCourseId) {
-      if (!isAdmin) return;
-      const paper = appState.papers.find(p => p.id === paperId);
-      const course = appState.courses.find(c => c.id === targetCourseId);
-      if (!paper || !course) return;
-      paper.courseId = course.id;
-      paper.courseCode = course.code;
-      paper.courseName = course.name;
-      paper.dept = course.dept;
-      paper.semId = course.semId;
-      saveState();
-      if (supabaseClient) {
-        try {
-          await supabaseClient.from('papers').update({
-            course_id: course.id, course_code: course.code, course_name: course.name,
-            department: course.dept, sem_id: course.semId
-          }).eq('id', paper.id);
-        } catch {}
-      }
-      renderSidebar();
-      renderPapers();
-      if (activeMgrTab === 'files') renderManagerFiles();
-      showToast(`"${paper.title}" → ${course.code} (${course.dept} • ${course.semId}) এ মুভ হয়েছে!`);
+      const source = list.length ? list : appState.courses;
+      document.getElementById('upCourse').innerHTML = source.map(c => `<option value="${c.id}">${c.code}: ${c.name}</option>`).join('');
+      if (preferredId) document.getElementById('upCourse').value = preferredId;
     }
 
     document.getElementById('upSemester').addEventListener('change', () => refreshUploadCourseSelect());
@@ -1738,226 +1348,131 @@
         document.getElementById('fileUploadBox').classList.toggle('hidden', val !== 'FILE');
         document.getElementById('structuredTextBox').classList.toggle('hidden', val !== 'STRUCTURED');
         document.getElementById('codeFormatBox').classList.toggle('hidden', val !== 'CODE_FORMAT');
-        if (val === 'CODE_FORMAT') renderLiveCodePreview();
       });
     });
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function insertSampleQuestionCode() {
-      const sample = JSON.stringify({
-        header: 'University of Dhaka • Affiliated Engineering Colleges',
-        exam: 'Final Examination (Regular)',
-        time: '3.00 Hours',
-        marks: '70',
-        instruction: 'Answer any Five (5) questions. Figures in the right margin indicate full marks.',
-        questions: [
-          {
-            no: '1.',
-            parts: [
-              'a) Define feedback. Write some important properties of negative feedback. [3]',
-              'b) Derive the voltage gain expression of an inverting op-amp. [5]',
-              'c) Explain slew rate with a neat diagram. [6]'
-            ]
-          },
-          {
-            no: '2.',
-            parts: [
-              'a) Distinguish between active and passive filters. [4]',
-              'b) Derive cut-off frequency of a first-order RC high-pass filter. [6]'
-            ]
-          }
-        ]
-      }, null, 2);
-      document.getElementById('upCodeSource').value = sample;
-      renderLiveCodePreview();
-    }
-
-    function renderCodeFormatHtml(source, meta = {}) {
-      const trimmed = (source || '').trim();
-      if (!trimmed) {
-        return '<p class="text-xs text-slate-500">কোড বসালে এখানে সুন্দরভাবে প্রশ্নপত্র প্রিভিউ হবে।</p>';
-      }
-      try {
-        const parsed = JSON.parse(trimmed);
-        if (parsed && Array.isArray(parsed.questions)) {
-          const header = escapeHtml(parsed.header || meta.courseCode || 'Question Paper');
-          const exam = escapeHtml(parsed.exam || meta.title || '');
-          const time = escapeHtml(parsed.time || '');
-          const marks = escapeHtml(parsed.marks || '');
-          const inst = escapeHtml(parsed.instruction || '');
-          const qHtml = parsed.questions.map(q => {
-            const parts = Array.isArray(q.parts)
-              ? q.parts.map(pt => `<div class="pl-5 py-0.5 text-slate-800">${escapeHtml(pt)}</div>`).join('')
-              : `<div class="pl-5 py-0.5 text-slate-800">${escapeHtml(q.text || '')}</div>`;
-            return `<div class="mb-3"><div class="font-bold text-slate-900">${escapeHtml(q.no || '')} ${escapeHtml(q.title || '')}</div>${parts}</div>`;
-          }).join('');
-          return `
-            <div class="text-center border-b-2 border-slate-900 pb-3 mb-4">
-              <div class="text-sm sm:text-base font-extrabold uppercase">${header}</div>
-              ${exam ? `<div class="text-xs font-semibold text-slate-700 mt-0.5">${exam}</div>` : ''}
-              <div class="flex justify-between text-[11px] font-bold text-slate-700 mt-2">
-                <span>${time ? 'Time: ' + time : ''}</span>
-                <span>${marks ? 'Full Marks: ' + marks : ''}</span>
-              </div>
-            </div>
-            ${inst ? `<p class="text-xs font-semibold italic text-slate-700 mb-3">${inst}</p>` : ''}
-            <div class="space-y-1 text-xs sm:text-sm">${qHtml}</div>
-          `;
-        }
-      } catch {
-        // Fallback to Markdown / DSL rendering
-      }
-
-      const lines = trimmed.split('\n').map(line => {
-        const clean = line.trim();
-        if (!clean) return '<div class="h-2"></div>';
-        if (clean.startsWith('# ')) return `<h4 class="text-base font-extrabold text-slate-900 border-b border-slate-300 pb-1 mb-2">${escapeHtml(clean.slice(2))}</h4>`;
-        if (clean.startsWith('## ')) return `<h5 class="text-sm font-bold text-slate-800 mt-2 mb-1">${escapeHtml(clean.slice(3))}</h5>`;
-        if (/^[-*]\s+/.test(clean)) return `<div class="pl-4 text-slate-800">• ${escapeHtml(clean.replace(/^[-*]\s+/, ''))}</div>`;
-        return `<div class="text-slate-800">${escapeHtml(clean)}</div>`;
-      }).join('');
-      return `<div class="space-y-1 text-xs sm:text-sm">${lines}</div>`;
-    }
-
-    function renderLiveCodePreview() {
-      const box = document.getElementById('codeLivePreview');
-      if (!box) return;
-      const src = document.getElementById('upCodeSource').value;
-      const title = document.getElementById('upTitle').value;
-      box.innerHTML = renderCodeFormatHtml(src, { title });
-    }
 
     document.getElementById('uploadForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const editId = document.getElementById('editPaperId').value.trim();
-      const existing = editId ? appState.papers.find(p => p.id === editId) : null;
-
       const semId = document.getElementById('upSemester').value;
       const dept = document.getElementById('upDept').value;
       const year = document.getElementById('upYear').value;
       const batch = document.getElementById('upBatch').value;
       const title = document.getElementById('upTitle').value.trim();
-      const newCourseRaw = document.getElementById('upNewCourse').value.trim();
-      let courseId = document.getElementById('upCourse').value;
-      let courseCode = '', courseName = '';
-
-      if (newCourseRaw) {
-        const parts = newCourseRaw.split(':');
-        courseCode = parts[0].trim();
-        courseName = (parts[1] || parts[0]).trim();
-        courseId = 'c-' + Date.now();
-        appState.courses.push({ id: courseId, semId, dept, code: courseCode, name: courseName });
-      } else {
-        const found = appState.courses.find(c => c.id === courseId);
-        if (!found) {
-          showToast('একটি কোর্স নির্বাচন করুন অথবা নতুন কোর্সের নাম লিখুন।', 'error');
-          return;
-        }
-        courseCode = found.code;
-        courseName = found.name;
-      }
-
+      const course = appState.courses.find(c => c.id === document.getElementById('upCourse').value) || appState.courses[0];
       const upType = document.querySelector('input[name="upType"]:checked').value;
-      const finalizeSave = async (payload) => {
-        let record;
-        if (existing) {
-          Object.assign(existing, payload);
-          record = existing;
-          showToast('প্রশ্নপত্র সফলভাবে আপডেট ও মুভ হয়েছে!');
-        } else {
-          record = { id: 'p-' + Date.now(), ...payload };
-          appState.papers.unshift(record);
-          showToast('নতুন প্রশ্নপত্র সফলভাবে যোগ হয়েছে!');
-        }
-        saveState();
-        if (supabaseClient) {
-          try {
-            await supabaseClient.from('papers').upsert({
-              id: record.id, title: record.title, sem_id: record.semId, department: record.dept,
-              course_id: record.courseId, course_code: record.courseCode, course_name: record.courseName,
-              exam_year: record.year, batch: record.batch, type: record.type,
-              file_name: record.fileName || null, file_url: record.fileUrl || null,
-              code_source: record.codeSource || null,
-              questions: record.rawQuestions || []
-            });
-          } catch {}
-        }
-        closeModal('uploadModal');
-        populateFilterDropdowns();
-        renderSidebar();
-        renderPapers();
-        if (activeMgrTab === 'files') renderManagerFiles();
+      const rawQuestions = document.getElementById('upQuestionsText').value.split('\n').filter(Boolean);
+
+      const record = {
+        id: editId || ('p-' + Date.now()),
+        semId, dept,
+        courseId: course.id, courseCode: course.code, courseName: course.name,
+        year, batch, title,
+        type: upType === 'FILE' ? 'PDF' : upType,
+        rawQuestions
       };
 
-      if (upType === 'CODE_FORMAT') {
-        const codeSource = document.getElementById('upCodeSource').value.trim();
-        if (!codeSource) {
-          showToast('অনুগ্রহ করে JSON বা Markdown প্রশ্ন কোড লিখুন।', 'error');
-          return;
-        }
-        await finalizeSave({
-          semId, dept, courseId, courseCode, courseName, year, batch, title,
-          type: 'CODE_FORMAT',
-          codeSource,
-          rawQuestions: existing?.rawQuestions || []
-        });
-      } else if (upType === 'STRUCTURED') {
-        const text = document.getElementById('upQuestionsText').value.trim();
-        await finalizeSave({
-          semId, dept, courseId, courseCode, courseName, year, batch, title,
-          type: 'STRUCTURED',
-          rawQuestions: text ? text.split('\n').filter(Boolean) : (existing?.rawQuestions || ['1. (No questions added yet)'])
-        });
+      if (editId) {
+        const idx = appState.papers.findIndex(p => p.id === editId);
+        if (idx !== -1) appState.papers[idx] = { ...appState.papers[idx], ...record };
       } else {
-        const file = document.getElementById('upFile').files[0];
-        if (!file) {
-          if (existing && (existing.fileData || existing.fileUrl)) {
-            await finalizeSave({
-              semId, dept, courseId, courseCode, courseName, year, batch, title,
-              type: existing.type, fileName: existing.fileName, fileData: existing.fileData, fileUrl: existing.fileUrl
-            });
-            return;
-          }
-          showToast('অনুগ্রহ করে একটি PDF বা ছবি ফাইল নির্বাচন করুন।', 'error');
-          return;
-        }
-        const cfg = getCloudCfg();
-        if (supabaseClient && cfg?.bucket) {
-          const path = `sem-${semId}/${dept}/${year}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-          const { error } = await supabaseClient.storage.from(cfg.bucket).upload(path, file, { upsert: true });
-          if (!error) {
-            const { data: pub } = supabaseClient.storage.from(cfg.bucket).getPublicUrl(path);
-            await finalizeSave({
-              semId, dept, courseId, courseCode, courseName, year, batch, title,
-              type: file.type.includes('pdf') ? 'PDF' : 'IMAGE',
-              fileName: file.name, fileUrl: pub.publicUrl
-            });
-            return;
-          }
-        }
-        if (file.size > 3.2 * 1024 * 1024) {
-          showToast('লোকাল মোডে ফাইলের সাইজ ৩ MB এর বেশি হওয়া যাবে না।', 'error');
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = async () => {
-          await finalizeSave({
-            semId, dept, courseId, courseCode, courseName, year, batch, title,
-            type: file.type.includes('pdf') ? 'PDF' : 'IMAGE', fileName: file.name, fileData: reader.result
-          });
-        };
-        reader.readAsDataURL(file);
+        appState.papers.unshift(record);
       }
+      saveState();
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('papers').upsert({
+            id: record.id, title: record.title, sem_id: record.semId, department: record.dept,
+            course_id: record.courseId, course_code: record.courseCode, course_name: record.courseName,
+            exam_year: record.year, batch: record.batch, type: record.type, questions: record.rawQuestions
+          });
+        } catch {}
+      }
+      closeModal('uploadModal');
+      populateFilterDropdowns();
+      renderSidebar();
+      renderPapers();
+      showToast('প্রশ্নপত্র সংরক্ষিত হয়েছে!');
     });
 
-    // ================= 8. STRUCTURE & ASSIGNMENT MANAGER (5 TABS) =================
+    // Public Submissions
+    document.getElementById('openPublicUploadBtn').addEventListener('click', () => {
+      document.getElementById('publicUploadForm').reset();
+      document.getElementById('pubSemester').innerHTML = appState.semesters.map(s => `<option value="${s.id}">${s.yearLabel} - ${s.semLabel}</option>`).join('');
+      document.getElementById('pubDept').innerHTML = appState.departments.map(d => `<option value="${d.code}">${d.code} — ${d.name}</option>`).join('');
+      document.getElementById('pubYear').innerHTML = [...appState.years].sort().reverse().map(y => `<option value="${y}">${y}</option>`).join('');
+      document.getElementById('pubBatch').innerHTML = appState.batches.map(b => `<option value="${b}">${b}</option>`).join('');
+      openModal('publicUploadModal');
+    });
+
+    document.getElementById('publicUploadForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rawCourse = document.getElementById('pubCourseRaw').value.trim();
+      const parts = rawCourse.split(':');
+      appState.pendingSubmissions.unshift({
+        id: 'pub-' + Date.now(),
+        submittedBy: document.getElementById('pubSubmitter').value.trim() || 'Anonymous',
+        semId: document.getElementById('pubSemester').value,
+        dept: document.getElementById('pubDept').value,
+        year: document.getElementById('pubYear').value,
+        batch: document.getElementById('pubBatch').value,
+        courseCode: parts[0].trim(),
+        courseName: (parts[1] || parts[0]).trim(),
+        title: document.getElementById('pubTitle').value.trim(),
+        type: 'STRUCTURED',
+        rawQuestions: document.getElementById('pubQuestionsText').value.split('\n').filter(Boolean)
+      });
+      saveState();
+      updatePendingBadge();
+      closeModal('publicUploadModal');
+      showToast('রিভিউ কিউতে পাঠানো হয়েছে!');
+    });
+
+    document.getElementById('openPendingBtn').addEventListener('click', () => {
+      renderPendingQueue();
+      openModal('pendingModal');
+    });
+
+    function renderPendingQueue() {
+      const list = appState.pendingSubmissions || [];
+      document.getElementById('pendingListBody').innerHTML = list.length
+        ? list.map(item => `
+            <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <div class="text-sm font-bold">${escapeHtml(item.courseCode)}: ${escapeHtml(item.title)}</div>
+                <div class="text-xs text-slate-500">By ${escapeHtml(item.submittedBy)} • ${escapeHtml(item.dept)} • ${escapeHtml(item.semId)}</div>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" onclick="approvePending('${item.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold cursor-pointer">Approve</button>
+                <button type="button" onclick="deletePending('${item.id}')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold cursor-pointer">Delete</button>
+              </div>
+            </div>
+          `).join('')
+        : '<p class="text-center text-sm text-slate-500 py-8">কোনো পেন্ডিং সাবমিশন নেই।</p>';
+    }
+
+    function approvePending(id) {
+      const idx = appState.pendingSubmissions.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const item = appState.pendingSubmissions[idx];
+      appState.papers.unshift({ ...item, id: 'p-' + Date.now(), courseId: appState.courses[0]?.id || 'c-1' });
+      appState.pendingSubmissions.splice(idx, 1);
+      saveState();
+      updatePendingBadge();
+      renderSidebar();
+      renderPapers();
+      renderPendingQueue();
+      showToast('অনুমোদিত হয়েছে!');
+    }
+
+    function deletePending(id) {
+      appState.pendingSubmissions = appState.pendingSubmissions.filter(x => x.id !== id);
+      saveState();
+      updatePendingBadge();
+      renderPendingQueue();
+    }
+
+    // Manager Tabs
     function switchManagerTab(tab) {
       activeMgrTab = tab;
       document.querySelectorAll('.mgr-tab-btn').forEach(btn => {
@@ -1975,322 +1490,62 @@
       btn.addEventListener('click', () => switchManagerTab(btn.dataset.mgrTab));
     });
 
-    function renderCategoryManager() {
-      document.getElementById('mgrSemesterList').innerHTML = appState.semesters.map(s => `
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50 p-3 rounded-xl border border-slate-200">
-          <span class="sm:col-span-1 text-xs font-bold text-indigo-700">${s.id}</span>
-          <input type="text" value="${s.yearLabel}" onchange="updateSemesterField('${s.id}','yearLabel',this.value)" class="sm:col-span-3 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
-          <input type="text" value="${s.semLabel}" onchange="updateSemesterField('${s.id}','semLabel',this.value)" class="sm:col-span-3 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
-          <input type="text" value="${s.note || ''}" placeholder="Note" onchange="updateSemesterField('${s.id}','note',this.value)" class="sm:col-span-3 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
-          <label class="sm:col-span-2 flex items-center justify-end gap-1.5 text-xs font-semibold cursor-pointer">
-            <input type="checkbox" ${s.visible !== false ? 'checked' : ''} onchange="updateSemesterField('${s.id}','visible',this.checked)" />
-            Visible
-          </label>
-        </div>
-      `).join('');
-
-      document.getElementById('mgrDeptList').innerHTML = appState.departments.map((d, idx) => `
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-3 rounded-xl border border-slate-200">
-          <input type="text" value="${d.code}" onchange="updateDepartment(${idx},'code',this.value)" class="sm:col-span-2 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold" />
-          <input type="text" value="${d.name}" onchange="updateDepartment(${idx},'name',this.value)" class="sm:col-span-5 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" />
-          <input type="text" value="${d.desc || ''}" onchange="updateDepartment(${idx},'desc',this.value)" class="sm:col-span-3 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" />
-          <div class="sm:col-span-2 flex items-center justify-end gap-1">
-            <button type="button" onclick="moveDepartment(${idx},-1)" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-xs cursor-pointer">↑</button>
-            <button type="button" onclick="moveDepartment(${idx},1)" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-xs cursor-pointer">↓</button>
-            <button type="button" onclick="removeDept(${idx})" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-xs cursor-pointer">×</button>
-          </div>
-        </div>
-      `).join('');
-
-      document.getElementById('catCourseSem').innerHTML = appState.semesters.map(s => `<option value="${s.id}">${s.id}</option>`).join('');
-      document.getElementById('catCourseDept').innerHTML = appState.departments.map(d => `<option value="${d.code}">${d.code}</option>`).join('');
-      document.getElementById('courseListManager').innerHTML = appState.courses.map(c => `
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center px-3 py-2.5 bg-white">
-          <input type="text" value="${c.code}" onchange="updateCourse('${c.id}','code',this.value)" class="sm:col-span-2 border border-slate-300 rounded px-2 py-1 text-xs font-bold" />
-          <input type="text" value="${c.name}" onchange="updateCourse('${c.id}','name',this.value)" class="sm:col-span-4 border border-slate-300 rounded px-2 py-1 text-xs" />
-          <select onchange="updateCourse('${c.id}','dept',this.value)" class="sm:col-span-2 border border-slate-300 rounded px-2 py-1 text-xs bg-slate-50">
-            ${appState.departments.map(d => `<option value="${d.code}" ${d.code === c.dept ? 'selected' : ''}>${d.code}</option>`).join('')}
-          </select>
-          <select onchange="updateCourse('${c.id}','semId',this.value)" class="sm:col-span-2 border border-slate-300 rounded px-2 py-1 text-xs bg-slate-50">
-            ${appState.semesters.map(s => `<option value="${s.id}" ${s.id === c.semId ? 'selected' : ''}>${s.id}</option>`).join('')}
-          </select>
-          <div class="sm:col-span-2 text-right">
-            <button type="button" onclick="removeCourse('${c.id}')" class="text-rose-600 hover:text-rose-800 text-xs font-semibold cursor-pointer">মুছুন</button>
-          </div>
-        </div>
-      `).join('');
-
-      document.getElementById('yearChips').innerHTML = appState.years.map((y, i) => `
-        <div class="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
-          <input type="text" value="${y}" onchange="updateYear(${i},this.value)" class="flex-1 bg-white border border-slate-300 rounded px-2 py-1 text-xs font-semibold" />
-          <button type="button" onclick="removeYear(${i})" class="text-rose-600 font-bold text-xs cursor-pointer">×</button>
-        </div>
-      `).join('');
-
-      document.getElementById('batchChips').innerHTML = appState.batches.map((b, i) => `
-        <div class="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
-          <input type="text" value="${b}" onchange="updateBatch(${i},this.value)" class="flex-1 bg-white border border-slate-300 rounded px-2 py-1 text-xs font-semibold" />
-          <button type="button" onclick="removeBatch(${i})" class="text-rose-600 font-bold text-xs cursor-pointer">×</button>
-        </div>
-      `).join('');
-
-      renderManagerFiles();
-    }
-
-    function renderManagerFiles() {
-      document.getElementById('bulkSemSelect').innerHTML = appState.semesters.map(s => `<option value="${s.id}">${s.id} (${s.semLabel})</option>`).join('');
-      document.getElementById('bulkDeptSelect').innerHTML = appState.departments.map(d => `<option value="${d.code}">${d.code}</option>`).join('');
-      refreshBulkCourseSelect();
-      updateBulkSelectedLabel();
-
-      document.getElementById('mgrFilesList').innerHTML = appState.papers.map(p => `
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 py-2.5 bg-white">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <input type="checkbox" ${bulkSelectedIds.has(p.id) ? 'checked' : ''} onchange="toggleBulkPaper('${p.id}',this.checked)" class="cursor-pointer" />
-            <div class="min-w-0">
-              <div class="font-bold text-slate-900 truncate">${p.courseCode}: ${p.title}</div>
-              <div class="text-[11px] text-slate-500">${p.dept} • ${p.semId} • ${p.year} • ${p.batch} • ${p.type}</div>
-            </div>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <select onchange="quickMovePaper('${p.id}',this.value)" class="border border-slate-300 rounded-lg px-2 py-1 text-xs bg-slate-50 max-w-[200px]">
-              ${appState.courses.map(c => `<option value="${c.id}" ${c.id === p.courseId ? 'selected' : ''}>${c.code} (${c.dept} • ${c.semId})</option>`).join('')}
-            </select>
-            <button type="button" onclick="closeModal('manageCatsModal');openEditPaperModal('${p.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-200 font-semibold cursor-pointer">Edit</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function refreshBulkCourseSelect() {
-      const sem = document.getElementById('bulkSemSelect').value;
-      const dept = document.getElementById('bulkDeptSelect').value;
-      const list = appState.courses.filter(c => c.semId === sem && c.dept === dept);
-      const source = list.length ? list : appState.courses;
-      document.getElementById('bulkCourseSelect').innerHTML = source.map(c => `<option value="${c.id}">${c.code}: ${c.name}</option>`).join('');
-    }
-
-    function toggleBulkPaper(id, checked) {
-      if (checked) bulkSelectedIds.add(id); else bulkSelectedIds.delete(id);
-      updateBulkSelectedLabel();
-    }
-    function toggleBulkSelectAll(checked) {
-      bulkSelectedIds.clear();
-      if (checked) appState.papers.forEach(p => bulkSelectedIds.add(p.id));
-      renderManagerFiles();
-    }
-    function updateBulkSelectedLabel() {
-      document.getElementById('bulkSelectedCount').textContent = `${bulkSelectedIds.size} টি ফাইল নির্বাচিত`;
-    }
-    function applyBulkMove() {
-      const targetCourseId = document.getElementById('bulkCourseSelect').value;
-      const course = appState.courses.find(c => c.id === targetCourseId);
-      if (!bulkSelectedIds.size || !course) {
-        showToast('অন্তত একটি ফাইল ও কোর্স নির্বাচন করুন।', 'error');
-        return;
-      }
-      appState.papers.forEach(p => {
-        if (bulkSelectedIds.has(p.id)) {
-          p.courseId = course.id; p.courseCode = course.code; p.courseName = course.name;
-          p.dept = course.dept; p.semId = course.semId;
-        }
-      });
-      bulkSelectedIds.clear();
-      saveState(); renderSidebar(); renderPapers(); renderManagerFiles();
-      showToast(`নির্বাচিত ফাইলগুলো ${course.code} এ মুভ হয়েছে!`);
-    }
-
     document.getElementById('openManageCatsBtn').addEventListener('click', () => {
       switchManagerTab(activeMgrTab);
       openModal('manageCatsModal');
     });
 
-    function updateSemesterField(id, field, val) {
-      const s = appState.semesters.find(x => x.id === id);
-      if (!s) return;
-      s[field] = val;
-      saveState(); renderSidebar();
-      if (activeSemId === id) selectSemester(id);
-    }
-    function resetSemestersToDefault() {
-      appState.semesters = JSON.parse(JSON.stringify(DEFAULT_SEMESTERS));
-      saveState(); renderSidebar(); renderCategoryManager();
-      showToast('সেমিস্টার ট্যাবগুলো ডিফল্টে রিসেট হয়েছে।', 'info');
-    }
-
-    function addDepartment() {
-      const code = document.getElementById('newDeptCode').value.trim();
-      const name = document.getElementById('newDeptName').value.trim();
-      const desc = document.getElementById('newDeptDesc').value.trim();
-      if (!code || !name) return;
-      appState.departments.push({ code, name, desc });
-      document.getElementById('newDeptCode').value = '';
-      document.getElementById('newDeptName').value = '';
-      document.getElementById('newDeptDesc').value = '';
-      saveState(); renderCategoryManager(); populateFilterDropdowns();
-      showToast('নতুন ডিপার্টমেন্ট যোগ হয়েছে!');
-    }
-    function updateDepartment(idx, field, val) {
-      const prev = appState.departments[idx].code;
-      appState.departments[idx][field] = val.trim();
-      if (field === 'code' && prev !== val.trim()) {
-        appState.courses.forEach(c => { if (c.dept === prev) c.dept = val.trim(); });
-        appState.papers.forEach(p => { if (p.dept === prev) p.dept = val.trim(); });
-      }
-      saveState(); populateFilterDropdowns(); renderPapers();
-    }
-    function moveDepartment(idx, dir) {
-      const target = idx + dir;
-      if (target < 0 || target >= appState.departments.length) return;
-      const tmp = appState.departments[idx];
-      appState.departments[idx] = appState.departments[target];
-      appState.departments[target] = tmp;
-      saveState(); renderCategoryManager(); populateFilterDropdowns();
-    }
-    function removeDept(idx) {
-      appState.departments.splice(idx, 1);
-      saveState(); renderCategoryManager(); populateFilterDropdowns();
+    function renderCategoryManager() {
+      document.getElementById('mgrSemesterList').innerHTML = appState.semesters.map(s => `
+        <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+          <b>${s.id}</b> — ${escapeHtml(s.yearLabel)} (${escapeHtml(s.semLabel)})
+        </div>
+      `).join('');
+      document.getElementById('mgrDeptList').innerHTML = appState.departments.map(d => `
+        <div class="flex items-center justify-between bg-white p-3 rounded-xl border border-slate-200 text-xs">
+          <b>${escapeHtml(d.code)}</b> — ${escapeHtml(d.name)}
+        </div>
+      `).join('');
+      document.getElementById('courseListManager').innerHTML = appState.courses.map(c => `
+        <div class="px-3 py-2 bg-white text-xs"><b>${escapeHtml(c.code)}</b>: ${escapeHtml(c.name)} (${escapeHtml(c.dept)} • ${escapeHtml(c.semId)})</div>
+      `).join('');
+      document.getElementById('yearChips').innerHTML = appState.years.map(y => `<span class="inline-block px-2.5 py-1 rounded bg-slate-100 text-xs font-semibold mr-1 mb-1">${escapeHtml(y)}</span>`).join('');
+      document.getElementById('batchChips').innerHTML = appState.batches.map(b => `<span class="inline-block px-2.5 py-1 rounded bg-slate-100 text-xs font-semibold mr-1 mb-1">${escapeHtml(b)}</span>`).join('');
+      document.getElementById('mgrFilesList').innerHTML = appState.papers.map(p => `<div class="px-3 py-2 bg-white text-xs"><b>${escapeHtml(p.courseCode)}</b>: ${escapeHtml(p.title)}</div>`).join('');
     }
 
-    function updateCourse(id, field, val) {
-      const c = appState.courses.find(x => x.id === id);
-      if (!c) return;
-      c[field] = val;
-      appState.papers.forEach(p => {
-        if (p.courseId === id) {
-          p.courseCode = c.code; p.courseName = c.name; p.dept = c.dept; p.semId = c.semId;
-        }
-      });
-      saveState(); populateFilterDropdowns(); renderSidebar(); renderPapers();
-    }
-    function addCourseFromManager() {
-      const semId = document.getElementById('catCourseSem').value;
-      const dept = document.getElementById('catCourseDept').value;
-      const code = document.getElementById('catCourseCode').value.trim();
-      const name = document.getElementById('catCourseName').value.trim();
-      if (!code || !name) return;
-      appState.courses.push({ id: 'c-' + Date.now(), semId, dept, code, name });
-      document.getElementById('catCourseCode').value = '';
-      document.getElementById('catCourseName').value = '';
-      saveState(); renderCategoryManager(); populateFilterDropdowns();
-      showToast('নতুন কোর্স সাব-ফোল্ডার যোগ হয়েছে!');
-    }
-    function removeCourse(id) {
-      appState.courses = appState.courses.filter(c => c.id !== id);
-      saveState(); renderCategoryManager(); populateFilterDropdowns();
-    }
-
-    function addYear() {
-      const val = document.getElementById('newYearInput').value.trim();
-      if (!val || appState.years.includes(val)) return;
-      appState.years.push(val);
-      document.getElementById('newYearInput').value = '';
-      saveState(); renderCategoryManager(); populateFilterDropdowns();
-    }
-    function updateYear(i, val) {
-      const prev = appState.years[i];
-      appState.years[i] = val.trim();
-      appState.papers.forEach(p => { if (p.year === prev) p.year = val.trim(); });
-      saveState(); populateFilterDropdowns(); renderPapers();
-    }
-    function removeYear(i) { appState.years.splice(i, 1); saveState(); renderCategoryManager(); populateFilterDropdowns(); }
-
-    function addBatch() {
-      const val = document.getElementById('newBatchInput').value.trim();
-      if (!val || appState.batches.includes(val)) return;
-      appState.batches.push(val);
-      document.getElementById('newBatchInput').value = '';
-      saveState(); renderCategoryManager(); populateFilterDropdowns();
-    }
-    function updateBatch(i, val) {
-      const prev = appState.batches[i];
-      appState.batches[i] = val.trim();
-      appState.papers.forEach(p => { if (p.batch === prev) p.batch = val.trim(); });
-      saveState(); populateFilterDropdowns(); renderPapers();
-    }
-    function removeBatch(i) { appState.batches.splice(i, 1); saveState(); renderCategoryManager(); populateFilterDropdowns(); }
-
-    function exportBackupJson() {
-      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = 'engineering-question-bank-backup.json';
-      a.click(); URL.revokeObjectURL(url);
-      showToast('JSON ব্যাকআপ ডাউনলোড হয়েছে!');
-    }
-    function importBackupJson(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          appState = normalizeState(JSON.parse(reader.result));
-          saveState(); populateFilterDropdowns(); renderSidebar(); renderPapers(); renderCategoryManager();
-          showToast('JSON ব্যাকআপ সফলভাবে ইমপোর্ট হয়েছে!');
-        } catch {
-          showToast('অবৈধ JSON ফাইল!', 'error');
-        }
-      };
-      reader.readAsText(file);
-    }
-    function resetDemoState() {
-      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
-      saveState(); populateFilterDropdowns(); renderSidebar(); renderPapers(); renderCategoryManager();
-      showToast('ডেমো ডেটা রিসেট হয়েছে।', 'info');
-    }
-
-    // ================= 9. SUPABASE CLOUD & REALTIME =================
+    // ================= 8. ADMIN CREDENTIALS & ADS FORMS =================
     function getCloudCfg() {
-      try {
-        const raw = localStorage.getItem(CLOUD_CFG_KEY);
-        return raw ? JSON.parse(raw) : null;
-      } catch {
-        return null;
-      }
-    }
-
-    function setCloudBadge(connected) {
-      const badge = document.getElementById('cloudStatusBadge');
-      badge.innerHTML = connected
-        ? `<span class="w-2 h-2 rounded-full bg-emerald-400"></span>Supabase Live`
-        : `<span class="w-2 h-2 rounded-full bg-amber-400"></span>Local Mode`;
+      try { return JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || 'null'); } catch { return null; }
     }
 
     async function initSupabaseFromConfig() {
       const stored = getCloudCfg();
       const cfg = {
-        url: (stored && stored.url) || DEFAULT_SUPABASE_URL,
-        key: (stored && stored.key) || DEFAULT_SUPABASE_KEY,
-        bucket: (stored && stored.bucket) || 'question-pdfs'
+        url: stored?.url || DEFAULT_SUPABASE_URL,
+        key: stored?.key || DEFAULT_SUPABASE_KEY,
+        bucket: stored?.bucket || 'question-pdfs'
       };
-      if (!cfg?.url || !cfg?.key || !window.supabase) {
-        setCloudBadge(false);
-        return;
-      }
+      if (!cfg.url || !cfg.key || !window.supabase) return;
       try {
         supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
-        setCloudBadge(true);
-        try {
-          const { data } = await supabaseClient.auth.getSession();
-          if (data?.session && !isAdmin) {
-            isAdmin = true;
-            sessionStorage.setItem('eng_qbank_admin', '1');
-            updateAdminUI();
-          }
-        } catch {}
+        const { data } = await supabaseClient.auth.getSession();
+        if (data?.session && !isAdmin) {
+          isAdmin = true;
+          sessionStorage.setItem('eng_qbank_admin', '1');
+          updateAdminUI();
+        }
         await syncPapersFromSupabase();
-        subscribeRealtimePapers();
         subscribeRealtimePresence();
       } catch {
         supabaseClient = null;
-        setCloudBadge(false);
       }
     }
 
     async function syncPapersFromSupabase() {
       if (!supabaseClient) return;
       const { data, error } = await supabaseClient.from('papers').select('*').order('created_at', { ascending: false });
-      if (error || !Array.isArray(data)) return;
+      if (error || !Array.isArray(data) || !data.length) return;
       appState.papers = data.map(row => ({
         id: row.id,
         title: row.title,
@@ -2304,7 +1559,6 @@
         type: row.type || 'STRUCTURED',
         fileName: row.file_name || '',
         fileUrl: row.file_url || '',
-        codeSource: row.code_source || '',
         rawQuestions: Array.isArray(row.questions) ? row.questions : []
       }));
       saveState();
@@ -2313,65 +1567,77 @@
       renderPapers();
     }
 
-    function subscribeRealtimePapers() {
-      if (!supabaseClient) return;
-      if (realtimeChannel) {
-        try { supabaseClient.removeChannel(realtimeChannel); } catch {}
-      }
-      realtimeChannel = supabaseClient
-        .channel('public-papers-rt')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'papers' }, () => {
-          syncPapersFromSupabase();
-        })
-        .subscribe();
-    }
-
     document.getElementById('openCloudBtn').addEventListener('click', () => {
-      const cfg = getCloudCfg() || {};
-      document.getElementById('sbUrl').value = cfg.url || DEFAULT_SUPABASE_URL;
-      document.getElementById('sbKey').value = cfg.key || DEFAULT_SUPABASE_KEY;
-      document.getElementById('sbBucket').value = cfg.bucket || 'question-pdfs';
+      const creds = getSeparateAdminCredentials();
+      document.getElementById('adminNewUser').value = creds.user;
+      document.getElementById('adminOldPass').value = '';
+      document.getElementById('adminNewPass').value = '';
+      document.getElementById('adminConfirmPass').value = '';
       const ads = getAdsCfg();
       document.getElementById('adsClientId').value = ads.clientId || '';
       document.getElementById('adsSlotId').value = ads.slotId || '';
+      document.getElementById('adsDirectLink').value = ads.directLink || '';
       document.getElementById('adsGateEnabled').checked = ads.gateEnabled !== false;
       openModal('cloudModal');
     });
+
+    document.getElementById('adminCredsForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const creds = getSeparateAdminCredentials();
+      const newUser = document.getElementById('adminNewUser').value.trim();
+      const oldPass = document.getElementById('adminOldPass').value;
+      const newPass = document.getElementById('adminNewPass').value.trim();
+      const confirmPass = document.getElementById('adminConfirmPass').value.trim();
+
+      if (!newUser || !oldPass || !newPass || !confirmPass) {
+        showToast('সবগুলো ঘর সঠিকভাবে পূরণ করুন।', 'error');
+        return;
+      }
+      if (oldPass !== creds.pass) {
+        showToast('পুরনো পাসওয়ার্ড সঠিক নয়।', 'error');
+        return;
+      }
+      if (newPass !== confirmPass) {
+        showToast('নতুন পাসওয়ার্ড ও কনফার্মেশন পাসওয়ার্ড মিলছে না।', 'error');
+        return;
+      }
+      localStorage.setItem(ADMIN_USER_KEY, newUser);
+      localStorage.setItem(ADMIN_PASS_KEY, newPass);
+      closeModal('cloudModal');
+      showToast('নতুন অ্যাডমিন লগইন তথ্য সংরক্ষিত হয়েছে!');
+    });
+
+    function resetAdminCredsToDefault() {
+      const creds = getSeparateAdminCredentials();
+      const oldPass = document.getElementById('adminOldPass').value;
+      if (oldPass !== creds.pass) {
+        showToast('ডিফল্টে রিসেট করতে সঠিক পুরনো পাসওয়ার্ড দিন।', 'error');
+        return;
+      }
+      localStorage.removeItem(ADMIN_USER_KEY);
+      localStorage.removeItem(ADMIN_PASS_KEY);
+      document.getElementById('adminNewUser').value = ADMIN_AUTH_CONFIG.user;
+      document.getElementById('adminOldPass').value = '';
+      document.getElementById('adminNewPass').value = '';
+      document.getElementById('adminConfirmPass').value = '';
+      showToast('ডিফল্ট অ্যাডমিন লগইন তথ্য রিসেট হয়েছে।', 'info');
+    }
 
     document.getElementById('adsForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const adsCfg = {
         clientId: document.getElementById('adsClientId').value.trim(),
         slotId: document.getElementById('adsSlotId').value.trim(),
+        directLink: document.getElementById('adsDirectLink').value.trim(),
         gateEnabled: document.getElementById('adsGateEnabled').checked
       };
       localStorage.setItem(ADS_CFG_KEY, JSON.stringify(adsCfg));
       applyAdSenseSlot();
       closeModal('cloudModal');
-      showToast('AdSense ও 10s Gate সেটিংস সংরক্ষিত হয়েছে!');
+      showToast('AdSense / Direct Link সেটিংস সংরক্ষিত হয়েছে!');
     });
 
-    document.getElementById('cloudForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const url = document.getElementById('sbUrl').value.trim();
-      const key = document.getElementById('sbKey').value.trim();
-      const bucket = document.getElementById('sbBucket').value.trim() || 'question-pdfs';
-      if (!url || !key) return;
-      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ url, key, bucket }));
-      closeModal('cloudModal');
-      await initSupabaseFromConfig();
-      showToast('Supabase Cloud যুক্ত হয়েছে!');
-    });
-
-    function disconnectCloud() {
-      localStorage.removeItem(CLOUD_CFG_KEY);
-      supabaseClient = null;
-      setCloudBadge(false);
-      closeModal('cloudModal');
-      showToast('Local Mode-এ ফিরে এসেছে।', 'info');
-    }
-
-    // ================= 10. INITIAL BOOT =================
+    // ================= 9. BOOT =================
     initPresenceAndViews();
     populateFilterDropdowns();
     updateAdminUI();
