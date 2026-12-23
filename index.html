@@ -12,6 +12,7 @@
     .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+
     .a4-paper {
       width: 100%;
       max-width: 210mm;
@@ -24,6 +25,33 @@
       position: relative;
       overflow: hidden;
     }
+    .a4-paper.pdf-fullbleed-paper {
+      max-width: 100%;
+      min-height: calc(100vh - 10.5rem);
+      height: calc(100vh - 10.5rem);
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.22);
+    }
+    .a4-paper.pdf-fullbleed-paper .pdf-frame-wrap {
+      flex: 1 1 auto;
+      min-height: 78vh;
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .a4-paper.pdf-fullbleed-paper iframe.pdf-embed-frame {
+      flex: 1 1 auto;
+      width: 100%;
+      height: 100%;
+      min-height: 78vh;
+      border: 0;
+      display: block;
+      background: #ffffff;
+    }
+
     .watermark-layer {
       position: absolute;
       inset: 0;
@@ -33,10 +61,11 @@
       align-items: center;
       justify-items: center;
       pointer-events: none;
-      opacity: 0.08;
+      opacity: 0.06;
       transform: rotate(-24deg) scale(1.15);
-      user-select: none;
+      z-index: 20;
     }
+
     .rich-editor ul { list-style: disc; padding-left: 1.4rem; }
     .rich-editor ol { list-style: decimal; padding-left: 1.4rem; }
     .a4-paper.print-preview-mode {
@@ -159,6 +188,7 @@
         background: #ffffff !important;
         color: #0f172a !important;
         box-shadow: none !important;
+        transform: none !important;
       }
       #printArea iframe {
         height: 92vh !important;
@@ -416,6 +446,14 @@
 
           <div id="upModeFileBox" class="space-y-2">
             <input id="upFile" type="file" accept=".pdf,image/*" onchange="handleAdminFileChange(this)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white" />
+            <div class="rounded-lg border border-indigo-100 bg-indigo-50/70 p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="upDriveUrl" class="text-[11px] font-bold text-indigo-900">Google Drive লিংক / ফাইল ID (ঐচ্ছিক)</label>
+                <span class="text-[10px] font-semibold text-indigo-700">Drive Connect</span>
+              </div>
+              <input id="upDriveUrl" type="url" oninput="previewDriveConnection('upDriveUrl', 'upDriveStatus')" placeholder="https://drive.google.com/file/d/FILE_ID/view?usp=sharing" class="w-full border border-indigo-200 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+              <div id="upDriveStatus" class="text-[11px] text-slate-600">Drive লিংক দিলে সরাসরি Preview/Embed মোডে যুক্ত হবে।</div>
+            </div>
             <div id="upFilePreview" class="text-xs text-slate-500">PDF বা Image ফাইল নির্বাচন করুন।</div>
           </div>
 
@@ -464,10 +502,18 @@
             </div>
           </div>
         </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="closeModal('uploadModal')" class="px-4 py-2 text-sm rounded-lg bg-slate-100 cursor-pointer">বাতিল</button>
-            <button id="upSubmitBtn" type="submit" class="px-5 py-2 text-sm font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">সংরক্ষণ করুন</button>
+
+        <div class="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-slate-700">সমাধান, মার্কস ডিস্ট্রিবিউশন ও নোটস (ঐচ্ছিক)</label>
+            <button type="button" onclick="formatRichText('upSolutionEditor', 'bold')" class="px-2 py-0.5 text-[11px] font-bold rounded bg-white border border-slate-200 cursor-pointer">B</button>
           </div>
+          <div id="upSolutionEditor" contenteditable="true" data-placeholder="ঐচ্ছিক সমাধান বা মার্কস ডিস্ট্রিবিউশন লিখুন..." class="rich-editor min-h-[72px] max-h-40 overflow-y-auto custom-scroll bg-white border border-slate-300 rounded-lg p-2.5 text-xs leading-relaxed focus:outline-none focus:border-emerald-600 empty:before:content-[attr(data-placeholder)] empty:before:text-slate-400"></div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="closeModal('uploadModal')" class="px-4 py-2 text-sm rounded-lg bg-slate-100 cursor-pointer">বাতিল</button>
+          <button id="upSubmitBtn" type="submit" class="px-5 py-2 text-sm font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">সংরক্ষণ করুন</button>
         </div>
       </form>
     </div>
@@ -516,6 +562,14 @@
 
           <div id="pubModeFileBox" class="space-y-2">
             <input id="pubFileInput" type="file" accept=".pdf,image/*" onchange="handlePubFileChange(this)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white" />
+            <div class="rounded-lg border border-teal-100 bg-teal-50/70 p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="pubDriveUrl" class="text-[11px] font-bold text-teal-900">Google Drive লিংক / ফাইল ID (ঐচ্ছিক)</label>
+                <span class="text-[10px] font-semibold text-teal-700">Drive Connect</span>
+              </div>
+              <input id="pubDriveUrl" type="url" oninput="previewDriveConnection('pubDriveUrl', 'pubDriveStatus')" placeholder="https://drive.google.com/file/d/FILE_ID/view?usp=sharing" class="w-full border border-teal-200 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+              <div id="pubDriveStatus" class="text-[11px] text-slate-600">Drive লিংক দিলে অ্যাডমিন অনুমোদনের পর সরাসরি ভিউয়ারে খুলবে।</div>
+            </div>
             <div id="pubFilePreview" class="text-xs text-slate-500">PDF বা Image ফাইল নির্বাচন করুন।</div>
           </div>
 
@@ -727,6 +781,7 @@
           <div class="inline-flex rounded-lg bg-slate-800 p-0.5 border border-slate-700">
             <button id="viewerTabQuestionBtn" type="button" onclick="setViewerTab('QUESTION')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-600 text-white cursor-pointer">প্রশ্নপত্র</button>
             <button id="viewerTabSolutionBtn" type="button" onclick="setViewerTab('SOLUTION')" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white cursor-pointer">সমাধান ও নোটস</button>
+            <button id="viewerTabMarksBtn" type="button" onclick="setViewerTab('MARKS')" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white cursor-pointer">মার্কস ডিস্ট্রিবিউশন</button>
           </div>
           <button type="button" onclick="toggleWatermarkWithAd()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer">Watermark রিমুভ</button>
           <button type="button" onclick="requestGatedAction('DOWNLOAD', 2)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">ডাউনলোড</button>
@@ -742,6 +797,7 @@
           <span id="viewerZoomLabel" class="px-2 py-1 rounded bg-slate-900 font-mono text-[11px] min-w-[52px] text-center">100%</span>
           <button type="button" onclick="adjustViewerZoom(0.15)" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer" title="Zoom In">+</button>
           <button type="button" onclick="setViewerZoomFitWidth()" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer">Fit Width</button>
+          <button type="button" onclick="rotateViewerPaper()" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer" title="Rotate">↻ Rotate</button>
           <button type="button" onclick="resetViewerZoom()" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer">Reset</button>
 
           <span id="viewerPageNav" class="hidden items-center gap-1 ml-2 pl-2 border-l border-slate-600">
@@ -895,6 +951,7 @@
     let viewerWatermark = true;
     let viewerActiveTab = 'QUESTION';
     let viewerZoom = 1;
+    let viewerRotation = 0;
     let viewerPageIndex = 0;
     let printPreviewEnabled = false;
     let pendingAdAction = null;
@@ -1396,9 +1453,12 @@
       if (!p) return showToast('প্রশ্নপত্রটি খুঁজে পাওয়া যায়নি।', 'error');
       pendingViewerPaper = p;
       if (isAdmin) return openPaperViewerDirect(p);
-      // Always enforce the 2-second Ad Gate for non-admin users before opening viewerModal.
-      adGateUnlockedFor = null;
-      requestGatedAction('VIEW_PAPER', 2);
+      try {
+        requestGatedAction('VIEW_PAPER', 2);
+      } catch (err) {
+        console.warn('Ad gate fallback to sponsor gate:', err);
+        openModal('adGateModal');
+      }
     }
 
     function openPaperViewerDirect(p) {
@@ -1409,6 +1469,7 @@
       viewerWatermark = true;
       viewerActiveTab = 'QUESTION';
       viewerZoom = 1;
+      viewerRotation = 0;
       viewerPageIndex = 0;
       document.getElementById('viewerTitle').textContent = `${target.courseCode}: ${target.courseName}`;
       document.getElementById('viewerMeta').textContent = `${target.dept} • Sem ${target.semId} • ${target.year} • ${target.batch}`;
@@ -1420,12 +1481,14 @@
     function syncViewerTabButtons() {
       const qBtn = document.getElementById('viewerTabQuestionBtn');
       const sBtn = document.getElementById('viewerTabSolutionBtn');
+      const mBtn = document.getElementById('viewerTabMarksBtn');
       if (qBtn) qBtn.className = `px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer ${viewerActiveTab === 'QUESTION' ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:text-white'}`;
       if (sBtn) sBtn.className = `px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer ${viewerActiveTab === 'SOLUTION' ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:text-white'}`;
+      if (mBtn) mBtn.className = `px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer ${viewerActiveTab === 'MARKS' ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:text-white'}`;
     }
 
     function setViewerTab(tab) {
-      viewerActiveTab = tab === 'SOLUTION' ? 'SOLUTION' : 'QUESTION';
+      viewerActiveTab = ['QUESTION', 'SOLUTION', 'MARKS'].includes(tab) ? tab : 'QUESTION';
       viewerPageIndex = 0;
       syncViewerTabButtons();
       if (activeViewerPaper) renderPaperContentIntoViewer(activeViewerPaper);
@@ -1436,7 +1499,10 @@
       if (label) label.textContent = `${Math.round(viewerZoom * 100)}%`;
       const paperEl = document.querySelector('#viewerBody .a4-paper');
       if (paperEl) {
-        paperEl.style.transform = viewerZoom === 1 ? '' : `scale(${viewerZoom})`;
+        const transforms = [];
+        if (viewerZoom !== 1) transforms.push(`scale(${viewerZoom})`);
+        if (viewerRotation !== 0) transforms.push(`rotate(${viewerRotation}deg)`);
+        paperEl.style.transform = transforms.join(' ');
         paperEl.style.transformOrigin = 'top center';
       }
     }
@@ -1455,15 +1521,89 @@
       updateViewerZoomUI();
     }
 
+    function rotateViewerPaper() {
+      viewerRotation = (viewerRotation + 90) % 360;
+      updateViewerZoomUI();
+    }
+
     function resetViewerZoom() {
       viewerZoom = 1;
+      viewerRotation = 0;
       updateViewerZoomUI();
+    }
+
+    function extractGoogleDriveId(rawUrl) {
+      const s = String(rawUrl || '').trim();
+      if (!s) return '';
+      if (/^[a-zA-Z0-9_-]{20,}$/.test(s)) return s;
+      const patterns = [
+        /\/file\/d\/([a-zA-Z0-9_-]{15,})/i,
+        /\/d\/([a-zA-Z0-9_-]{15,})/i,
+        /[?&]id=([a-zA-Z0-9_-]{15,})/i,
+        /\/open\?id=([a-zA-Z0-9_-]{15,})/i
+      ];
+      for (const re of patterns) {
+        const m = s.match(re);
+        if (m && m[1]) return m[1];
+      }
+      return '';
+    }
+
+    function normalizeGoogleDriveUrl(rawUrl) {
+      const s = String(rawUrl || '').trim();
+      if (!s) return '';
+      const fileId = extractGoogleDriveId(s);
+      if (fileId && (s.includes('drive.google.com') || s.includes('docs.google.com') || /^[a-zA-Z0-9_-]{20,}$/.test(s))) {
+        return `https://drive.google.com/file/d/${fileId}/preview`;
+      }
+      return '';
+    }
+
+    function buildCleanPdfEmbedUrl(rawUrl) {
+      const s = String(rawUrl || '').trim();
+      if (!s) return '';
+      const drivePreview = normalizeGoogleDriveUrl(s);
+      if (drivePreview) return drivePreview;
+      if (s.startsWith('data:application/pdf') || /\.pdf(\?|#|$)/i.test(s) || s.includes('application/pdf')) {
+        const base = s.split('#')[0];
+        return `${base}#toolbar=0&navpanes=0&scrollbar=1&view=FitH`;
+      }
+      return s;
+    }
+
+    function previewDriveConnection(inputId, statusId) {
+      const raw = document.getElementById(inputId)?.value || '';
+      const statusEl = document.getElementById(statusId);
+      if (!statusEl) return;
+      if (!raw.trim()) {
+        statusEl.textContent = 'Drive লিংক দিলে সরাসরি Preview/Embed মোডে যুক্ত হবে।';
+        statusEl.className = 'text-[11px] text-slate-600';
+        return;
+      }
+      const id = extractGoogleDriveId(raw);
+      if (id) {
+        statusEl.textContent = `✓ Google Drive কানেক্টেড (ID: ${id.slice(0, 8)}...${id.slice(-4)})`;
+        statusEl.className = 'text-[11px] font-semibold text-emerald-700';
+      } else {
+        statusEl.textContent = 'সঠিক Google Drive লিংক বা File ID দিন।';
+        statusEl.className = 'text-[11px] font-semibold text-amber-700';
+      }
     }
 
     function getPaperPages(p) {
       if (Array.isArray(p?.pages) && p.pages.length) return p.pages;
-      const src = p?.fileUrl || p?.fileData || '';
+      const driveEmbed = normalizeGoogleDriveUrl(p?.driveUrl || p?.fileUrl || p?.fileData || '');
+      const src = driveEmbed || p?.fileUrl || p?.fileData || '';
       return src ? [src] : [];
+    }
+
+    function isPdfOrDriveSource(paper, src) {
+      const check = `${paper?.fileName || ''} ${paper?.driveUrl || ''} ${src || ''}`.toLowerCase();
+      return (
+        check.includes('drive.google.com/file/d/') ||
+        check.includes('.pdf') ||
+        String(src || '').startsWith('data:application/pdf')
+      );
     }
 
     function stepViewerPage(delta) {
@@ -1483,6 +1623,7 @@
     function applyPrintLayoutOptions() {
       const paperEl = document.querySelector('#viewerBody .a4-paper');
       if (!paperEl) return;
+      const isFullBleedPdf = paperEl.classList.contains('pdf-fullbleed-paper');
       const marginVal = document.getElementById('printMarginSelect')?.value || '12mm';
       const showHeader = document.getElementById('printHeaderToggle')?.checked !== false;
       const showFooter = document.getElementById('printFooterToggle')?.checked !== false;
@@ -1490,7 +1631,30 @@
       paperEl.classList.toggle('print-preview-mode', printPreviewEnabled);
       paperEl.classList.toggle('hide-print-header', !showHeader);
       paperEl.classList.toggle('hide-print-footer', !showFooter);
-      paperEl.style.padding = printPreviewEnabled ? marginVal : '18mm 16mm';
+      if (isFullBleedPdf) {
+        paperEl.style.padding = '0';
+      } else {
+        paperEl.style.padding = printPreviewEnabled ? marginVal : '18mm 16mm';
+      }
+    }
+
+    function extractMarksBreakdown(paper) {
+      const lines = Array.isArray(paper?.rawQuestions) ? paper.rawQuestions : [];
+      const items = [];
+      lines.forEach((line, idx) => {
+        const m = String(line).match(/\[(\d+(?:\.\d+)?)\]/);
+        if (m) {
+          items.push({ label: String(line).replace(m[0], '').trim() || `Question ${idx + 1}`, marks: Number(m[1]) });
+        }
+      });
+      if (!items.length && paper?.richHtml) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = paper.richHtml;
+        const text = tmp.innerText || '';
+        const matches = [...text.matchAll(/([^\n]{3,80})\[(\d+(?:\.\d+)?)\]/g)];
+        matches.forEach(mm => items.push({ label: mm[1].trim(), marks: Number(mm[2]) }));
+      }
+      return items;
     }
 
     function renderPaperContentIntoViewer(p) {
@@ -1508,43 +1672,63 @@
         if (hasMulti && pageLabel) pageLabel.textContent = `${viewerPageIndex + 1} / ${pages.length}`;
       }
 
-      const activeSrc = pages[viewerPageIndex] || p.fileUrl || p.fileData || '';
+      const activeSrc = pages[viewerPageIndex] || normalizeGoogleDriveUrl(p.driveUrl || '') || p.fileUrl || p.fileData || '';
+      const isPdfLike = isPdfOrDriveSource(p, activeSrc);
+      const cleanEmbedSrc = isPdfLike ? buildCleanPdfEmbedUrl(activeSrc) : activeSrc;
+
       const mediaHtml = activeSrc
-        ? ((p.fileName || activeSrc).toLowerCase().includes('.pdf') || activeSrc.startsWith('data:application/pdf')
-          ? `<iframe src="${activeSrc}" class="w-full h-[65vh] rounded-lg border border-slate-200 mb-4"></iframe>`
+        ? (isPdfLike
+          ? `<div class="pdf-frame-wrap"><iframe src="${escapeHtml(cleanEmbedSrc)}" title="${escapeHtml(p.title || 'PDF Viewer')}" loading="eager" referrerpolicy="no-referrer" class="pdf-embed-frame"></iframe></div>`
           : `<img src="${activeSrc}" alt="${escapeHtml(p.title)}" class="max-w-full rounded-lg border border-slate-200 mb-4 mx-auto" />`)
         : '';
 
+      const hasRichOrCode = Boolean(p.codeSource || p.richHtml);
       const questionBodyHtml = p.codeSource
         ? (p.codeLang === 'text'
           ? `<pre class="whitespace-pre-wrap font-mono text-xs bg-slate-900 text-emerald-300 p-4 rounded-xl">${escapeHtml(p.codeSource)}</pre>`
           : `<div class="border border-slate-200 rounded-xl p-4">${p.codeSource}</div>`)
         : (p.richHtml
           ? `<div class="rich-editor text-sm leading-relaxed">${p.richHtml}</div>`
-          : `<div class="space-y-2 text-sm leading-relaxed whitespace-pre-wrap">${(p.rawQuestions || []).map(l => `<p>${escapeHtml(l)}</p>`).join('')}</div>`);
+          : (activeSrc
+            ? ''
+            : `<div class="space-y-2 text-sm leading-relaxed whitespace-pre-wrap">${(p.rawQuestions || []).map(l => `<p>${escapeHtml(l)}</p>`).join('')}</div>`));
 
       const solutionBodyHtml = p.solutionHtml
         ? `<div class="rich-editor text-sm leading-relaxed">${p.solutionHtml}</div>`
         : `<div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-xs text-slate-500">এই প্রশ্নপত্রের জন্য আলাদা সমাধান বা নোটস এখনো যুক্ত করা হয়নি।</div>`;
 
-      const bodyContent = viewerActiveTab === 'SOLUTION'
-        ? `<div class="space-y-3"><div class="text-xs font-bold uppercase tracking-wider text-emerald-700">সমাধান, মার্কস ডিস্ট্রিবিউশন ও নোটস</div>${solutionBodyHtml}</div>`
-        : `${mediaHtml}${questionBodyHtml}`;
+      const marksItems = extractMarksBreakdown(p);
+      const totalMarks = marksItems.reduce((acc, it) => acc + it.marks, 0);
+      const marksBodyHtml = marksItems.length
+        ? `<div class="overflow-hidden rounded-xl border border-slate-200"><table class="w-full text-xs text-left"><thead class="bg-slate-100 text-slate-700"><tr><th class="px-4 py-2.5">প্রশ্ন / অংশ</th><th class="px-4 py-2.5 text-right w-28">মার্কস</th></tr></thead><tbody class="divide-y divide-slate-100">${marksItems.map(it => `<tr><td class="px-4 py-2.5">${escapeHtml(it.label)}</td><td class="px-4 py-2.5 text-right font-bold">${it.marks}</td></tr>`).join('')}<tr class="bg-slate-50 font-bold"><td class="px-4 py-2.5">মোট</td><td class="px-4 py-2.5 text-right text-indigo-700">${totalMarks}</td></tr></tbody></table></div>`
+        : `<div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-xs text-slate-500">এই প্রশ্নপত্রে আলাদা মার্কস ডিস্ট্রিবিউশন ট্যাগ পাওয়া যায়নি।</div>`;
+
+      const isFullBleedPdfView = viewerActiveTab === 'QUESTION' && isPdfLike && !hasRichOrCode && !printPreviewEnabled;
+
+      let bodyContent = `${mediaHtml}${questionBodyHtml}`;
+      let footerLabel = 'Question Paper';
+      if (viewerActiveTab === 'SOLUTION') {
+        bodyContent = `<div class="space-y-3"><div class="text-xs font-bold uppercase tracking-wider text-emerald-700">সমাধান ও নোটস</div>${solutionBodyHtml}</div>`;
+        footerLabel = 'Solution & Notes';
+      } else if (viewerActiveTab === 'MARKS') {
+        bodyContent = `<div class="space-y-3"><div class="text-xs font-bold uppercase tracking-wider text-amber-700">মার্কস ডিস্ট্রিবিউশন</div>${marksBodyHtml}</div>`;
+        footerLabel = 'Marks Distribution';
+      }
 
       document.getElementById('viewerBody').innerHTML = `
-        <div class="a4-paper">
+        <div class="a4-paper ${isFullBleedPdfView ? 'pdf-fullbleed-paper' : ''}">
           ${wmHtml}
-          <div class="relative z-10">
-            <div class="paper-doc-header border-b-2 border-slate-900 pb-3 mb-4 text-center">
+          <div class="relative z-10 ${isFullBleedPdfView ? 'flex-1 flex flex-col h-full' : ''}">
+            ${isFullBleedPdfView ? '' : `<div class="paper-doc-header border-b-2 border-slate-900 pb-3 mb-4 text-center">
               <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">${CATEGORY_LABELS[p.category || 'BOARD_QUESTION'] || 'প্রশ্নপত্র'} ${p.college ? '• ' + escapeHtml(p.college) : ''}</div>
               <h2 class="text-xl font-bold text-slate-900 mt-1">${escapeHtml(p.courseCode)}: ${escapeHtml(p.courseName)}</h2>
               <p class="text-xs text-slate-600 mt-1">${escapeHtml(p.title)} • ${escapeHtml(p.dept)} • Sem ${escapeHtml(p.semId)} • ${escapeHtml(p.year)} (${escapeHtml(p.batch)})</p>
-            </div>
+            </div>`}
             ${bodyContent}
-            <div class="paper-doc-footer mt-8 pt-3 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
+            ${isFullBleedPdfView ? '' : `<div class="paper-doc-footer mt-8 pt-3 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
               <span>${escapeHtml(brandingState.title || 'ইঞ্জিনিয়ারিং প্রশ্ন ব্যাংক')}</span>
-              <span>${viewerActiveTab === 'SOLUTION' ? 'Solution & Notes' : 'Question Paper'}</span>
-            </div>
+              <span>${footerLabel}</span>
+            </div>`}
           </div>
         </div>
       `;
@@ -1974,21 +2158,22 @@
               ? 'প্রিন্ট করতে ২ সেকেন্ডের Sponsor Ad দেখুন'
               : 'Sponsor Ad Gate (2s)')));
       const slotBox = document.getElementById('adGateSlotBox');
-      if (!slotBox) return;
-      if (ads.posterImage) {
-        const posterHref = /^https?:\/\//i.test(ads.posterLink || '') ? ads.posterLink : (activeLink?.url || '');
-        const posterMedia = `<img src="${escapeHtml(ads.posterImage)}" alt="${escapeHtml(ads.posterTitle || 'Poster')}" class="w-full max-h-48 sm:max-h-56 object-contain rounded-lg bg-slate-950" />`;
-        const posterMeta = `<div class="mt-2 flex items-center justify-between gap-2 text-left"><div class="min-w-0"><div class="text-[10px] uppercase font-bold text-amber-300">Ads / Poster</div><div class="text-xs font-bold text-white truncate">${escapeHtml(ads.posterTitle || gatePrompt)}</div></div><span class="px-2.5 py-1 rounded bg-amber-400 text-slate-950 text-[11px] font-extrabold shrink-0">ক্লিক করুন ↗</span></div>`;
-        slotBox.innerHTML = posterHref
-          ? `<a href="${posterHref}" target="_blank" rel="noopener noreferrer" onpointerdown="handleAdGateLinkClick('${activeLink?.id || 'poster-link'}', ${currentNonce}, '${action}', ${rem})" onclick="handleAdGateLinkClick('${activeLink?.id || 'poster-link'}', ${currentNonce}, '${action}', ${rem})" class="w-full block rounded-xl bg-slate-900 p-2.5 hover:opacity-95 transition">${posterMedia}${posterMeta}</a>`
-          : `<button type="button" onpointerdown="startMobileAdGateFallback(${currentNonce}, '${action}', ${rem})" onclick="startMobileAdGateFallback(${currentNonce}, '${action}', ${rem})" class="w-full block rounded-xl bg-slate-900 p-2.5 cursor-pointer transition">${posterMedia}${posterMeta}</button>`;
-      } else if (activeLink) {
-        slotBox.innerHTML = `<a href="${activeLink.url}" target="_blank" rel="noopener noreferrer" onpointerdown="handleAdGateLinkClick('${activeLink.id}', ${currentNonce}, '${action}', ${rem})" onclick="handleAdGateLinkClick('${activeLink.id}', ${currentNonce}, '${action}', ${rem})" class="w-full flex flex-col justify-between gap-2 px-4 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-slate-900 hover:from-indigo-500 hover:to-slate-800 text-white text-left"><span class="text-[10px] uppercase font-bold text-indigo-200">Ads</span><span class="text-xs font-semibold">${gatePrompt}</span><span class="text-xs sm:text-sm font-bold truncate">${escapeHtml(activeLink.label)}</span><span class="text-[11px] text-slate-300 truncate">${escapeHtml(sponsorHost)}</span></a>`;
-      } else if (ads.clientId && ads.slotId) {
-        slotBox.innerHTML = `<div class="w-full space-y-2"><ins class="adsbygoogle" style="display:block;width:100%;min-height:110px;" data-ad-client="${escapeHtml(ads.clientId)}" data-ad-slot="${escapeHtml(ads.slotId)}" data-ad-format="auto" data-full-width-responsive="true"></ins><button type="button" onpointerdown="startMobileAdGateFallback(${currentNonce}, '${action}', ${rem})" onclick="startMobileAdGateFallback(${currentNonce}, '${action}', ${rem})" class="w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer">Ad-এ ক্লিক করে কাউন্টডাউন শুরু করুন (${rem}s)</button></div>`;
-        try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
-      } else {
-        slotBox.innerHTML = `<button type="button" onpointerdown="startMobileAdGateFallback(${currentNonce}, '${action}', ${rem})" onclick="startMobileAdGateFallback(${currentNonce}, '${action}', ${rem})" class="w-full flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-indigo-400 bg-indigo-50 hover:bg-indigo-100 px-4 py-6 text-xs font-bold text-indigo-900 cursor-pointer transition"><span>${fallbackText}</span><span class="text-[11px] font-medium text-indigo-700">${gatePrompt}</span></button>`;
+      if (slotBox) {
+        if (ads.posterImage) {
+          const posterHref = /^https?:\/\//i.test(ads.posterLink || '') ? ads.posterLink : (activeLink?.url || '');
+          const posterMedia = `<img src="${escapeHtml(ads.posterImage)}" alt="${escapeHtml(ads.posterTitle || 'Poster')}" class="w-full max-h-48 sm:max-h-56 object-contain rounded-lg bg-slate-950" />`;
+          const posterMeta = `<div class="mt-2 flex items-center justify-between gap-2 text-left"><div class="min-w-0"><div class="text-[10px] uppercase font-bold text-amber-300">Ads / Poster</div><div class="text-xs font-bold text-white truncate">${escapeHtml(ads.posterTitle || gatePrompt)}</div></div><span class="px-2.5 py-1 rounded bg-amber-400 text-slate-950 text-[11px] font-extrabold shrink-0">ক্লিক করুন ↗</span></div>`;
+          slotBox.innerHTML = posterHref
+            ? `<a href="${posterHref}" target="_blank" rel="noopener noreferrer" onpointerdown="handleAdGateLinkClick('${activeLink?.id || 'poster-link'}', ${currentNonce}, '${action}', ${rem})" onclick="handleAdGateLinkClick('${activeLink?.id || 'poster-link'}', ${currentNonce}, '${action}', ${rem})" class="w-full block rounded-xl bg-slate-900 p-2.5 hover:opacity-95 transition">${posterMedia}${posterMeta}</a>`
+            : `<button type="button" onpointerdown="startMobileAdGateFallback(${currentNonce}, '${action}', ${rem})" onclick="startMobileAdGateFallback(${currentNonce}, '${action}', ${rem})" class="w-full block rounded-xl bg-slate-900 p-2.5 cursor-pointer transition">${posterMedia}${posterMeta}</button>`;
+        } else if (activeLink) {
+          slotBox.innerHTML = `<a href="${activeLink.url}" target="_blank" rel="noopener noreferrer" onpointerdown="handleAdGateLinkClick('${activeLink.id}', ${currentNonce}, '${action}', ${rem})" onclick="handleAdGateLinkClick('${activeLink.id}', ${currentNonce}, '${action}', ${rem})" class="w-full flex flex-col justify-between gap-2 px-4 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-slate-900 hover:from-indigo-500 hover:to-slate-800 text-white text-left"><span class="text-[10px] uppercase font-bold text-indigo-200">Ads</span><span class="text-xs font-semibold">${gatePrompt}</span><span class="text-xs sm:text-sm font-bold truncate">${escapeHtml(activeLink.label)}</span><span class="text-[11px] text-slate-300 truncate">${escapeHtml(sponsorHost)}</span></a>`;
+        } else if (ads.clientId && ads.slotId) {
+          slotBox.innerHTML = `<div class="w-full space-y-2"><ins class="adsbygoogle" style="display:block;width:100%;min-height:110px;" data-ad-client="${escapeHtml(ads.clientId)}" data-ad-slot="${escapeHtml(ads.slotId)}" data-ad-format="auto" data-full-width-responsive="true"></ins><button type="button" onpointerdown="startMobileAdGateFallback(${currentNonce}, '${action}', ${rem})" onclick="startMobileAdGateFallback(${currentNonce}, '${action}', ${rem})" class="w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer">Ad-এ ক্লিক করে কাউন্টডাউন শুরু করুন (${rem}s)</button></div>`;
+          try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
+        } else {
+          slotBox.innerHTML = `<button type="button" onpointerdown="startMobileAdGateFallback(${currentNonce}, '${action}', ${rem})" onclick="startMobileAdGateFallback(${currentNonce}, '${action}', ${rem})" class="w-full flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-indigo-400 bg-indigo-50 hover:bg-indigo-100 px-4 py-6 text-xs font-bold text-indigo-900 cursor-pointer transition"><span>${fallbackText}</span><span class="text-[11px] font-medium text-indigo-700">${gatePrompt}</span></button>`;
+        }
       }
       openModal('adGateModal');
     }
@@ -1997,7 +2182,7 @@
       adGateNonce += 1; clearInterval(adTimer); adTimer = null;
       const cancelledAction = pendingAdAction; pendingAdAction = null; adGateRemaining = 0; adGateUnlockedFor = null; adGateClicked = false;
       const btn = document.getElementById('adContinueBtn');
-      if (btn) { btn.disabled = true; btn.className = 'flex-1 px-4 py-2 text-xs font-bold rounded-lg bg-slate-300 text-slate-500'; btn.textContent = 'অপেক্ষা করুন...'; }
+      if (btn) { btn.disabled = true; btn.className = 'flex-1 px-4 py-2 text-xs font-bold rounded-lg bg-slate-300 text-slate-500'; btn.textContent = 'আগে উপরের Ad ক্লিক করুন'; }
       closeModal('adGateModal');
       if (cancelledAction === 'REMOVE_WATERMARK') { viewerWatermark = true; if (activeViewerPaper) renderPaperContentIntoViewer(activeViewerPaper); showToast('সময় শেষ হওয়ার আগে ক্যানসেল করায় Watermark রিমুভ হয়নি।', 'error'); }
       else if (cancelledAction === 'VIEW_PAPER') { pendingViewerPaper = null; showToast('অ্যাড বাতিল করায় ফাইল ওপেন হয়নি।', 'error'); }
@@ -2109,11 +2294,17 @@
       else if (pendingViewerPaper) { const p = pendingViewerPaper; pendingViewerPaper = null; openPaperViewerDirect(p); }
     }
 
+    window.viewPaper = viewPaper;
+    window.requestGatedAction = requestGatedAction;
+    window.completeAdGate = completeAdGate;
+    window.cancelAdGate = cancelAdGate;
+    window.openPaperViewerDirect = openPaperViewerDirect;
+
     function inferFileExtensionFromMimeOrUrl(mimeOrUrl, fallback = 'bin') {
       const s = String(mimeOrUrl || '').toLowerCase();
       if (s.includes('application/pdf') || /\.pdf(\?|#|$)/i.test(s)) return 'pdf';
+      if (s.includes('image/jpeg') || s.includes('image/jpg') || /\.(jpe?g)(\?|#|$)/i.test(s)) return 'jpg';
       if (s.includes('image/png') || /\.png(\?|#|$)/i.test(s)) return 'png';
-      if (s.includes('image/jpeg') || s.includes('image/jpg') || /\.jpe?g(\?|#|$)/i.test(s)) return 'jpg';
       if (s.includes('image/webp') || /\.webp(\?|#|$)/i.test(s)) return 'webp';
       if (s.includes('image/gif') || /\.gif(\?|#|$)/i.test(s)) return 'gif';
       if (s.includes('image/svg') || /\.svg(\?|#|$)/i.test(s)) return 'svg';
@@ -2159,7 +2350,21 @@
     async function downloadActivePaperToDevice() {
       if (!activeViewerPaper) return showToast('ডাউনলোড করার মতো কোনো ফাইল খোলা নেই।', 'error');
       const p = activeViewerPaper;
+      const driveId = extractGoogleDriveId(p.driveUrl || p.fileUrl || p.fileData || '');
       const src = String(p.fileUrl || p.fileData || '').trim();
+
+      if (driveId && !src.startsWith('data:') && !src.includes('supabase.co/storage')) {
+        const driveDownloadUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(driveId)}`;
+        const a = document.createElement('a');
+        a.href = driveDownloadUrl;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('Google Drive থেকে ডাউনলোড শুরু হয়েছে।');
+        return;
+      }
 
       if (src) {
         const filename = buildSafeDownloadFilename(p, src);
@@ -2284,6 +2489,9 @@
       if (!isAdmin) return showToast('আগে অ্যাডমিন লগইন করুন।', 'error');
       document.getElementById('uploadForm').reset(); document.getElementById('editPaperId').value = '';
       adminFileData = ''; adminFileName = '';
+      const upDrive = document.getElementById('upDriveUrl');
+      if (upDrive) upDrive.value = '';
+      previewDriveConnection('upDriveUrl', 'upDriveStatus');
       document.getElementById('upFilePreview').textContent = 'PDF বা Image ফাইল নির্বাচন করুন।';
       document.getElementById('upRichEditor').innerHTML = ''; document.getElementById('upCodeInput').value = '';
       document.getElementById('upSolutionEditor').innerHTML = '';
@@ -2303,6 +2511,9 @@
       const p = appState.papers.find(x => x.id === id); if (!p) return;
       document.getElementById('uploadForm').reset(); document.getElementById('editPaperId').value = p.id;
       adminFileData = p.fileData || ''; adminFileName = p.fileName || '';
+      const upDrive = document.getElementById('upDriveUrl');
+      if (upDrive) upDrive.value = p.driveUrl || (normalizeGoogleDriveUrl(p.fileUrl || '') ? p.fileUrl : '');
+      previewDriveConnection('upDriveUrl', 'upDriveStatus');
       document.getElementById('upFilePreview').textContent = adminFileName ? `✓ ${adminFileName}` : 'PDF বা Image ফাইল নির্বাচন করুন।';
       document.getElementById('upRichEditor').innerHTML = p.richHtml || (p.rawQuestions || []).map(l => `<p>${escapeHtml(l)}</p>`).join('');
       document.getElementById('upSolutionEditor').innerHTML = p.solutionHtml || '';
@@ -2336,10 +2547,14 @@
         const solutionHtml = document.getElementById('upSolutionEditor')?.innerHTML.trim() || '';
 
         let fileUrl = existing?.fileUrl || '';
+        const driveRaw = (document.getElementById('upDriveUrl')?.value || '').trim();
+        const drivePreviewUrl = normalizeGoogleDriveUrl(driveRaw);
         const fileInp = document.getElementById('upFile');
         if (adminUploadMode === 'FILE' && fileInp?.files?.[0]) {
           const uploadedUrl = await uploadFileToStorage(fileInp.files[0], 'papers');
           if (uploadedUrl) fileUrl = uploadedUrl;
+        } else if (adminUploadMode === 'FILE' && drivePreviewUrl) {
+          fileUrl = drivePreviewUrl;
         }
 
         const paper = {
@@ -2348,6 +2563,7 @@
           courseId: isMat ? '' : course.id, courseCode: isMat ? (CATEGORY_LABELS[category] || 'Material') : course.code, courseName: isMat ? titleVal : course.name,
           year: isMat ? '' : document.getElementById('upYear').value, batch: isMat ? '' : document.getElementById('upBatch').value,
           title: titleVal, type: adminUploadMode, fileName: adminFileName || existing?.fileName || '', fileData: fileUrl ? '' : (adminFileData || existing?.fileData || ''), fileUrl,
+          driveUrl: driveRaw || existing?.driveUrl || '',
           pages: Array.isArray(existing?.pages) ? existing.pages : [],
           richHtml: adminUploadMode === 'TEXT' ? richHtml : '', solutionHtml, codeSource: adminUploadMode === 'CODE' ? codeSource : '', codeLang,
           rawQuestions: adminUploadMode === 'TEXT' ? document.getElementById('upRichEditor').innerText.split('\n').filter(Boolean) : (adminUploadMode === 'CODE' ? [codeSource] : [adminFileName || 'Uploaded File'])
@@ -2363,6 +2579,9 @@
 
     document.getElementById('openPublicUploadBtn').addEventListener('click', () => {
       document.getElementById('publicUploadForm').reset(); pubFileData = ''; pubFileName = '';
+      const pubDrive = document.getElementById('pubDriveUrl');
+      if (pubDrive) pubDrive.value = '';
+      previewDriveConnection('pubDriveUrl', 'pubDriveStatus');
       document.getElementById('pubFilePreview').textContent = 'PDF বা Image ফাইল নির্বাচন করুন।';
       document.getElementById('pubRichEditor').innerHTML = ''; document.getElementById('pubCodeInput').value = '';
       renderCodePreview('pubCodeInput', 'pubCodePreview', 'html');
@@ -2383,9 +2602,13 @@
         const richHtml = document.getElementById('pubRichEditor').innerHTML.trim(), codeSource = document.getElementById('pubCodeInput').value.trim(), codeLang = document.getElementById('pubCodeLang').value;
 
         let fileUrl = '';
+        const driveRaw = (document.getElementById('pubDriveUrl')?.value || '').trim();
+        const drivePreviewUrl = normalizeGoogleDriveUrl(driveRaw);
         const fileInp = document.getElementById('pubFileInput');
         if (pubSubmitMode === 'FILE' && fileInp?.files?.[0]) {
           fileUrl = await uploadFileToStorage(fileInp.files[0], 'submissions');
+        } else if (pubSubmitMode === 'FILE' && drivePreviewUrl) {
+          fileUrl = drivePreviewUrl;
         }
 
         appState.pendingSubmissions.unshift({
@@ -2396,6 +2619,7 @@
           courseCode: isMat ? (CATEGORY_LABELS[category] || 'Material') : (document.getElementById('pubCourseCode').value.trim() || 'GEN'),
           courseName: isMat ? titleVal : (document.getElementById('pubCourseName').value.trim() || 'General Course'),
           title: titleVal, type: pubSubmitMode, fileName: pubFileName, fileData: fileUrl ? '' : pubFileData, fileUrl,
+          driveUrl: driveRaw,
           richHtml: pubSubmitMode === 'TEXT' ? richHtml : '', codeSource: pubSubmitMode === 'CODE' ? codeSource : '', codeLang,
           rawQuestions: pubSubmitMode === 'TEXT' ? document.getElementById('pubRichEditor').innerText.split('\n').filter(Boolean) : (pubSubmitMode === 'CODE' ? [codeSource] : [pubFileName || 'Submitted File'])
         });
@@ -2415,7 +2639,7 @@
     function previewPending(id) { const item = appState.pendingSubmissions.find(x => x.id === id); if (item) openPaperViewerDirect({ ...item, courseId: 'c-pending' }); }
     function approvePending(id) {
       const item = appState.pendingSubmissions.find(x => x.id === id); if (!item) return;
-      appState.papers.unshift({ id: 'p-' + Date.now(), category: item.category || 'BOARD_QUESTION', college: item.college || '', semId: item.semId, dept: item.dept, courseId: 'c-custom', courseCode: item.courseCode, courseName: item.courseName, year: item.year, batch: item.batch, title: item.title, type: item.type || 'STRUCTURED', fileName: item.fileName || '', fileData: item.fileData || '', fileUrl: item.fileUrl || '', richHtml: item.richHtml || '', codeSource: item.codeSource || '', codeLang: item.codeLang || 'html', rawQuestions: item.rawQuestions || [] });
+      appState.papers.unshift({ id: 'p-' + Date.now(), category: item.category || 'BOARD_QUESTION', college: item.college || '', semId: item.semId, dept: item.dept, courseId: 'c-custom', courseCode: item.courseCode, courseName: item.courseName, year: item.year, batch: item.batch, title: item.title, type: item.type || 'STRUCTURED', fileName: item.fileName || '', fileData: item.fileData || '', fileUrl: item.fileUrl || '', driveUrl: item.driveUrl || '', richHtml: item.richHtml || '', codeSource: item.codeSource || '', codeLang: item.codeLang || 'html', rawQuestions: item.rawQuestions || [] });
       appState.pendingSubmissions = appState.pendingSubmissions.filter(x => x.id !== id);
       saveState(true); updateAdminUI(); renderSidebar(); renderPendingList(); showToast('অনুমোদিত ও সিঙ্ক হয়েছে।');
     }
