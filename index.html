@@ -1380,7 +1380,7 @@
     async function renderPdfPagesIntoCanvas(pdfUrl, containerId) {
       const container = document.getElementById(containerId);
       if (!container) return;
-      const pdfjsLib = window['pdfjs-dist/build/pdf'];
+      const pdfjsLib = window.pdfjsLib || window['pdfjs-dist/build/pdf'];
       const cleanUrl = String(pdfUrl || '').split('#')[0];
       if (!pdfjsLib || !cleanUrl) {
         container.innerHTML = `<div class="text-xs text-slate-200 p-4 text-center">PDF প্রিভিউ লোড করা যাচ্ছে না।</div>`;
@@ -1397,28 +1397,34 @@
         container.innerHTML = `<div class="text-[11px] text-slate-300 py-1">মোট ${totalPages} টি পেজ রেন্ডার হচ্ছে...</div>`;
 
         for (let pageNum = 1; pageNum <= totalPages; pageNum += 1) {
-          const page = await pdfDoc.getPage(pageNum);
-          const baseViewport = page.getViewport({ scale: 1 });
-          const targetWidth = Math.max(280, (container.clientWidth || window.innerWidth || 360) - 16);
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          const scale = Math.max(0.75, (targetWidth / baseViewport.width) * dpr);
-          const viewport = page.getViewport({ scale });
-
           const pageWrap = document.createElement('div');
           pageWrap.className = 'w-full flex flex-col items-center gap-1 shrink-0';
+          try {
+            const page = await pdfDoc.getPage(pageNum);
+            const baseViewport = page.getViewport({ scale: 1 });
+            const targetWidth = Math.max(280, (container.clientWidth || window.innerWidth || 360) - 16);
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const scale = Math.max(0.75, (targetWidth / baseViewport.width) * dpr);
+            const viewport = page.getViewport({ scale });
 
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.floor(viewport.width);
-          canvas.height = Math.floor(viewport.height);
-          canvas.style.width = `${targetWidth}px`;
-          canvas.style.height = `${Math.floor((targetWidth / baseViewport.width) * baseViewport.height)}px`;
-          await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.floor(viewport.width);
+            canvas.height = Math.floor(viewport.height);
+            canvas.style.width = `${targetWidth}px`;
+            canvas.style.height = `${Math.floor((targetWidth / baseViewport.width) * baseViewport.height)}px`;
+            await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+            pageWrap.appendChild(canvas);
+          } catch (error) {
+            console.error(`Failed to render PDF page ${pageNum}`, error);
+            const pageError = document.createElement('div');
+            pageError.className = 'text-xs text-rose-300 p-4 text-center';
+            pageError.textContent = `Page ${pageNum} রেন্ডার করা যায়নি।`;
+            pageWrap.appendChild(pageError);
+          }
 
           const label = document.createElement('div');
           label.className = 'text-[10px] text-slate-400 font-mono';
           label.textContent = `Page ${pageNum} / ${totalPages}`;
-
-          pageWrap.appendChild(canvas);
           pageWrap.appendChild(label);
           container.appendChild(pageWrap);
         }
