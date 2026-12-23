@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -8,7 +9,13 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
-    body { font-family: 'Hind Siliguri', 'Inter', sans-serif; }
+    body { font-family: 'Hind Siliguri', 'Inter', sans-serif; font-size: 15px; }
+    @media (min-width: 768px) {
+      body { font-size: 15.5px; }
+    }
+    @media (min-width: 1024px) {
+      body { font-size: 16px; }
+    }
     .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
@@ -27,31 +34,44 @@
     }
     .a4-paper.pdf-fullbleed-paper {
       max-width: 100%;
-      width: 100%;
-      min-height: calc(100vh - 9.5rem);
-      height: calc(100vh - 9.5rem);
+      min-height: calc(100vh - 10.5rem);
+      height: calc(100vh - 10.5rem);
       padding: 0;
       display: flex;
       flex-direction: column;
-      box-shadow: none;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.22);
     }
     .a4-paper.pdf-fullbleed-paper .pdf-frame-wrap {
       flex: 1 1 auto;
-      min-height: 82vh;
+      min-height: 78vh;
       height: 100%;
       width: 100%;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
     }
     .a4-paper.pdf-fullbleed-paper iframe.pdf-embed-frame {
       flex: 1 1 auto;
       width: 100%;
       height: 100%;
-      min-height: 82vh;
+      min-height: 78vh;
       border: 0;
       display: block;
       background: #ffffff;
+    }
+    @media (max-width: 768px) {
+      #viewerModal > div {
+        border-radius: 0 !important;
+        width: 100vw !important;
+        height: 100dvh !important;
+      }
+      .a4-paper.pdf-fullbleed-paper {
+        min-height: calc(100dvh - 12.5rem);
+        height: calc(100dvh - 12.5rem);
+      }
+      .a4-paper.pdf-fullbleed-paper .pdf-frame-wrap,
+      .a4-paper.pdf-fullbleed-paper iframe.pdf-embed-frame {
+        min-height: calc(100dvh - 13rem);
+      }
     }
     .watermark-layer {
       position: absolute;
@@ -208,8 +228,8 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
   <!-- Top Header -->
-  <header id="siteHeader" class="bg-slate-900 text-white sticky top-0 z-40 border-b border-slate-800 shadow-md w-full">
-    <div class="w-full px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+  <header id="siteHeader" class="bg-slate-900 text-white sticky top-0 z-40 border-b border-slate-800 shadow-md">
+    <div class="w-full max-w-none px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <button id="mobileMenuBtn" type="button" onclick="toggleDesktopOrMobileSidebar()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 cursor-pointer flex items-center justify-center transition" aria-label="মেনু" title="মেনু খুলুন/বন্ধ করুন">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -259,11 +279,11 @@
     </div>
   </header>
 
-  <div class="w-full flex-1 flex relative min-w-0">
+  <div class="w-full max-w-none flex-1 flex relative">
     <div id="sidebarBackdrop" class="hidden fixed inset-0 z-30 bg-slate-900/50 backdrop-blur-[1px] lg:hidden transition-opacity" onclick="closeMobileSidebar()"></div>
 
     <!-- Sidebar Drawer -->
-    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-30 w-72 xl:w-80 bg-white border-r border-slate-200 shrink-0 transform -translate-x-full lg:translate-x-0 transition-all duration-300 ease-out flex flex-col max-h-[calc(100vh-4rem)] lg:sticky lg:top-16 shadow-xl lg:shadow-none">
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-30 w-72 bg-white border-r border-slate-200 shrink-0 transform -translate-x-full lg:translate-x-0 transition-all duration-300 ease-out flex flex-col max-h-[calc(100vh-4rem)] lg:sticky lg:top-16 shadow-xl lg:shadow-none">
       <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
         <div class="flex items-center gap-2 text-slate-700">
           <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -303,8 +323,8 @@
     </aside>
 
     <!-- Main Content -->
-    <main class="flex-1 w-full p-3 sm:p-5 lg:p-6 space-y-5 min-w-0">
-      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3 w-full">
+    <main class="flex-1 p-3 sm:p-6 space-y-5 min-w-0">
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div>
             <h2 id="currentViewTitle" class="text-lg sm:text-xl font-bold text-slate-900">সকল প্রশ্নপত্র</h2>
@@ -774,7 +794,7 @@
 
   <!-- Viewer Modal -->
   <div id="viewerModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-0 sm:p-2">
-    <div class="bg-slate-200 rounded-none sm:rounded-2xl shadow-2xl w-full max-w-none h-full max-h-[100vh] sm:max-h-[97vh] flex flex-col overflow-hidden">
+    <div class="bg-slate-200 rounded-none sm:rounded-2xl shadow-2xl w-full h-full max-w-none max-h-none flex flex-col overflow-hidden">
       <div class="bg-slate-900 text-white px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 no-print">
         <div class="min-w-0">
           <h3 id="viewerTitle" class="font-bold text-sm sm:text-base truncate">প্রশ্নপত্র</h3>
@@ -794,14 +814,19 @@
       </div>
 
       <!-- Zoom, Rotate, Page Navigation & Print Preview Toolbar -->
-      <div class="bg-slate-800 text-slate-100 px-4 py-2 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs no-print">
+      <div class="bg-slate-800 text-slate-100 px-3 sm:px-4 py-2 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs lg:text-sm no-print">
         <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" onclick="adjustViewerZoom(-0.15)" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer" title="Zoom Out">−</button>
-          <span id="viewerZoomLabel" class="px-2 py-1 rounded bg-slate-900 font-mono text-[11px] min-w-[52px] text-center">100%</span>
-          <button type="button" onclick="adjustViewerZoom(0.15)" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer" title="Zoom In">+</button>
-          <button type="button" onclick="setViewerZoomFitWidth()" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer">Fit Width</button>
+          <button type="button" onclick="adjustViewerZoom(-0.15)" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer" title="Zoom Out">−</button>
+          <span id="viewerZoomLabel" class="px-2 py-1 rounded bg-slate-900 font-mono text-xs min-w-[56px] text-center">100%</span>
+          <button type="button" onclick="adjustViewerZoom(0.15)" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer" title="Zoom In">+</button>
+          <button type="button" onclick="setViewerZoomPreset(0.75)" class="hidden sm:inline-flex px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer">75%</button>
+          <button type="button" onclick="setViewerZoomPreset(1)" class="hidden sm:inline-flex px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer">100%</button>
+          <button type="button" onclick="setViewerZoomPreset(1.25)" class="hidden sm:inline-flex px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer">125%</button>
+          <button type="button" onclick="setViewerZoomPreset(1.5)" class="hidden md:inline-flex px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer">150%</button>
+          <button type="button" onclick="setViewerZoomFitWidth()" class="px-2.5 py-1 rounded bg-indigo-700 hover:bg-indigo-600 font-semibold cursor-pointer">Fit Width</button>
+          <button type="button" onclick="setViewerZoomFitPage()" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 font-semibold cursor-pointer">Fit Page</button>
           <button type="button" onclick="rotateViewerAngle()" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer">↻ Rotate</button>
-          <button type="button" onclick="resetViewerZoom()" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer">Reset</button>
+          <button type="button" onclick="resetViewerZoom()" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer">Reset</button>
 
           <span id="viewerPageNav" class="hidden items-center gap-1 ml-2 pl-2 border-l border-slate-600">
             <button type="button" onclick="stepViewerPage(-1)" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer">‹ Prev</button>
@@ -833,6 +858,13 @@
 
       <div id="printArea" class="p-2 sm:p-4 overflow-y-auto custom-scroll flex-1">
         <div id="viewerBody"></div>
+      </div>
+
+      <!-- Mobile Quick Action Bar (<= 768px) -->
+      <div class="md:hidden bg-slate-900 text-white px-3 py-2 border-t border-slate-800 grid grid-cols-3 gap-2 no-print">
+        <button type="button" onclick="toggleWatermarkWithAd()" class="text-xs font-bold py-2 rounded-lg bg-amber-500 text-slate-950 cursor-pointer">Watermark</button>
+        <button type="button" onclick="requestGatedAction('DOWNLOAD', 2)" class="text-xs font-bold py-2 rounded-lg bg-emerald-600 text-white cursor-pointer">ডাউনলোড (Ad)</button>
+        <button type="button" onclick="requestGatedAction('PRINT', 2)" class="text-xs font-bold py-2 rounded-lg bg-indigo-600 text-white cursor-pointer">প্রিন্ট (Ad)</button>
       </div>
     </div>
   </div>
@@ -1439,17 +1471,27 @@
       grid.innerHTML = list.map(p => `
         <article class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
           <div onclick="viewPaper('${p.id}')" class="cursor-pointer">
-            <div class="text-xs font-bold text-indigo-600">${CATEGORY_LABELS[p.category || 'BOARD_QUESTION'] || 'প্রশ্ন'} • ${p.college ? escapeHtml(p.college) + ' • ' : ''}${escapeHtml(p.dept)} • Sem ${escapeHtml(p.semId)} • ${escapeHtml(p.year)}</div>
-            <h3 class="text-sm font-bold text-slate-900 mt-1">${escapeHtml(p.courseCode)}: ${escapeHtml(p.courseName)}</h3>
-            <p class="text-xs text-slate-500 mt-1">${escapeHtml(p.title)}</p>
+            <div class="text-xs lg:text-sm font-bold text-indigo-600">${CATEGORY_LABELS[p.category || 'BOARD_QUESTION'] || 'প্রশ্ন'} • ${p.college ? escapeHtml(p.college) + ' • ' : ''}${escapeHtml(p.dept)} • Sem ${escapeHtml(p.semId)} • ${escapeHtml(p.year)}</div>
+            <h3 class="text-sm lg:text-base font-bold text-slate-900 mt-1">${escapeHtml(p.courseCode)}: ${escapeHtml(p.courseName)}</h3>
+            <p class="text-xs lg:text-sm text-slate-500 mt-1">${escapeHtml(p.title)}</p>
           </div>
           <div class="flex items-center gap-2 mt-4 pt-3 border-t border-slate-100">
-            <button type="button" onclick="viewPaper('${p.id}')" class="flex-1 text-xs font-semibold py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">দেখুন</button>
-            ${isAdmin ? `<button type="button" onclick="openEditPaper('${p.id}')" class="text-xs font-semibold px-3 py-2 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-500 hover:text-white cursor-pointer">এডিট</button>` : ''}
-            ${isAdmin ? `<button type="button" onclick="deletePaper('${p.id}')" class="text-xs font-semibold px-3 py-2 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white cursor-pointer">মুছুন</button>` : ''}
+            <button type="button" onclick="viewPaper('${p.id}')" class="flex-1 text-xs lg:text-sm font-semibold py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">দেখুন</button>
+            <button type="button" onclick="triggerPaperDownloadWithAd('${p.id}')" class="text-xs lg:text-sm font-semibold px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white cursor-pointer">ডাউনলোড</button>
+            ${isAdmin ? `<button type="button" onclick="openEditPaper('${p.id}')" class="text-xs lg:text-sm font-semibold px-3 py-2 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-500 hover:text-white cursor-pointer">এডিট</button>` : ''}
+            ${isAdmin ? `<button type="button" onclick="deletePaper('${p.id}')" class="text-xs lg:text-sm font-semibold px-3 py-2 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white cursor-pointer">মুছুন</button>` : ''}
           </div>
         </article>
       `).join('');
+    }
+
+    function triggerPaperDownloadWithAd(id) {
+      const p = appState.papers.find(x => String(x.id) === String(id));
+      if (!p) return showToast('প্রশ্নপত্রটি খুঁজে পাওয়া যায়নি।', 'error');
+      activeViewerPaper = p;
+      pendingViewerPaper = p;
+      if (isAdmin) return void downloadActivePaperToDevice();
+      requestGatedAction('DOWNLOAD', 2);
     }
 
     function viewPaper(id) {
@@ -1521,7 +1563,23 @@
       const paperEl = document.querySelector('#viewerBody .a4-paper');
       if (!area || !paperEl) return;
       const ratio = (area.clientWidth - 16) / Math.max(1, paperEl.offsetWidth);
-      viewerZoom = Math.min(1.35, Math.max(0.65, Number(ratio.toFixed(2))));
+      viewerZoom = Math.min(1.5, Math.max(0.65, Number(ratio.toFixed(2))));
+      updateViewerZoomUI();
+    }
+
+    function setViewerZoomPreset(scale) {
+      viewerZoom = Math.min(1.6, Math.max(0.5, Number(scale)));
+      updateViewerZoomUI();
+    }
+
+    function setViewerZoomFitPage() {
+      const area = document.getElementById('printArea');
+      const paperEl = document.querySelector('#viewerBody .a4-paper');
+      if (!area || !paperEl) return;
+      const widthRatio = (area.clientWidth - 16) / Math.max(1, paperEl.offsetWidth);
+      const heightRatio = (area.clientHeight - 16) / Math.max(1, paperEl.offsetHeight);
+      const ratio = Math.min(widthRatio, heightRatio);
+      viewerZoom = Math.min(1.35, Math.max(0.5, Number(ratio.toFixed(2))));
       updateViewerZoomUI();
     }
 
@@ -1676,9 +1734,10 @@
       const isPdfLike = isPdfOrDriveSource(p, activeSrc);
       const cleanEmbedSrc = isPdfLike ? buildCleanPdfEmbedUrl(activeSrc) : activeSrc;
 
+      // Single top-bar download button remains the only download control; no secondary PDF links or buttons below.
       const mediaHtml = activeSrc
         ? (isPdfLike
-          ? `<div class="pdf-frame-wrap"><iframe src="${escapeHtml(cleanEmbedSrc)}" title="${escapeHtml(p.title || 'PDF Viewer')}" loading="eager" referrerpolicy="no-referrer" allow="fullscreen" class="pdf-embed-frame"></iframe></div>`
+          ? `<div class="pdf-frame-wrap flex-1 w-full h-full"><iframe src="${escapeHtml(cleanEmbedSrc)}" title="${escapeHtml(p.title || 'PDF Viewer')}" loading="eager" referrerpolicy="no-referrer" allow="autoplay" class="pdf-embed-frame w-full h-full border-0"></iframe></div>`
           : `<img src="${activeSrc}" alt="${escapeHtml(p.title)}" class="max-w-full rounded-lg border border-slate-200 mb-4 mx-auto" />`)
         : '';
 
@@ -2354,6 +2413,9 @@
 
     async function downloadActivePaperToDevice() {
       if (!activeViewerPaper) return showToast('ডাউনলোড করার মতো কোনো ফাইল খোলা নেই।', 'error');
+      if (!isAdmin && pendingAdAction === 'DOWNLOAD') {
+        return showToast('আগে ২ সেকেন্ডের Ad Gate সম্পন্ন করুন।', 'error');
+      }
       const p = activeViewerPaper;
       const driveId = extractGoogleDriveId(p.driveUrl || p.fileUrl || p.fileData || '');
       const src = String(p.fileUrl || p.fileData || '').trim();
@@ -2425,6 +2487,9 @@
     }
 
     window.viewPaper = viewPaper;
+    window.triggerPaperDownloadWithAd = triggerPaperDownloadWithAd;
+    window.setViewerZoomPreset = setViewerZoomPreset;
+    window.setViewerZoomFitPage = setViewerZoomFitPage;
     window.requestGatedAction = requestGatedAction;
     window.completeAdGate = completeAdGate;
     window.cancelAdGate = cancelAdGate;
@@ -2827,3 +2892,4 @@
   </script>
 </body>
 </html>
+```
