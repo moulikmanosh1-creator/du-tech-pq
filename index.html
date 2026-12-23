@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -815,9 +815,12 @@
   <div id="viewerModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-0 sm:p-2">
     <div class="bg-slate-200 rounded-none sm:rounded-2xl shadow-2xl w-full h-full max-w-none max-h-none flex flex-col overflow-hidden relative">
       <div class="viewer-chrome-top bg-slate-900 text-white px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 no-print">
-        <div class="min-w-0">
-          <h3 id="viewerTitle" class="font-bold text-sm sm:text-base truncate">প্রশ্নপত্র</h3>
-          <p id="viewerMeta" class="text-[11px] text-slate-400 truncate"></p>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" onclick="closeModal('viewerModal')" aria-label="বন্ধ করুন" title="বন্ধ করুন" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white flex items-center justify-center shrink-0 cursor-pointer transition">✕</button>
+          <div class="min-w-0">
+            <h3 id="viewerTitle" class="font-bold text-sm sm:text-base truncate">প্রশ্নপত্র</h3>
+            <p id="viewerMeta" class="text-[11px] text-slate-400 truncate"></p>
+          </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <div class="inline-flex rounded-lg bg-slate-800 p-0.5 border border-slate-700">
@@ -828,8 +831,11 @@
           <button type="button" onclick="toggleWatermarkWithAd()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer">Watermark রিমুভ</button>
           <button type="button" onclick="requestGatedAction('DOWNLOAD', 2)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">ডাউনলোড</button>
           <button type="button" onclick="requestGatedAction('PRINT', 2)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">প্রিন্ট</button>
-          <button id="viewerChromeToggleBtn" type="button" onclick="toggleViewerChrome(event)" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 cursor-pointer">Hide Bar</button>
-          <button type="button" onclick="closeModal('viewerModal')" class="text-slate-300 hover:text-white px-2 py-1 cursor-pointer">✕</button>
+          <button id="viewerChromeToggleBtn" type="button" onclick="toggleViewerChrome(event)" aria-label="অপশন দেখুন বা লুকান" title="অপশন দেখুন বা লুকান" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 flex items-center justify-center cursor-pointer transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
         </div>
       </div>
 
@@ -873,18 +879,11 @@
       </div>
 
       <div id="viewerFloatingControls" class="viewer-floating-controls no-print">
-        <button type="button" onclick="setViewerChromeHidden(false)" class="px-3.5 py-2 rounded-full bg-slate-900/90 hover:bg-slate-800 text-white text-xs font-bold shadow-xl border border-slate-700 cursor-pointer backdrop-blur">
-          ☰ অপশন দেখুন
+        <button type="button" onclick="setViewerChromeHidden(false)" aria-label="অপশন দেখুন" title="অপশন দেখুন" class="w-10 h-10 rounded-full bg-slate-900/90 hover:bg-slate-800 text-sky-300 shadow-xl border border-slate-700 flex items-center justify-center cursor-pointer backdrop-blur">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
         </button>
-        <button type="button" onclick="closeModal('viewerModal')" class="px-3.5 py-2 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white text-xs font-bold shadow-xl cursor-pointer">
-          ✕ বন্ধ করুন
-        </button>
-      </div>
-
-      <div class="viewer-chrome-bottom md:hidden bg-slate-900 text-white px-3 py-2 border-t border-slate-800 grid grid-cols-3 gap-2 no-print">
-        <button type="button" onclick="toggleWatermarkWithAd()" class="text-xs font-bold py-2 rounded-lg bg-amber-500 text-slate-950 cursor-pointer">Watermark</button>
-        <button type="button" onclick="requestGatedAction('DOWNLOAD', 2)" class="text-xs font-bold py-2 rounded-lg bg-emerald-600 text-white cursor-pointer">ডাউনলোড (Ad)</button>
-        <button type="button" onclick="requestGatedAction('PRINT', 2)" class="text-xs font-bold py-2 rounded-lg bg-indigo-600 text-white cursor-pointer">প্রিন্ট (Ad)</button>
       </div>
     </div>
   </div>
@@ -1270,8 +1269,6 @@
     function setViewerChromeHidden(hidden) {
       viewerChromeHidden = Boolean(hidden);
       document.getElementById('viewerModal')?.classList.toggle('chrome-hidden', viewerChromeHidden);
-      const btn = document.getElementById('viewerChromeToggleBtn');
-      if (btn) btn.textContent = viewerChromeHidden ? 'Show Bar' : 'Hide Bar';
       clearTimeout(viewerAutoHideTimer);
     }
     function toggleViewerChrome(e) { e?.stopPropagation(); setViewerChromeHidden(!viewerChromeHidden); }
@@ -1402,16 +1399,19 @@
         for (let pageNum = 1; pageNum <= totalPages; pageNum += 1) {
           const page = await pdfDoc.getPage(pageNum);
           const baseViewport = page.getViewport({ scale: 1 });
-          const targetWidth = Math.max(280, Math.min((container.clientWidth || window.innerWidth) - 24, 960));
-          const scale = Math.max(0.85, Math.min(2.2, (targetWidth / baseViewport.width) * 1.35));
+          const targetWidth = Math.max(280, (container.clientWidth || window.innerWidth || 360) - 16);
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const scale = Math.max(0.75, (targetWidth / baseViewport.width) * dpr);
           const viewport = page.getViewport({ scale });
 
           const pageWrap = document.createElement('div');
-          pageWrap.className = 'w-full flex flex-col items-center gap-1';
+          pageWrap.className = 'w-full flex flex-col items-center gap-1 shrink-0';
 
           const canvas = document.createElement('canvas');
           canvas.width = Math.floor(viewport.width);
           canvas.height = Math.floor(viewport.height);
+          canvas.style.width = `${targetWidth}px`;
+          canvas.style.height = `${Math.floor((targetWidth / baseViewport.width) * baseViewport.height)}px`;
           await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
 
           const label = document.createElement('div');
