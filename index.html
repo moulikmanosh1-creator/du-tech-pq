@@ -27,31 +27,32 @@
     }
     .a4-paper.pdf-fullbleed-paper {
       max-width: 100%;
-      min-height: calc(100vh - 10.5rem);
-      height: calc(100vh - 10.5rem);
+      width: 100%;
+      min-height: calc(100vh - 9.5rem);
+      height: calc(100vh - 9.5rem);
       padding: 0;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.22);
+      box-shadow: none;
     }
     .a4-paper.pdf-fullbleed-paper .pdf-frame-wrap {
       flex: 1 1 auto;
-      min-height: 78vh;
+      min-height: 82vh;
       height: 100%;
       width: 100%;
       display: flex;
       flex-direction: column;
+      overflow: hidden;
     }
     .a4-paper.pdf-fullbleed-paper iframe.pdf-embed-frame {
       flex: 1 1 auto;
       width: 100%;
       height: 100%;
-      min-height: 78vh;
+      min-height: 82vh;
       border: 0;
       display: block;
       background: #ffffff;
     }
-
     .watermark-layer {
       position: absolute;
       inset: 0;
@@ -61,11 +62,10 @@
       align-items: center;
       justify-items: center;
       pointer-events: none;
-      opacity: 0.06;
+      opacity: 0.07;
       transform: rotate(-24deg) scale(1.15);
       z-index: 20;
     }
-
     .rich-editor ul { list-style: disc; padding-left: 1.4rem; }
     .rich-editor ol { list-style: decimal; padding-left: 1.4rem; }
     .a4-paper.print-preview-mode {
@@ -208,8 +208,8 @@
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
   <!-- Top Header -->
-  <header class="bg-slate-900 text-white sticky top-0 z-40 border-b border-slate-800 shadow-md">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+  <header id="siteHeader" class="bg-slate-900 text-white sticky top-0 z-40 border-b border-slate-800 shadow-md w-full">
+    <div class="w-full px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <button id="mobileMenuBtn" type="button" onclick="toggleDesktopOrMobileSidebar()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 cursor-pointer flex items-center justify-center transition" aria-label="মেনু" title="মেনু খুলুন/বন্ধ করুন">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -259,11 +259,11 @@
     </div>
   </header>
 
-  <div class="max-w-7xl w-full mx-auto flex-1 flex relative">
+  <div class="w-full flex-1 flex relative min-w-0">
     <div id="sidebarBackdrop" class="hidden fixed inset-0 z-30 bg-slate-900/50 backdrop-blur-[1px] lg:hidden transition-opacity" onclick="closeMobileSidebar()"></div>
 
     <!-- Sidebar Drawer -->
-    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-30 w-72 bg-white border-r border-slate-200 shrink-0 transform -translate-x-full lg:translate-x-0 transition-all duration-300 ease-out flex flex-col max-h-[calc(100vh-4rem)] lg:sticky lg:top-16 shadow-xl lg:shadow-none">
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-30 w-72 xl:w-80 bg-white border-r border-slate-200 shrink-0 transform -translate-x-full lg:translate-x-0 transition-all duration-300 ease-out flex flex-col max-h-[calc(100vh-4rem)] lg:sticky lg:top-16 shadow-xl lg:shadow-none">
       <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
         <div class="flex items-center gap-2 text-slate-700">
           <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -303,8 +303,8 @@
     </aside>
 
     <!-- Main Content -->
-    <main class="flex-1 p-3 sm:p-6 space-y-5 min-w-0">
-      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+    <main class="flex-1 w-full p-3 sm:p-5 lg:p-6 space-y-5 min-w-0">
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3 w-full">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div>
             <h2 id="currentViewTitle" class="text-lg sm:text-xl font-bold text-slate-900">সকল প্রশ্নপত্র</h2>
@@ -503,12 +503,15 @@
           </div>
         </div>
 
-        <div class="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
+        <div class="space-y-1.5 rounded-xl border border-emerald-200 bg-emerald-50/50 p-3">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-slate-700">সমাধান, মার্কস ডিস্ট্রিবিউশন ও নোটস (ঐচ্ছিক)</label>
-            <button type="button" onclick="formatRichText('upSolutionEditor', 'bold')" class="px-2 py-0.5 text-[11px] font-bold rounded bg-white border border-slate-200 cursor-pointer">B</button>
+            <span class="text-xs font-bold text-emerald-900">সমাধান, মার্কস ডিস্ট্রিবিউশন ও নোটস (ঐচ্ছিক)</span>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="formatRichText('upSolutionEditor', 'bold')" class="px-2 py-0.5 text-xs font-bold rounded bg-white border border-emerald-200 cursor-pointer">B</button>
+              <button type="button" onclick="formatRichText('upSolutionEditor', 'insertUnorderedList')" class="px-2 py-0.5 text-xs rounded bg-white border border-emerald-200 cursor-pointer">• List</button>
+            </div>
           </div>
-          <div id="upSolutionEditor" contenteditable="true" data-placeholder="ঐচ্ছিক সমাধান বা মার্কস ডিস্ট্রিবিউশন লিখুন..." class="rich-editor min-h-[72px] max-h-40 overflow-y-auto custom-scroll bg-white border border-slate-300 rounded-lg p-2.5 text-xs leading-relaxed focus:outline-none focus:border-emerald-600 empty:before:content-[attr(data-placeholder)] empty:before:text-slate-400"></div>
+          <div id="upSolutionEditor" contenteditable="true" data-placeholder="সমাধান বা শিক্ষকের নোটস লিখুন..." class="rich-editor min-h-[76px] max-h-36 overflow-y-auto custom-scroll bg-white border border-emerald-200 rounded-lg p-2.5 text-xs leading-relaxed empty:before:content-[attr(data-placeholder)] empty:before:text-slate-400"></div>
         </div>
 
         <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
@@ -770,8 +773,8 @@
   </div>
 
   <!-- Viewer Modal -->
-  <div id="viewerModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-slate-200 rounded-2xl shadow-2xl max-w-5xl w-full max-h-[94vh] flex flex-col overflow-hidden">
+  <div id="viewerModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-0 sm:p-2">
+    <div class="bg-slate-200 rounded-none sm:rounded-2xl shadow-2xl w-full max-w-none h-full max-h-[100vh] sm:max-h-[97vh] flex flex-col overflow-hidden">
       <div class="bg-slate-900 text-white px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 no-print">
         <div class="min-w-0">
           <h3 id="viewerTitle" class="font-bold text-sm sm:text-base truncate">প্রশ্নপত্র</h3>
@@ -790,14 +793,14 @@
         </div>
       </div>
 
-      <!-- Zoom, Page Navigation & Print Preview Toolbar -->
+      <!-- Zoom, Rotate, Page Navigation & Print Preview Toolbar -->
       <div class="bg-slate-800 text-slate-100 px-4 py-2 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs no-print">
         <div class="flex flex-wrap items-center gap-1.5">
           <button type="button" onclick="adjustViewerZoom(-0.15)" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer" title="Zoom Out">−</button>
           <span id="viewerZoomLabel" class="px-2 py-1 rounded bg-slate-900 font-mono text-[11px] min-w-[52px] text-center">100%</span>
           <button type="button" onclick="adjustViewerZoom(0.15)" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer" title="Zoom In">+</button>
           <button type="button" onclick="setViewerZoomFitWidth()" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer">Fit Width</button>
-          <button type="button" onclick="rotateViewerPaper()" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer" title="Rotate">↻ Rotate</button>
+          <button type="button" onclick="rotateViewerAngle()" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer">↻ Rotate</button>
           <button type="button" onclick="resetViewerZoom()" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer">Reset</button>
 
           <span id="viewerPageNav" class="hidden items-center gap-1 ml-2 pl-2 border-l border-slate-600">
@@ -828,7 +831,7 @@
         </div>
       </div>
 
-      <div id="printArea" class="p-3 sm:p-6 overflow-y-auto custom-scroll flex-1">
+      <div id="printArea" class="p-2 sm:p-4 overflow-y-auto custom-scroll flex-1">
         <div id="viewerBody"></div>
       </div>
     </div>
@@ -951,7 +954,7 @@
     let viewerWatermark = true;
     let viewerActiveTab = 'QUESTION';
     let viewerZoom = 1;
-    let viewerRotation = 0;
+    let viewerRotate = 0;
     let viewerPageIndex = 0;
     let printPreviewEnabled = false;
     let pendingAdAction = null;
@@ -1040,6 +1043,15 @@
       closeThemeMenu();
     }
 
+    function handleHeaderRefresh(e) {
+      const target = e?.target instanceof Element ? e.target : null;
+      if (!target) return;
+      if (target.closest('#mobileMenuBtn, #themeMenuWrap, #themeMenu, #themeBtn, #themeDropdown, button, a, input, select, textarea, [role="menu"], [role="menuitem"]')) {
+        return;
+      }
+      window.location.reload();
+    }
+
     document.addEventListener('click', (e) => {
       const wrap = document.getElementById('themeMenuWrap');
       if (wrap && !wrap.contains(e.target)) closeThemeMenu();
@@ -1049,15 +1061,7 @@
       if (e.key === 'Escape') closeThemeMenu();
     });
 
-    // Reload page on header/logo/title click while ignoring interactive controls
-    document.querySelector('header')?.addEventListener('click', (e) => {
-      const target = e.target instanceof Element ? e.target : null;
-      if (!target) return;
-      if (target.closest('#mobileMenuBtn, #themeMenuWrap, #themeMenu, #themeBtn, #themeDropdown, button, a, input, select, textarea, [role="menu"], [role="menuitem"]')) {
-        return;
-      }
-      window.location.reload();
-    });
+    document.getElementById('siteHeader')?.addEventListener('click', handleHeaderRefresh);
 
     function renderCodePreview(inputId, previewId, lang) {
       const src = document.getElementById(inputId)?.value || '';
@@ -1469,7 +1473,7 @@
       viewerWatermark = true;
       viewerActiveTab = 'QUESTION';
       viewerZoom = 1;
-      viewerRotation = 0;
+      viewerRotate = 0;
       viewerPageIndex = 0;
       document.getElementById('viewerTitle').textContent = `${target.courseCode}: ${target.courseName}`;
       document.getElementById('viewerMeta').textContent = `${target.dept} • Sem ${target.semId} • ${target.year} • ${target.batch}`;
@@ -1501,7 +1505,7 @@
       if (paperEl) {
         const transforms = [];
         if (viewerZoom !== 1) transforms.push(`scale(${viewerZoom})`);
-        if (viewerRotation !== 0) transforms.push(`rotate(${viewerRotation}deg)`);
+        if (viewerRotate !== 0) transforms.push(`rotate(${viewerRotate}deg)`);
         paperEl.style.transform = transforms.join(' ');
         paperEl.style.transformOrigin = 'top center';
       }
@@ -1516,19 +1520,19 @@
       const area = document.getElementById('printArea');
       const paperEl = document.querySelector('#viewerBody .a4-paper');
       if (!area || !paperEl) return;
-      const ratio = (area.clientWidth - 24) / Math.max(1, paperEl.offsetWidth);
+      const ratio = (area.clientWidth - 16) / Math.max(1, paperEl.offsetWidth);
       viewerZoom = Math.min(1.35, Math.max(0.65, Number(ratio.toFixed(2))));
       updateViewerZoomUI();
     }
 
-    function rotateViewerPaper() {
-      viewerRotation = (viewerRotation + 90) % 360;
+    function rotateViewerAngle() {
+      viewerRotate = (viewerRotate + 90) % 360;
       updateViewerZoomUI();
     }
 
     function resetViewerZoom() {
       viewerZoom = 1;
-      viewerRotation = 0;
+      viewerRotate = 0;
       updateViewerZoomUI();
     }
 
@@ -1638,23 +1642,19 @@
       }
     }
 
-    function extractMarksBreakdown(paper) {
-      const lines = Array.isArray(paper?.rawQuestions) ? paper.rawQuestions : [];
-      const items = [];
-      lines.forEach((line, idx) => {
-        const m = String(line).match(/\[(\d+(?:\.\d+)?)\]/);
-        if (m) {
-          items.push({ label: String(line).replace(m[0], '').trim() || `Question ${idx + 1}`, marks: Number(m[1]) });
-        }
-      });
-      if (!items.length && paper?.richHtml) {
-        const tmp = document.createElement('div');
-        tmp.innerHTML = paper.richHtml;
-        const text = tmp.innerText || '';
-        const matches = [...text.matchAll(/([^\n]{3,80})\[(\d+(?:\.\d+)?)\]/g)];
-        matches.forEach(mm => items.push({ label: mm[1].trim(), marks: Number(mm[2]) }));
+    function saveQuickSolution(paperId) {
+      if (!isAdmin) return showToast('আগে অ্যাডমিন লগইন করুন।', 'error');
+      const editor = document.getElementById('quickSolutionEditor');
+      if (!editor) return;
+      const html = editor.innerHTML.trim();
+      const idx = appState.papers.findIndex(x => x.id === paperId);
+      if (idx < 0) return;
+      appState.papers[idx].solutionHtml = html;
+      if (activeViewerPaper && activeViewerPaper.id === paperId) {
+        activeViewerPaper.solutionHtml = html;
       }
-      return items;
+      saveState(true);
+      showToast('সমাধান ও নোটস সংরক্ষিত ও সিঙ্ক হয়েছে।');
     }
 
     function renderPaperContentIntoViewer(p) {
@@ -1678,7 +1678,7 @@
 
       const mediaHtml = activeSrc
         ? (isPdfLike
-          ? `<div class="pdf-frame-wrap"><iframe src="${escapeHtml(cleanEmbedSrc)}" title="${escapeHtml(p.title || 'PDF Viewer')}" loading="eager" referrerpolicy="no-referrer" class="pdf-embed-frame"></iframe></div>`
+          ? `<div class="pdf-frame-wrap"><iframe src="${escapeHtml(cleanEmbedSrc)}" title="${escapeHtml(p.title || 'PDF Viewer')}" loading="eager" referrerpolicy="no-referrer" allow="fullscreen" class="pdf-embed-frame"></iframe></div>`
           : `<img src="${activeSrc}" alt="${escapeHtml(p.title)}" class="max-w-full rounded-lg border border-slate-200 mb-4 mx-auto" />`)
         : '';
 
@@ -1697,23 +1697,34 @@
         ? `<div class="rich-editor text-sm leading-relaxed">${p.solutionHtml}</div>`
         : `<div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-xs text-slate-500">এই প্রশ্নপত্রের জন্য আলাদা সমাধান বা নোটস এখনো যুক্ত করা হয়নি।</div>`;
 
-      const marksItems = extractMarksBreakdown(p);
-      const totalMarks = marksItems.reduce((acc, it) => acc + it.marks, 0);
-      const marksBodyHtml = marksItems.length
-        ? `<div class="overflow-hidden rounded-xl border border-slate-200"><table class="w-full text-xs text-left"><thead class="bg-slate-100 text-slate-700"><tr><th class="px-4 py-2.5">প্রশ্ন / অংশ</th><th class="px-4 py-2.5 text-right w-28">মার্কস</th></tr></thead><tbody class="divide-y divide-slate-100">${marksItems.map(it => `<tr><td class="px-4 py-2.5">${escapeHtml(it.label)}</td><td class="px-4 py-2.5 text-right font-bold">${it.marks}</td></tr>`).join('')}<tr class="bg-slate-50 font-bold"><td class="px-4 py-2.5">মোট</td><td class="px-4 py-2.5 text-right text-indigo-700">${totalMarks}</td></tr></tbody></table></div>`
-        : `<div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-xs text-slate-500">এই প্রশ্নপত্রে আলাদা মার্কস ডিস্ট্রিবিউশন ট্যাগ পাওয়া যায়নি।</div>`;
+      const adminSolutionBox = isAdmin
+        ? `<div class="mt-4 pt-4 border-t border-slate-200 space-y-2 no-print">
+             <div class="text-xs font-bold text-slate-700">অ্যাডমিন কুইক সলিউশন এডিটর</div>
+             <div id="quickSolutionEditor" contenteditable="true" class="rich-editor min-h-[90px] bg-slate-50 border border-slate-300 rounded-lg p-3 text-xs">${p.solutionHtml || ''}</div>
+             <button type="button" onclick="saveQuickSolution('${escapeHtml(p.id)}')" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer">সমাধান সেভ ও সিঙ্ক</button>
+           </div>`
+        : '';
 
-      const isFullBleedPdfView = viewerActiveTab === 'QUESTION' && isPdfLike && !hasRichOrCode && !printPreviewEnabled;
+      const marksRows = (p.rawQuestions && p.rawQuestions.length ? p.rawQuestions : ['Section A (Short Questions)', 'Section B (Analytical)', 'Section C (Design / Problem)']).map((q, idx) => {
+        const m = q.match(/\[(\d+)\]/);
+        const pts = m ? m[1] : (idx === 0 ? '20' : '25');
+        return `<tr><td class="border border-slate-200 px-3 py-2 text-xs">${escapeHtml(q.slice(0, 90))}</td><td class="border border-slate-200 px-3 py-2 text-xs font-bold text-right">${escapeHtml(pts)}</td></tr>`;
+      }).join('');
 
-      let bodyContent = `${mediaHtml}${questionBodyHtml}`;
-      let footerLabel = 'Question Paper';
-      if (viewerActiveTab === 'SOLUTION') {
-        bodyContent = `<div class="space-y-3"><div class="text-xs font-bold uppercase tracking-wider text-emerald-700">সমাধান ও নোটস</div>${solutionBodyHtml}</div>`;
-        footerLabel = 'Solution & Notes';
-      } else if (viewerActiveTab === 'MARKS') {
-        bodyContent = `<div class="space-y-3"><div class="text-xs font-bold uppercase tracking-wider text-amber-700">মার্কস ডিস্ট্রিবিউশন</div>${marksBodyHtml}</div>`;
-        footerLabel = 'Marks Distribution';
-      }
+      const marksBodyHtml = `
+        <div class="space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-700">মার্কস ডিস্ট্রিবিউশন</div>
+          <table class="w-full border-collapse border border-slate-200 rounded-lg overflow-hidden">
+            <thead><tr class="bg-slate-100"><th class="border border-slate-200 px-3 py-2 text-left text-xs">অংশ / প্রশ্ন</th><th class="border border-slate-200 px-3 py-2 text-right text-xs">মার্কস</th></tr></thead>
+            <tbody>${marksRows}</tbody>
+          </table>
+        </div>`;
+
+      const isFullBleedPdfView = viewerActiveTab === 'QUESTION' && isPdfLike && !hasRichOrCode && !printPreviewEnabled && viewerRotate === 0;
+
+      const bodyContent = viewerActiveTab === 'SOLUTION'
+        ? `<div class="space-y-3"><div class="text-xs font-bold uppercase tracking-wider text-emerald-700">সমাধান, মার্কস ডিস্ট্রিবিউশন ও নোটস</div>${solutionBodyHtml}${adminSolutionBox}</div>`
+        : (viewerActiveTab === 'MARKS' ? marksBodyHtml : `${mediaHtml}${questionBodyHtml}`);
 
       document.getElementById('viewerBody').innerHTML = `
         <div class="a4-paper ${isFullBleedPdfView ? 'pdf-fullbleed-paper' : ''}">
@@ -1727,7 +1738,7 @@
             ${bodyContent}
             ${isFullBleedPdfView ? '' : `<div class="paper-doc-footer mt-8 pt-3 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
               <span>${escapeHtml(brandingState.title || 'ইঞ্জিনিয়ারিং প্রশ্ন ব্যাংক')}</span>
-              <span>${footerLabel}</span>
+              <span>${viewerActiveTab === 'SOLUTION' ? 'Solution & Notes' : (viewerActiveTab === 'MARKS' ? 'Marks Distribution' : 'Question Paper')}</span>
             </div>`}
           </div>
         </div>
@@ -2294,14 +2305,8 @@
       else if (pendingViewerPaper) { const p = pendingViewerPaper; pendingViewerPaper = null; openPaperViewerDirect(p); }
     }
 
-    window.viewPaper = viewPaper;
-    window.requestGatedAction = requestGatedAction;
-    window.completeAdGate = completeAdGate;
-    window.cancelAdGate = cancelAdGate;
-    window.openPaperViewerDirect = openPaperViewerDirect;
-
-    function inferFileExtensionFromMimeOrUrl(mimeOrUrl, fallback = 'bin') {
-      const s = String(mimeOrUrl || '').toLowerCase();
+    function inferFileExtensionFromMimeOrUrl(input, fallback = 'bin') {
+      const s = String(input || '').toLowerCase();
       if (s.includes('application/pdf') || /\.pdf(\?|#|$)/i.test(s)) return 'pdf';
       if (s.includes('image/jpeg') || s.includes('image/jpg') || /\.(jpe?g)(\?|#|$)/i.test(s)) return 'jpg';
       if (s.includes('image/png') || /\.png(\?|#|$)/i.test(s)) return 'png';
@@ -2418,6 +2423,12 @@
         showToast('ডাউনলোড তৈরি করতে সমস্যা হয়েছে।', 'error');
       }
     }
+
+    window.viewPaper = viewPaper;
+    window.requestGatedAction = requestGatedAction;
+    window.completeAdGate = completeAdGate;
+    window.cancelAdGate = cancelAdGate;
+    window.openPaperViewerDirect = openPaperViewerDirect;
 
     document.getElementById('openLoginBtn').addEventListener('click', () => {
       document.getElementById('loginForm').reset();
