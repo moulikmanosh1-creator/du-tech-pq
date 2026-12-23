@@ -39,6 +39,15 @@
     }
     .rich-editor ul { list-style: disc; padding-left: 1.4rem; }
     .rich-editor ol { list-style: decimal; padding-left: 1.4rem; }
+    .a4-paper.print-preview-mode {
+      border: 1px dashed #64748b;
+      outline: 8px solid #f1f5f9;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.22);
+    }
+    .a4-paper.hide-print-header .paper-doc-header,
+    .a4-paper.hide-print-footer .paper-doc-footer {
+      display: none;
+    }
 
     /* Theme overrides (light default preserved) */
     html[data-theme="dark"] body { background-color: #090d16; color: #f1f5f9; }
@@ -172,7 +181,7 @@
   <header class="bg-slate-900 text-white sticky top-0 z-40 border-b border-slate-800 shadow-md">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <button id="mobileMenuBtn" type="button" onclick="event.stopPropagation(); toggleDesktopOrMobileSidebar()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 cursor-pointer flex items-center justify-center transition" aria-label="মেনু" title="মেনু খুলুন/বন্ধ করুন">
+        <button id="mobileMenuBtn" type="button" onclick="toggleDesktopOrMobileSidebar()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 cursor-pointer flex items-center justify-center transition" aria-label="মেনু" title="মেনু খুলুন/বন্ধ করুন">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
@@ -195,7 +204,7 @@
         </div>
 
         <!-- Theme Switcher Icon Button & Dropdown -->
-        <div id="themeMenuWrap" class="relative" onclick="event.stopPropagation()">
+        <div id="themeMenuWrap" class="relative">
           <button id="themeBtn" type="button" onclick="toggleThemeMenu(event)" aria-haspopup="menu" aria-expanded="false" aria-label="থিম পরিবর্তন" title="থিম পরিবর্তন" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 cursor-pointer flex items-center justify-center transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 01-4.4 2.26 5.403 5.403 0 01-3.14-9.8c-.44-.06-.9-.1-1.36-.1z" />
@@ -323,19 +332,19 @@
         <h3 class="font-bold text-sm sm:text-base">অ্যাডমিন লগইন</h3>
         <button type="button" onclick="closeModal('loginModal')" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
       </div>
-      <form id="loginForm" class="p-5 space-y-4">
+      <form id="loginForm" class="p-5 space-y-3">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">অ্যাডমিন ইমেইল (ঐচ্ছিক লোকাল লগইনে)</label>
-          <input id="loginEmail" type="email" placeholder="admin@example.com" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ইমেইল (ঐচ্ছিক - লোকাল মোডে খালি রাখতে পারেন)</label>
+          <input id="loginEmail" type="email" placeholder="admin@example.com" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">পাসওয়ার্ড *</label>
-          <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+          <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
         </div>
-        <p id="loginErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+        <p id="loginErrorMsg" class="hidden text-xs font-semibold text-rose-600"></p>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('loginModal')" class="px-4 py-2 text-sm rounded-xl bg-slate-100 hover:bg-slate-200 cursor-pointer">বাতিল</button>
-          <button id="loginSubmitBtn" type="submit" class="px-5 py-2 text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">লগইন</button>
+          <button type="button" onclick="closeModal('loginModal')" class="px-4 py-2 text-sm rounded-lg bg-slate-100 cursor-pointer">বাতিল</button>
+          <button id="loginSubmitBtn" type="submit" class="px-5 py-2 text-sm font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">লগইন</button>
         </div>
       </form>
     </div>
@@ -455,10 +464,10 @@
             </div>
           </div>
         </div>
-
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
-          <button type="button" onclick="closeModal('uploadModal')" class="px-4 py-2 text-sm rounded-lg bg-slate-100 cursor-pointer">বাতিল</button>
-          <button id="upSubmitBtn" type="submit" class="px-5 py-2 text-sm font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">সংরক্ষণ করুন</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="closeModal('uploadModal')" class="px-4 py-2 text-sm rounded-lg bg-slate-100 cursor-pointer">বাতিল</button>
+            <button id="upSubmitBtn" type="submit" class="px-5 py-2 text-sm font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">সংরক্ষণ করুন</button>
+          </div>
         </div>
       </form>
     </div>
@@ -714,13 +723,55 @@
           <h3 id="viewerTitle" class="font-bold text-sm sm:text-base truncate">প্রশ্নপত্র</h3>
           <p id="viewerMeta" class="text-[11px] text-slate-400 truncate"></p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-lg bg-slate-800 p-0.5 border border-slate-700">
+            <button id="viewerTabQuestionBtn" type="button" onclick="setViewerTab('QUESTION')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-600 text-white cursor-pointer">প্রশ্নপত্র</button>
+            <button id="viewerTabSolutionBtn" type="button" onclick="setViewerTab('SOLUTION')" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-300 hover:text-white cursor-pointer">সমাধান ও নোটস</button>
+          </div>
           <button type="button" onclick="toggleWatermarkWithAd()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer">Watermark রিমুভ</button>
           <button type="button" onclick="requestGatedAction('DOWNLOAD', 2)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">ডাউনলোড</button>
           <button type="button" onclick="requestGatedAction('PRINT', 2)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">প্রিন্ট</button>
           <button type="button" onclick="closeModal('viewerModal')" class="text-slate-300 hover:text-white px-2 py-1 cursor-pointer">✕</button>
         </div>
       </div>
+
+      <!-- Zoom, Page Navigation & Print Preview Toolbar -->
+      <div class="bg-slate-800 text-slate-100 px-4 py-2 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs no-print">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="adjustViewerZoom(-0.15)" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer" title="Zoom Out">−</button>
+          <span id="viewerZoomLabel" class="px-2 py-1 rounded bg-slate-900 font-mono text-[11px] min-w-[52px] text-center">100%</span>
+          <button type="button" onclick="adjustViewerZoom(0.15)" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer" title="Zoom In">+</button>
+          <button type="button" onclick="setViewerZoomFitWidth()" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer">Fit Width</button>
+          <button type="button" onclick="resetViewerZoom()" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer">Reset</button>
+
+          <span id="viewerPageNav" class="hidden items-center gap-1 ml-2 pl-2 border-l border-slate-600">
+            <button type="button" onclick="stepViewerPage(-1)" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer">‹ Prev</button>
+            <span id="viewerPageLabel" class="px-2 font-mono text-[11px]">1 / 1</span>
+            <button type="button" onclick="stepViewerPage(1)" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer">Next ›</button>
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="printPreviewToggleBtn" type="button" onclick="togglePrintPreviewMode()" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 font-semibold cursor-pointer">Print Preview: Off</button>
+          <label class="inline-flex items-center gap-1 cursor-pointer">
+            <span class="text-slate-300">Margin:</span>
+            <select id="printMarginSelect" onchange="applyPrintLayoutOptions()" class="bg-slate-900 border border-slate-600 rounded px-1.5 py-0.5 text-[11px]">
+              <option value="8mm">Compact</option>
+              <option value="12mm" selected>Normal</option>
+              <option value="18mm">Wide</option>
+            </select>
+          </label>
+          <label class="inline-flex items-center gap-1 cursor-pointer">
+            <input id="printHeaderToggle" type="checkbox" checked onchange="applyPrintLayoutOptions()" />
+            <span>Header</span>
+          </label>
+          <label class="inline-flex items-center gap-1 cursor-pointer">
+            <input id="printFooterToggle" type="checkbox" checked onchange="applyPrintLayoutOptions()" />
+            <span>Footer</span>
+          </label>
+        </div>
+      </div>
+
       <div id="printArea" class="p-3 sm:p-6 overflow-y-auto custom-scroll flex-1">
         <div id="viewerBody"></div>
       </div>
@@ -842,6 +893,10 @@
     let activeViewerPaper = null;
     let pendingViewerPaper = null;
     let viewerWatermark = true;
+    let viewerActiveTab = 'QUESTION';
+    let viewerZoom = 1;
+    let viewerPageIndex = 0;
+    let printPreviewEnabled = false;
     let pendingAdAction = null;
     let adTimer = null;
     let adGateNonce = 0;
@@ -1322,7 +1377,7 @@
       empty.classList.add('hidden');
       grid.innerHTML = list.map(p => `
         <article class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
-          <div>
+          <div onclick="viewPaper('${p.id}')" class="cursor-pointer">
             <div class="text-xs font-bold text-indigo-600">${CATEGORY_LABELS[p.category || 'BOARD_QUESTION'] || 'প্রশ্ন'} • ${p.college ? escapeHtml(p.college) + ' • ' : ''}${escapeHtml(p.dept)} • Sem ${escapeHtml(p.semId)} • ${escapeHtml(p.year)}</div>
             <h3 class="text-sm font-bold text-slate-900 mt-1">${escapeHtml(p.courseCode)}: ${escapeHtml(p.courseName)}</h3>
             <p class="text-xs text-slate-500 mt-1">${escapeHtml(p.title)}</p>
@@ -1338,33 +1393,129 @@
 
     function viewPaper(id) {
       const p = appState.papers.find(x => String(x.id) === String(id));
-      if (!p) return;
-      if (isAdmin) return openPaperViewerDirect(p);
+      if (!p) return showToast('প্রশ্নপত্রটি খুঁজে পাওয়া যায়নি।', 'error');
       pendingViewerPaper = p;
+      if (isAdmin) return openPaperViewerDirect(p);
+      // Always enforce the 2-second Ad Gate for non-admin users before opening viewerModal.
+      adGateUnlockedFor = null;
       requestGatedAction('VIEW_PAPER', 2);
     }
 
     function openPaperViewerDirect(p) {
-      if (!p) return;
-      activeViewerPaper = p;
+      const target = p || pendingViewerPaper || activeViewerPaper;
+      if (!target) return;
+      pendingViewerPaper = null;
+      activeViewerPaper = target;
       viewerWatermark = true;
-      document.getElementById('viewerTitle').textContent = `${p.courseCode}: ${p.courseName}`;
-      document.getElementById('viewerMeta').textContent = `${p.dept} • Sem ${p.semId} • ${p.year} • ${p.batch}`;
-      renderPaperContentIntoViewer(p);
+      viewerActiveTab = 'QUESTION';
+      viewerZoom = 1;
+      viewerPageIndex = 0;
+      document.getElementById('viewerTitle').textContent = `${target.courseCode}: ${target.courseName}`;
+      document.getElementById('viewerMeta').textContent = `${target.dept} • Sem ${target.semId} • ${target.year} • ${target.batch}`;
+      syncViewerTabButtons();
+      renderPaperContentIntoViewer(target);
       openModal('viewerModal');
+    }
+
+    function syncViewerTabButtons() {
+      const qBtn = document.getElementById('viewerTabQuestionBtn');
+      const sBtn = document.getElementById('viewerTabSolutionBtn');
+      if (qBtn) qBtn.className = `px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer ${viewerActiveTab === 'QUESTION' ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:text-white'}`;
+      if (sBtn) sBtn.className = `px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer ${viewerActiveTab === 'SOLUTION' ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:text-white'}`;
+    }
+
+    function setViewerTab(tab) {
+      viewerActiveTab = tab === 'SOLUTION' ? 'SOLUTION' : 'QUESTION';
+      viewerPageIndex = 0;
+      syncViewerTabButtons();
+      if (activeViewerPaper) renderPaperContentIntoViewer(activeViewerPaper);
+    }
+
+    function updateViewerZoomUI() {
+      const label = document.getElementById('viewerZoomLabel');
+      if (label) label.textContent = `${Math.round(viewerZoom * 100)}%`;
+      const paperEl = document.querySelector('#viewerBody .a4-paper');
+      if (paperEl) {
+        paperEl.style.transform = viewerZoom === 1 ? '' : `scale(${viewerZoom})`;
+        paperEl.style.transformOrigin = 'top center';
+      }
+    }
+
+    function adjustViewerZoom(delta) {
+      viewerZoom = Math.min(1.6, Math.max(0.65, Number((viewerZoom + delta).toFixed(2))));
+      updateViewerZoomUI();
+    }
+
+    function setViewerZoomFitWidth() {
+      const area = document.getElementById('printArea');
+      const paperEl = document.querySelector('#viewerBody .a4-paper');
+      if (!area || !paperEl) return;
+      const ratio = (area.clientWidth - 24) / Math.max(1, paperEl.offsetWidth);
+      viewerZoom = Math.min(1.35, Math.max(0.65, Number(ratio.toFixed(2))));
+      updateViewerZoomUI();
+    }
+
+    function resetViewerZoom() {
+      viewerZoom = 1;
+      updateViewerZoomUI();
+    }
+
+    function getPaperPages(p) {
+      if (Array.isArray(p?.pages) && p.pages.length) return p.pages;
+      const src = p?.fileUrl || p?.fileData || '';
+      return src ? [src] : [];
+    }
+
+    function stepViewerPage(delta) {
+      const pages = getPaperPages(activeViewerPaper);
+      if (pages.length <= 1) return;
+      viewerPageIndex = (viewerPageIndex + delta + pages.length) % pages.length;
+      if (activeViewerPaper) renderPaperContentIntoViewer(activeViewerPaper);
+    }
+
+    function togglePrintPreviewMode() {
+      printPreviewEnabled = !printPreviewEnabled;
+      const btn = document.getElementById('printPreviewToggleBtn');
+      if (btn) btn.textContent = `Print Preview: ${printPreviewEnabled ? 'On' : 'Off'}`;
+      applyPrintLayoutOptions();
+    }
+
+    function applyPrintLayoutOptions() {
+      const paperEl = document.querySelector('#viewerBody .a4-paper');
+      if (!paperEl) return;
+      const marginVal = document.getElementById('printMarginSelect')?.value || '12mm';
+      const showHeader = document.getElementById('printHeaderToggle')?.checked !== false;
+      const showFooter = document.getElementById('printFooterToggle')?.checked !== false;
+
+      paperEl.classList.toggle('print-preview-mode', printPreviewEnabled);
+      paperEl.classList.toggle('hide-print-header', !showHeader);
+      paperEl.classList.toggle('hide-print-footer', !showFooter);
+      paperEl.style.padding = printPreviewEnabled ? marginVal : '18mm 16mm';
     }
 
     function renderPaperContentIntoViewer(p) {
       const wmHtml = viewerWatermark
         ? `<div class="watermark-layer">${Array.from({ length: 12 }).map(() => `<span class="text-lg font-extrabold tracking-widest text-slate-900">${escapeHtml(brandingState.title || 'QUESTION BANK')}</span>`).join('')}</div>`
         : '';
-      const fileSrc = p.fileUrl || p.fileData || '';
-      const mediaHtml = fileSrc
-        ? ((p.fileName || fileSrc).toLowerCase().includes('.pdf') || fileSrc.startsWith('data:application/pdf')
-          ? `<iframe src="${fileSrc}" class="w-full h-[65vh] rounded-lg border border-slate-200 mb-4"></iframe>`
-          : `<img src="${fileSrc}" alt="${escapeHtml(p.title)}" class="max-w-full rounded-lg border border-slate-200 mb-4 mx-auto" />`)
+
+      const pages = getPaperPages(p);
+      const pageNav = document.getElementById('viewerPageNav');
+      const pageLabel = document.getElementById('viewerPageLabel');
+      if (pageNav) {
+        const hasMulti = pages.length > 1;
+        pageNav.classList.toggle('hidden', !hasMulti);
+        pageNav.classList.toggle('flex', hasMulti);
+        if (hasMulti && pageLabel) pageLabel.textContent = `${viewerPageIndex + 1} / ${pages.length}`;
+      }
+
+      const activeSrc = pages[viewerPageIndex] || p.fileUrl || p.fileData || '';
+      const mediaHtml = activeSrc
+        ? ((p.fileName || activeSrc).toLowerCase().includes('.pdf') || activeSrc.startsWith('data:application/pdf')
+          ? `<iframe src="${activeSrc}" class="w-full h-[65vh] rounded-lg border border-slate-200 mb-4"></iframe>`
+          : `<img src="${activeSrc}" alt="${escapeHtml(p.title)}" class="max-w-full rounded-lg border border-slate-200 mb-4 mx-auto" />`)
         : '';
-      const contentHtml = p.codeSource
+
+      const questionBodyHtml = p.codeSource
         ? (p.codeLang === 'text'
           ? `<pre class="whitespace-pre-wrap font-mono text-xs bg-slate-900 text-emerald-300 p-4 rounded-xl">${escapeHtml(p.codeSource)}</pre>`
           : `<div class="border border-slate-200 rounded-xl p-4">${p.codeSource}</div>`)
@@ -1372,20 +1523,33 @@
           ? `<div class="rich-editor text-sm leading-relaxed">${p.richHtml}</div>`
           : `<div class="space-y-2 text-sm leading-relaxed whitespace-pre-wrap">${(p.rawQuestions || []).map(l => `<p>${escapeHtml(l)}</p>`).join('')}</div>`);
 
+      const solutionBodyHtml = p.solutionHtml
+        ? `<div class="rich-editor text-sm leading-relaxed">${p.solutionHtml}</div>`
+        : `<div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-xs text-slate-500">এই প্রশ্নপত্রের জন্য আলাদা সমাধান বা নোটস এখনো যুক্ত করা হয়নি।</div>`;
+
+      const bodyContent = viewerActiveTab === 'SOLUTION'
+        ? `<div class="space-y-3"><div class="text-xs font-bold uppercase tracking-wider text-emerald-700">সমাধান, মার্কস ডিস্ট্রিবিউশন ও নোটস</div>${solutionBodyHtml}</div>`
+        : `${mediaHtml}${questionBodyHtml}`;
+
       document.getElementById('viewerBody').innerHTML = `
         <div class="a4-paper">
           ${wmHtml}
           <div class="relative z-10">
-            <div class="border-b-2 border-slate-900 pb-3 mb-4 text-center">
+            <div class="paper-doc-header border-b-2 border-slate-900 pb-3 mb-4 text-center">
               <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">${CATEGORY_LABELS[p.category || 'BOARD_QUESTION'] || 'প্রশ্নপত্র'} ${p.college ? '• ' + escapeHtml(p.college) : ''}</div>
               <h2 class="text-xl font-bold text-slate-900 mt-1">${escapeHtml(p.courseCode)}: ${escapeHtml(p.courseName)}</h2>
               <p class="text-xs text-slate-600 mt-1">${escapeHtml(p.title)} • ${escapeHtml(p.dept)} • Sem ${escapeHtml(p.semId)} • ${escapeHtml(p.year)} (${escapeHtml(p.batch)})</p>
             </div>
-            ${mediaHtml}
-            ${contentHtml}
+            ${bodyContent}
+            <div class="paper-doc-footer mt-8 pt-3 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
+              <span>${escapeHtml(brandingState.title || 'ইঞ্জিনিয়ারিং প্রশ্ন ব্যাংক')}</span>
+              <span>${viewerActiveTab === 'SOLUTION' ? 'Solution & Notes' : 'Question Paper'}</span>
+            </div>
           </div>
         </div>
       `;
+      applyPrintLayoutOptions();
+      updateViewerZoomUI();
     }
 
     function toggleWatermarkWithAd() {
@@ -1427,12 +1591,20 @@
           links.unshift({ id: 'dl-primary', label: 'Primary Direct Link', url: primaryUrl, clicks: 0 });
         }
         return {
-          clientId: String(parsed.clientId || '').trim(), slotId: String(parsed.slotId || '').trim(),
-          directLink: primaryUrl || links[0]?.url || '', directLinks: links, rotationIndex: Number(parsed.rotationIndex || 0) || 0,
-          gateEnabled: parsed.gateEnabled !== false, posterImage: String(parsed.posterImage || '').trim(),
-          posterTitle: String(parsed.posterTitle || '').trim(), posterLink: String(parsed.posterLink || '').trim(), updatedAt: String(parsed.updatedAt || '')
+          clientId: String(parsed.clientId || '').trim(),
+          slotId: String(parsed.slotId || '').trim(),
+          directLink: primaryUrl || links[0]?.url || '',
+          directLinks: links,
+          rotationIndex: Number(parsed.rotationIndex || 0) || 0,
+          gateEnabled: parsed.gateEnabled !== false,
+          posterImage: String(parsed.posterImage || '').trim(),
+          posterTitle: String(parsed.posterTitle || '').trim(),
+          posterLink: String(parsed.posterLink || '').trim(),
+          updatedAt: String(parsed.updatedAt || '')
         };
-      } catch { return { clientId: '', slotId: '', directLink: '', directLinks: [], rotationIndex: 0, gateEnabled: true, posterImage: '', posterTitle: '', posterLink: '', updatedAt: '' }; }
+      } catch {
+        return { clientId: '', slotId: '', directLink: '', directLinks: [], rotationIndex: 0, gateEnabled: true, posterImage: '', posterTitle: '', posterLink: '', updatedAt: '' };
+      }
     }
 
     function saveAds(ads, syncCloud = true) {
@@ -1495,7 +1667,11 @@
       if (!supabaseClient) return;
       try {
         const safePayload = {
-          colleges: stateObj.colleges, departments: stateObj.departments, years: stateObj.years, batches: stateObj.batches, courses: stateObj.courses,
+          colleges: stateObj.colleges,
+          departments: stateObj.departments,
+          years: stateObj.years,
+          batches: stateObj.batches,
+          courses: stateObj.courses,
           papers: (stateObj.papers || []).map(p => ({ ...p, fileData: p.fileUrl ? '' : (p.fileData && String(p.fileData).length > 350000 ? '' : (p.fileData || '')) })),
           pendingSubmissions: (stateObj.pendingSubmissions || []).map(item => ({ ...item, fileData: item.fileUrl ? '' : (item.fileData && String(item.fileData).length > 350000 ? '' : (item.fileData || '')) })),
           updatedAt: stateObj.updatedAt || new Date().toISOString()
@@ -1679,9 +1855,28 @@
       box.innerHTML = `<button type="button" onclick="openAdsOrFallbackInfo()" class="w-full min-h-[104px] sm:min-h-[96px] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 px-4 py-3 rounded-xl border border-dashed border-indigo-300 bg-gradient-to-r from-indigo-50 via-white to-sky-50 text-left cursor-pointer transition hover:border-indigo-400"><div class="space-y-0.5 min-w-0 flex-1"><div class="text-[10px] uppercase tracking-wider text-indigo-600 font-bold">Ads / Poster Slot • Mobile Ready</div><div class="text-xs sm:text-sm font-bold text-slate-800">বিজ্ঞাপন / পোস্টার সেট করা নেই</div><div class="text-[11px] text-slate-500">অ্যাডমিন থেকে পোস্টার, Direct Link বা AdSense সেভ করলে সব ডিভাইসে দেখাবে</div></div><span class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold text-xs shrink-0">Ads Info</span></button>`;
     }
 
-    function openAdsOrFallbackInfo() { if (isAdmin) { document.getElementById('openAdsBtn')?.click(); return; } showToast('এই সাইটে এখনো কোনো পোস্টার, Direct Link বা AdSense সেট করা হয়নি।'); }
-    async function handlePosterFileChange(inp) { const f = inp.files?.[0]; if (!f) return; try { draftPosterImage = await readFileAsDataUrl(f); const box = document.getElementById('posterPreviewBox'); const img = document.getElementById('posterPreviewImg'); if (box && img) { img.src = draftPosterImage; box.classList.remove('hidden'); } } catch { showToast('পোস্টার ইমেজ লোড করা যায়নি।', 'error'); } }
-    function clearPosterDraft() { draftPosterImage = ''; ['posterImageFile', 'posterImageUrl', 'posterTitle', 'posterLink'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; }); document.getElementById('posterPreviewBox')?.classList.add('hidden'); }
+    function openAdsOrFallbackInfo() {
+      if (isAdmin) { document.getElementById('openAdsBtn')?.click(); return; }
+      showToast('এই সাইটে এখনো কোনো পোস্টার, Direct Link বা AdSense সেট করা হয়নি।');
+    }
+
+    async function handlePosterFileChange(inp) {
+      const f = inp.files?.[0];
+      if (!f) return;
+      try {
+        draftPosterImage = await readFileAsDataUrl(f);
+        const box = document.getElementById('posterPreviewBox');
+        const img = document.getElementById('posterPreviewImg');
+        if (box && img) { img.src = draftPosterImage; box.classList.remove('hidden'); }
+      } catch { showToast('পোস্টার ইমেজ লোড করা যায়নি।', 'error'); }
+    }
+
+    function clearPosterDraft() {
+      draftPosterImage = '';
+      ['posterImageFile', 'posterImageUrl', 'posterTitle', 'posterLink'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      document.getElementById('posterPreviewBox')?.classList.add('hidden');
+    }
+
     function renderDraftDirectLinksManager() {
       const listEl = document.getElementById('directLinksManagerList'), badgeEl = document.getElementById('directLinkTotalClicks');
       if (!listEl) return;
@@ -1690,12 +1885,14 @@
       if (!draftDirectLinks.length) { listEl.innerHTML = '<div class="text-[11px] text-slate-400">কোনো অতিরিক্ত Direct Link যোগ করা হয়নি।</div>'; return; }
       listEl.innerHTML = draftDirectLinks.map((l, idx) => `<div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs"><div class="min-w-0"><div class="font-semibold text-slate-800 truncate">${escapeHtml(l.label)} <span class="text-indigo-600">(${l.clicks || 0} clicks)</span></div><div class="text-[11px] text-slate-400 truncate">${escapeHtml(l.url)}</div></div><button type="button" onclick="removeDraftDirectLink(${idx})" class="text-rose-600 font-bold px-1.5 cursor-pointer">×</button></div>`).join('');
     }
+
     function addDraftDirectLink() {
       const labelEl = document.getElementById('newDirectLinkLabel'), urlEl = document.getElementById('newDirectLinkUrl'), url = (urlEl?.value || '').trim();
       if (!/^https?:\/\//i.test(url)) return showToast('সঠিক http/https Direct Link দিন।', 'error');
       draftDirectLinks.push({ id: 'dl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), label: (labelEl?.value || '').trim() || `Direct Link ${draftDirectLinks.length + 1}`, url, clicks: 0 });
       if (labelEl) labelEl.value = ''; if (urlEl) urlEl.value = ''; renderDraftDirectLinksManager();
     }
+
     function removeDraftDirectLink(idx) { draftDirectLinks.splice(idx, 1); renderDraftDirectLinksManager(); }
 
     function startAdGateCountdown(nonce, action, seconds) {
@@ -1723,11 +1920,13 @@
         }
       }, 1000);
     }
+
     function handleAdGateLinkClick(linkId, nonce, action, seconds) {
       if (nonce !== adGateNonce) return;
       if (linkId && linkId !== 'poster-link') recordDirectLinkClick(linkId);
       if (!adGateClicked) { adGateClicked = true; startAdGateCountdown(nonce, action, seconds); }
     }
+
     function startMobileAdGateFallback(nonce, action, seconds) {
       if (nonce !== adGateNonce) return;
       if (!adGateClicked) { adGateClicked = true; startAdGateCountdown(nonce, action, seconds); }
@@ -1746,10 +1945,10 @@
       const rem = Number(customSeconds) > 0 ? Number(customSeconds) : 2; adGateRemaining = rem;
       const headerLabel = document.getElementById('adGateHeaderLabel');
       if (headerLabel) {
-        if (action === 'REMOVE_WATERMARK') headerLabel.textContent = 'Watermark Ad Gate';
-        else if (action === 'DOWNLOAD') headerLabel.textContent = 'Download Ad Gate';
-        else if (action === 'PRINT') headerLabel.textContent = 'Print Ad Gate';
-        else if (action === 'VIEW_PAPER') headerLabel.textContent = 'Viewer Ad Gate';
+        if (action === 'DOWNLOAD') headerLabel.textContent = 'Download Ad Gate (2s)';
+        else if (action === 'PRINT') headerLabel.textContent = 'Print Ad Gate (2s)';
+        else if (action === 'VIEW_PAPER') headerLabel.textContent = 'View Ad Gate (2s)';
+        else if (action === 'REMOVE_WATERMARK') headerLabel.textContent = 'Watermark Ad Gate (2s)';
         else headerLabel.textContent = 'Ads';
       }
       const badge = document.getElementById('adCountdownBadge'), btn = document.getElementById('adContinueBtn');
@@ -1775,6 +1974,7 @@
               ? 'প্রিন্ট করতে ২ সেকেন্ডের Sponsor Ad দেখুন'
               : 'Sponsor Ad Gate (2s)')));
       const slotBox = document.getElementById('adGateSlotBox');
+      if (!slotBox) return;
       if (ads.posterImage) {
         const posterHref = /^https?:\/\//i.test(ads.posterLink || '') ? ads.posterLink : (activeLink?.url || '');
         const posterMedia = `<img src="${escapeHtml(ads.posterImage)}" alt="${escapeHtml(ads.posterTitle || 'Poster')}" class="w-full max-h-48 sm:max-h-56 object-contain rounded-lg bg-slate-950" />`;
@@ -1807,20 +2007,20 @@
 
     function completeAdGate() {
       const btn = document.getElementById('adContinueBtn');
-      if (!btn || btn.disabled || adGateRemaining > 0) return;
-      const act = pendingAdAction; pendingAdAction = null; adGateClicked = false; clearInterval(adTimer);
+      if (btn && btn.disabled && adGateRemaining > 0) return;
+      const act = pendingAdAction || (pendingViewerPaper ? 'VIEW_PAPER' : null);
+      pendingAdAction = null; adGateClicked = false; adGateRemaining = 0; clearInterval(adTimer);
       closeModal('adGateModal'); executeVerifiedGatedAction(act);
     }
 
-    function printActivePaperReliably() {
-      if (!activeViewerPaper) {
-        return showToast('প্রিন্ট করার মতো প্রশ্নপত্র খোলা নেই।', 'error');
-      }
-      const p = activeViewerPaper;
+    function buildPrintableDocumentHtml(paper) {
       const viewerHtml = document.getElementById('viewerBody')?.innerHTML || '';
       const wmStyle = viewerWatermark ? '' : '.watermark-layer{display:none !important;}';
-      const docHtml = `<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>${escapeHtml(p.title || p.courseCode || 'Question Paper')}</title><style>@page{size:A4 portrait;margin:12mm}body{font-family:'Hind Siliguri',Arial,sans-serif;background:#fff;margin:0;padding:0;color:#0f172a}.a4-paper{width:100%;max-width:210mm;min-height:297mm;margin:0 auto;background:#fff;padding:12mm 10mm;position:relative;overflow:hidden}.watermark-layer{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;align-items:center;justify-items:center;pointer-events:none;opacity:.08;transform:rotate(-24deg) scale(1.15)}${wmStyle}</style></head><body>${viewerHtml}</body></html>`;
+      const marginVal = document.getElementById('printMarginSelect')?.value || '12mm';
+      return `<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>${escapeHtml(paper?.title || paper?.courseCode || 'Question Paper')}</title><style>@page{size:A4 portrait;margin:${marginVal}}body{font-family:'Hind Siliguri',Inter,Arial,sans-serif;background:#fff;margin:0;padding:0;color:#0f172a}.a4-paper{width:100%;max-width:210mm;min-height:297mm;margin:0 auto;background:#fff;padding:12mm 10mm;position:relative;overflow:visible;box-shadow:none;transform:none !important}.watermark-layer{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;align-items:center;justify-items:center;pointer-events:none;opacity:.08;transform:rotate(-24deg) scale(1.15)}iframe{width:100%;height:88vh;border:1px solid #cbd5e1}img{max-width:100%;height:auto}${wmStyle}</style></head><body>${viewerHtml}</body></html>`;
+    }
 
+    function printWithHiddenIframeFallback(paper) {
       try {
         const iframe = document.createElement('iframe');
         iframe.style.position = 'fixed';
@@ -1831,26 +2031,52 @@
         iframe.style.border = '0';
         iframe.setAttribute('aria-hidden', 'true');
         document.body.appendChild(iframe);
-
-        const win = iframe.contentWindow;
-        const doc = iframe.contentDocument || win?.document;
-        if (win && doc) {
-          doc.open();
-          doc.write(docHtml);
-          doc.close();
-          setTimeout(() => {
-            try {
-              win.focus();
-              win.print();
-            } catch {
-              window.print();
-            }
-            setTimeout(() => iframe.remove(), 2500);
-          }, 250);
-          return;
+        const doc = iframe.contentWindow?.document;
+        if (!doc || !iframe.contentWindow) {
+          iframe.remove();
+          return false;
         }
-        iframe.remove();
-      } catch {}
+        doc.open();
+        doc.write(buildPrintableDocumentHtml(paper));
+        doc.close();
+        setTimeout(() => {
+          try {
+            iframe.contentWindow.focus();
+            iframe.contentWindow.print();
+          } catch {}
+          setTimeout(() => { try { iframe.remove(); } catch {} }, 1500);
+        }, 250);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    async function printActivePaperReliably() {
+      const viewerModal = document.getElementById('viewerModal');
+      const printArea = document.getElementById('printArea');
+      if (!activeViewerPaper || !viewerModal || !printArea) {
+        return showToast('প্রিন্ট করার মতো প্রশ্নপত্র খোলা নেই।', 'error');
+      }
+      viewerModal.classList.remove('hidden');
+      renderPaperContentIntoViewer(activeViewerPaper);
+      printArea.scrollTop = 0;
+
+      const mediaEls = Array.from(printArea.querySelectorAll('img, iframe'));
+      if (mediaEls.length) {
+        await Promise.race([
+          Promise.all(mediaEls.map(el => new Promise(resolve => {
+            if (el.tagName === 'IMG') {
+              if (el.complete) return resolve();
+              el.addEventListener('load', resolve, { once: true });
+              el.addEventListener('error', resolve, { once: true });
+            } else {
+              resolve();
+            }
+          }))),
+          new Promise(resolve => setTimeout(resolve, 350))
+        ]);
+      }
 
       document.body.classList.add('qb-printing-active');
       const cleanup = () => {
@@ -1859,14 +2085,28 @@
       };
       window.addEventListener('afterprint', cleanup, { once: true });
       setTimeout(cleanup, 4000);
-      try { window.print(); } catch { cleanup(); showToast('প্রিন্ট ডায়ালগ খুলতে সমস্যা হয়েছে।', 'error'); }
+
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          try {
+            window.print();
+          } catch (err) {
+            cleanup();
+            console.warn('window.print fallback to iframe:', err);
+            if (!printWithHiddenIframeFallback(activeViewerPaper)) {
+              showToast('প্রিন্ট ডায়ালগ খুলতে সমস্যা হয়েছে।', 'error');
+            }
+          }
+        }, 120);
+      });
     }
 
     function executeVerifiedGatedAction(act) {
       if (act === 'REMOVE_WATERMARK') { viewerWatermark = false; if (activeViewerPaper) renderPaperContentIntoViewer(activeViewerPaper); showToast('২ সেকেন্ডের অ্যাড শেষে Watermark রিমুভ হয়েছে।'); }
-      else if (act === 'VIEW_PAPER') { const p = pendingViewerPaper; pendingViewerPaper = null; openPaperViewerDirect(p); }
+      else if (act === 'VIEW_PAPER') { const p = pendingViewerPaper || activeViewerPaper; pendingViewerPaper = null; if (p) openPaperViewerDirect(p); }
       else if (act === 'DOWNLOAD') void downloadActivePaperToDevice();
-      else if (act === 'PRINT') printActivePaperReliably();
+      else if (act === 'PRINT') void printActivePaperReliably();
+      else if (pendingViewerPaper) { const p = pendingViewerPaper; pendingViewerPaper = null; openPaperViewerDirect(p); }
     }
 
     function inferFileExtensionFromMimeOrUrl(mimeOrUrl, fallback = 'bin') {
@@ -1962,9 +2202,7 @@
       }
 
       try {
-        const viewerHtml = document.getElementById('viewerBody')?.innerHTML || '';
-        const wmStyle = viewerWatermark ? '' : '.watermark-layer{display:none !important;}';
-        const html = `<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>${escapeHtml(p.title || p.courseCode || 'Question Paper')}</title><style>body{font-family:'Hind Siliguri',Arial,sans-serif;background:#f1f5f9;margin:0;padding:24px;color:#0f172a}.a4-paper{max-width:210mm;min-height:297mm;margin:0 auto;background:#fff;padding:18mm 16mm;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(15,23,42,.12)}.watermark-layer{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;align-items:center;justify-items:center;pointer-events:none;opacity:.08;transform:rotate(-24deg) scale(1.15)}${wmStyle}</style></head><body>${viewerHtml}</body></html>`;
+        const html = buildPrintableDocumentHtml(p);
         const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
         const baseName = `${p.courseCode || 'question-paper'}-${p.title || ''}`.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'question-paper';
         const filename = `${baseName}.html`;
@@ -2048,6 +2286,7 @@
       adminFileData = ''; adminFileName = '';
       document.getElementById('upFilePreview').textContent = 'PDF বা Image ফাইল নির্বাচন করুন।';
       document.getElementById('upRichEditor').innerHTML = ''; document.getElementById('upCodeInput').value = '';
+      document.getElementById('upSolutionEditor').innerHTML = '';
       renderCodePreview('upCodeInput', 'upCodePreview', 'html');
       document.getElementById('uploadModalTitle').textContent = 'নতুন প্রশ্নপত্র / ম্যাটেরিয়াল আপলোড করুন';
       document.getElementById('upCollege').innerHTML = appState.colleges.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)} সিটি</option>`).join('');
@@ -2066,6 +2305,7 @@
       adminFileData = p.fileData || ''; adminFileName = p.fileName || '';
       document.getElementById('upFilePreview').textContent = adminFileName ? `✓ ${adminFileName}` : 'PDF বা Image ফাইল নির্বাচন করুন।';
       document.getElementById('upRichEditor').innerHTML = p.richHtml || (p.rawQuestions || []).map(l => `<p>${escapeHtml(l)}</p>`).join('');
+      document.getElementById('upSolutionEditor').innerHTML = p.solutionHtml || '';
       document.getElementById('upCodeInput').value = p.codeSource || '';
       renderCodePreview('upCodeInput', 'upCodePreview', p.codeLang || 'html');
       document.getElementById('uploadModalTitle').textContent = 'প্রশ্নপত্র / ম্যাটেরিয়াল এডিট করুন';
@@ -2093,6 +2333,7 @@
         const category = document.getElementById('upCategory').value || 'BOARD_QUESTION', isMat = !isQuestionCat(category);
         const course = appState.courses.find(c => c.id === document.getElementById('upCourse').value) || appState.courses[0] || { id: '', code: '', name: '' };
         const titleVal = document.getElementById('upTitle').value.trim(), richHtml = document.getElementById('upRichEditor').innerHTML.trim(), codeSource = document.getElementById('upCodeInput').value.trim(), codeLang = document.getElementById('upCodeLang').value;
+        const solutionHtml = document.getElementById('upSolutionEditor')?.innerHTML.trim() || '';
 
         let fileUrl = existing?.fileUrl || '';
         const fileInp = document.getElementById('upFile');
@@ -2107,7 +2348,8 @@
           courseId: isMat ? '' : course.id, courseCode: isMat ? (CATEGORY_LABELS[category] || 'Material') : course.code, courseName: isMat ? titleVal : course.name,
           year: isMat ? '' : document.getElementById('upYear').value, batch: isMat ? '' : document.getElementById('upBatch').value,
           title: titleVal, type: adminUploadMode, fileName: adminFileName || existing?.fileName || '', fileData: fileUrl ? '' : (adminFileData || existing?.fileData || ''), fileUrl,
-          richHtml: adminUploadMode === 'TEXT' ? richHtml : '', codeSource: adminUploadMode === 'CODE' ? codeSource : '', codeLang,
+          pages: Array.isArray(existing?.pages) ? existing.pages : [],
+          richHtml: adminUploadMode === 'TEXT' ? richHtml : '', solutionHtml, codeSource: adminUploadMode === 'CODE' ? codeSource : '', codeLang,
           rawQuestions: adminUploadMode === 'TEXT' ? document.getElementById('upRichEditor').innerText.split('\n').filter(Boolean) : (adminUploadMode === 'CODE' ? [codeSource] : [adminFileName || 'Uploaded File'])
         };
         if (existing) appState.papers = appState.papers.map(x => x.id === existing.id ? paper : x); else appState.papers.unshift(paper);
@@ -2280,12 +2522,8 @@
       const todayKey = new Date().toISOString().slice(0, 10);
       let hasCountedThisSession = false;
       let hasCountedToday = false;
-      try {
-        hasCountedThisSession = sessionStorage.getItem(VIEW_COUNTED_KEY) === '1';
-      } catch {}
-      try {
-        hasCountedToday = localStorage.getItem(VIEW_DAY_KEY) === todayKey;
-      } catch {}
+      try { hasCountedThisSession = sessionStorage.getItem(VIEW_COUNTED_KEY) === '1'; } catch {}
+      try { hasCountedToday = localStorage.getItem(VIEW_DAY_KEY) === todayKey; } catch {}
       const shouldIncrementView = !hasCountedThisSession && !hasCountedToday;
 
       const setViewsUI = (v) => {
