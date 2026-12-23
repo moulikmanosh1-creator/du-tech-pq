@@ -856,6 +856,12 @@
             <span id="viewerPageLabel" class="px-2 font-mono text-[11px]">1 / 1</span>
             <button type="button" onclick="stepViewerPage(1)" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 cursor-pointer">Next ›</button>
           </span>
+          <span id="pdfDirectPageNav" class="hidden items-center gap-1 ml-2 pl-2 border-l border-slate-600">
+            <label for="pdfDirectPageInput" class="text-[11px]">PDF পৃষ্ঠা</label>
+            <input id="pdfDirectPageInput" type="number" min="1" value="1" aria-label="PDF পৃষ্ঠা নম্বর" onkeydown="if(event.key==='Enter') jumpToPdfPage()" class="w-14 rounded bg-slate-900 border border-slate-600 px-1.5 py-1 text-center font-mono text-xs text-white" />
+            <span id="pdfDirectPageCount" class="font-mono text-[11px] text-slate-300">/ ?</span>
+            <button type="button" onclick="jumpToPdfPage()" class="px-2 py-1 rounded bg-indigo-700 hover:bg-indigo-600 cursor-pointer">যান</button>
+          </span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -978,7 +984,7 @@
 
     let pubSubmitMode = 'FILE', adminUploadMode = 'FILE', pubFileData = '', pubFileName = '', adminFileData = '', adminFileName = '', draftPosterImage = '';
     let activeViewerPaper = null, pendingViewerPaper = null, viewerWatermark = true, viewerActiveTab = 'QUESTION';
-    let viewerZoom = 1, viewerRotate = 0, viewerPageIndex = 0, printPreviewEnabled = false;
+    let viewerZoom = 1, viewerRotate = 0, viewerPageIndex = 0, viewerPdfPageIndex = 1, viewerPdfPageCount = 0, viewerPdfSource = '', printPreviewEnabled = false;
     let viewerChromeHidden = false, viewerLastScrollTop = 0, viewerAutoHideTimer = null;
     let pendingAdAction = null, adTimer = null, adGateNonce = 0, adGateRemaining = 0, adGateClicked = false, adGateUnlockedFor = null, draftDirectLinks = [];
 
@@ -1256,7 +1262,7 @@
       const target = p || pendingViewerPaper || activeViewerPaper;
       if (!target) return;
       pendingViewerPaper = null; activeViewerPaper = target;
-      viewerWatermark = true; viewerActiveTab = 'QUESTION'; viewerZoom = 1; viewerRotate = 0; viewerPageIndex = 0; viewerLastScrollTop = 0;
+      viewerWatermark = true; viewerActiveTab = 'QUESTION'; viewerZoom = 1; viewerRotate = 0; viewerPageIndex = 0; viewerPdfPageIndex = 1; viewerPdfPageCount = 0; viewerPdfSource = ''; viewerLastScrollTop = 0;
       document.getElementById('viewerTitle').textContent = `${target.courseCode}: ${target.courseName}`;
       document.getElementById('viewerMeta').textContent = `${target.dept} • Sem ${target.semId} • ${target.year} • ${target.batch}`;
       syncViewerTabButtons();
@@ -1376,6 +1382,39 @@
       return check.includes('drive.google.com/file/d/') || check.includes('.pdf') || String(src || '').startsWith('data:application/pdf');
     }
     function isMobileBrowserForPdf() { return window.innerWidth <= 768 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ''); }
+    function updatePdfPageCount(totalPages) {
+      viewerPdfPageCount = Number(totalPages) || 0;
+      const input = document.getElementById('pdfDirectPageInput');
+      const count = document.getElementById('pdfDirectPageCount');
+      if (input) {
+        if (viewerPdfPageCount) input.max = String(viewerPdfPageCount);
+        else input.removeAttribute('max');
+      }
+      if (count) count.textContent = `/ ${viewerPdfPageCount || '?'}`;
+    }
+    function jumpToPdfPage() {
+      const input = document.getElementById('pdfDirectPageInput');
+      if (!input) return;
+      const requestedPage = Number.parseInt(input.value, 10);
+      if (!Number.isInteger(requestedPage) || requestedPage < 1) {
+        input.value = String(viewerPdfPageIndex);
+        return showToast('সঠিক পৃষ্ঠা নম্বর দিন।', 'error');
+      }
+      const pageNum = viewerPdfPageCount ? Math.min(requestedPage, viewerPdfPageCount) : requestedPage;
+      viewerPdfPageIndex = pageNum;
+      input.value = String(pageNum);
+      const page = document.getElementById(`pdfPage-${pageNum}`);
+      if (page) {
+        page.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      const frame = document.getElementById('pdfEmbedFrame');
+      if (!frame) return showToast('PDF পৃষ্ঠা এখনো লোড হচ্ছে।', 'error');
+      const frameUrl = new URL(frame.src, window.location.href);
+      if (frameUrl.hostname === 'drive.google.com') frameUrl.searchParams.set('page', String(pageNum));
+      else frameUrl.hash = `page=${pageNum}&toolbar=0&navpanes=0&scrollbar=1&view=FitH`;
+      frame.src = frameUrl.toString();
+    }
 
     async function renderPdfPagesIntoCanvas(pdfUrl, containerId) {
       const container = document.getElementById(containerId);
@@ -1393,11 +1432,15 @@
         container.innerHTML = `<div class="text-xs text-slate-200 py-6 text-center">সব PDF পেজ লোড হচ্ছে...</div>`;
         const loadingTask = pdfjsLib.getDocument({ url: cleanUrl, withCredentials: false });
         const pdfDoc = await loadingTask.promise;
+        if (viewerPdfSource !== pdfUrl) return;
         const totalPages = pdfDoc.numPages || 1;
+        updatePdfPageCount(totalPages);
         container.innerHTML = `<div class="text-[11px] text-slate-300 py-1">মোট ${totalPages} টি পেজ রেন্ডার হচ্ছে...</div>`;
 
         for (let pageNum = 1; pageNum <= totalPages; pageNum += 1) {
+          if (viewerPdfSource !== pdfUrl) return;
           const pageWrap = document.createElement('div');
+          pageWrap.id = `pdfPage-${pageNum}`;
           pageWrap.className = 'w-full flex flex-col items-center gap-1 shrink-0';
           try {
             const page = await pdfDoc.getPage(pageNum);
@@ -1413,6 +1456,7 @@
             canvas.style.width = `${targetWidth}px`;
             canvas.style.height = `${Math.floor((targetWidth / baseViewport.width) * baseViewport.height)}px`;
             await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+            if (viewerPdfSource !== pdfUrl) return;
             pageWrap.appendChild(canvas);
           } catch (error) {
             console.error(`Failed to render PDF page ${pageNum}`, error);
@@ -1427,6 +1471,7 @@
           label.textContent = `Page ${pageNum} / ${totalPages}`;
           pageWrap.appendChild(label);
           container.appendChild(pageWrap);
+          if (pageNum === viewerPdfPageIndex) pageWrap.scrollIntoView({ block: 'start' });
         }
       } catch {
         try {
@@ -1434,11 +1479,11 @@
           if (res.ok) {
             const blob = await res.blob();
             const blobUrl = URL.createObjectURL(blob);
-            container.innerHTML = `<iframe src="${escapeHtml(blobUrl)}#toolbar=0&navpanes=0&view=FitH" title="Full PDF Preview" loading="eager" class="w-full min-h-[82vh] border-0 bg-white rounded"></iframe>`;
+            container.innerHTML = `<iframe id="pdfEmbedFrame" src="${escapeHtml(blobUrl)}#toolbar=0&navpanes=0&view=FitH" title="Full PDF Preview" loading="eager" class="w-full min-h-[82vh] border-0 bg-white rounded"></iframe>`;
             return;
           }
         } catch {}
-        container.innerHTML = `<iframe src="${escapeHtml(buildCleanPdfEmbedUrl(cleanUrl))}" title="PDF Preview" loading="eager" referrerpolicy="no-referrer" allow="autoplay; fullscreen" class="w-full min-h-[82vh] border-0 bg-white rounded"></iframe>`;
+        container.innerHTML = `<iframe id="pdfEmbedFrame" src="${escapeHtml(buildCleanPdfEmbedUrl(cleanUrl))}" title="PDF Preview" loading="eager" referrerpolicy="no-referrer" allow="autoplay; fullscreen" class="w-full min-h-[82vh] border-0 bg-white rounded"></iframe>`;
       }
     }
 
@@ -1472,13 +1517,26 @@
       const isPdfLike = isPdfOrDriveSource(p, activeSrc);
       const cleanEmbedSrc = isPdfLike ? buildCleanPdfEmbedUrl(activeSrc) : activeSrc;
       const useMobileCanvasPdf = isPdfLike && isMobileBrowserForPdf() && !String(activeSrc).includes('drive.google.com/file/d/');
+      if (isPdfLike && activeSrc !== viewerPdfSource) {
+        viewerPdfSource = activeSrc;
+        viewerPdfPageIndex = 1;
+        updatePdfPageCount(0);
+      }
+      const pdfDirectPageNav = document.getElementById('pdfDirectPageNav');
+      if (pdfDirectPageNav) {
+        const showPdfNav = isPdfLike && viewerActiveTab === 'QUESTION';
+        pdfDirectPageNav.classList.toggle('hidden', !showPdfNav);
+        pdfDirectPageNav.classList.toggle('inline-flex', showPdfNav);
+      }
+      const pdfPageInput = document.getElementById('pdfDirectPageInput');
+      if (pdfPageInput) pdfPageInput.value = String(viewerPdfPageIndex);
       const canvasContainerId = `pdfCanvasStack_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
 
       const mediaHtml = activeSrc
         ? (isPdfLike
           ? (useMobileCanvasPdf
             ? `<div class="pdf-frame-wrap flex-1 w-full h-full"><div id="${canvasContainerId}" class="pdf-canvas-stack"></div></div>`
-            : `<div class="pdf-frame-wrap flex-1 w-full h-full"><iframe src="${escapeHtml(cleanEmbedSrc)}" title="${escapeHtml(p.title || 'PDF Viewer')}" loading="eager" referrerpolicy="no-referrer" allow="autoplay" class="pdf-embed-frame w-full h-full border-0"></iframe></div>`)
+            : `<div class="pdf-frame-wrap flex-1 w-full h-full"><iframe id="pdfEmbedFrame" src="${escapeHtml(cleanEmbedSrc)}" title="${escapeHtml(p.title || 'PDF Viewer')}" loading="eager" referrerpolicy="no-referrer" allow="autoplay" class="pdf-embed-frame w-full h-full border-0"></iframe></div>`)
           : `<img src="${activeSrc}" alt="${escapeHtml(p.title)}" class="max-w-full rounded-lg border border-slate-200 mb-4 mx-auto" />`)
         : '';
 
