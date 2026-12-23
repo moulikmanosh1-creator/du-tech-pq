@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -72,6 +72,33 @@
       background: #ffffff;
       border-radius: 6px;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+    /* E-book Reading Mode Styling */
+    .pdf-canvas-stack.ebook-mode {
+      background: #efe6d5;
+      padding: 20px 12px 36px;
+      gap: 24px;
+    }
+    .pdf-canvas-stack.ebook-mode .pdf-ebook-page-wrap {
+      max-width: 780px;
+      width: 100%;
+      background: #fdfaf2;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #dfd3bc;
+      box-shadow: 0 12px 30px rgba(59, 47, 36, 0.16), inset 6px 0 14px rgba(59, 47, 36, 0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .pdf-canvas-stack.ebook-mode canvas {
+      border-radius: 4px;
+      box-shadow: none;
+      filter: sepia(0.08) contrast(0.99);
+    }
+    .pdf-canvas-stack.ebook-mode .pdf-page-caption {
+      color: #6d5b4a;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding-top: 6px;
     }
     @media (max-width: 768px) {
       #viewerModal > div {
@@ -859,6 +886,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <button id="ebookModeToggleBtn" type="button" onclick="toggleEbookMode()" class="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white font-semibold cursor-pointer">📖 E-book Mode</button>
           <select id="printMarginSelect" onchange="applyPrintLayoutOptions()" class="bg-slate-900 border border-slate-600 rounded px-2 py-1 text-xs">
             <option value="12mm">Normal</option>
             <option value="6mm">Narrow</option>
@@ -972,6 +1000,7 @@
     let pubSubmitMode = 'FILE', adminUploadMode = 'FILE', pubFileData = '', pubFileName = '', adminFileData = '', adminFileName = '', draftPosterImage = '';
     let activeViewerPaper = null, pendingViewerPaper = null, viewerWatermark = true, viewerActiveTab = 'QUESTION';
     let viewerZoom = 1, viewerRotate = 0, viewerPageIndex = 0, printPreviewEnabled = false;
+    let viewerEbookMode = true;
     let viewerChromeHidden = false, viewerLastScrollTop = 0, viewerAutoHideTimer = null;
     let pendingAdAction = null, adTimer = null, adGateNonce = 0, adGateRemaining = 0, adGateClicked = false, adGateUnlockedFor = null, draftDirectLinks = [];
 
@@ -1398,7 +1427,7 @@
           const viewport = page.getViewport({ scale });
 
           const pageWrap = document.createElement('div');
-          pageWrap.className = 'w-full flex flex-col items-center gap-1 shrink-0';
+          pageWrap.className = 'pdf-ebook-page-wrap w-full flex flex-col items-center gap-1 shrink-0';
 
           const canvas = document.createElement('canvas');
           canvas.width = Math.floor(viewport.width);
@@ -1408,13 +1437,14 @@
           await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
 
           const label = document.createElement('div');
-          label.className = 'text-[10px] text-slate-400 font-mono';
+          label.className = 'pdf-page-caption text-[10px] text-slate-400 font-mono';
           label.textContent = `Page ${pageNum} / ${totalPages}`;
 
           pageWrap.appendChild(canvas);
           pageWrap.appendChild(label);
           container.appendChild(pageWrap);
         }
+        container.classList.toggle('ebook-mode', viewerEbookMode);
       } catch {
         try {
           const res = await fetch(cleanUrl, { mode: 'cors', credentials: 'omit' });
@@ -1430,6 +1460,17 @@
     }
 
     function stepViewerPage(delta) { const pages = getPaperPages(activeViewerPaper); if (pages.length <= 1) return; viewerPageIndex = (viewerPageIndex + delta + pages.length) % pages.length; if (activeViewerPaper) renderPaperContentIntoViewer(activeViewerPaper); }
+    function toggleEbookMode() {
+      viewerEbookMode = !viewerEbookMode;
+      const btn = document.getElementById('ebookModeToggleBtn');
+      if (btn) {
+        btn.textContent = viewerEbookMode ? '📖 E-book Mode: On' : '📄 Normal View';
+        btn.className = viewerEbookMode
+          ? 'px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white font-semibold cursor-pointer'
+          : 'px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-slate-100 font-semibold cursor-pointer';
+      }
+      document.querySelectorAll('.pdf-canvas-stack').forEach(el => el.classList.toggle('ebook-mode', viewerEbookMode));
+    }
     function togglePrintPreviewMode() { printPreviewEnabled = !printPreviewEnabled; const btn = document.getElementById('printPreviewToggleBtn'); if (btn) btn.textContent = `Print Preview: ${printPreviewEnabled ? 'On' : 'Off'}`; applyPrintLayoutOptions(); }
     function applyPrintLayoutOptions() {
       const paperEl = document.querySelector('#viewerBody .a4-paper'); if (!paperEl) return;
@@ -1464,7 +1505,7 @@
       const mediaHtml = activeSrc
         ? (isPdfLike
           ? (useMobileCanvasPdf
-            ? `<div class="pdf-frame-wrap flex-1 w-full h-full"><div id="${canvasContainerId}" class="pdf-canvas-stack"></div></div>`
+            ? `<div class="pdf-frame-wrap flex-1 w-full h-full"><div id="${canvasContainerId}" class="pdf-canvas-stack ${viewerEbookMode ? 'ebook-mode' : ''}"></div></div>`
             : `<div class="pdf-frame-wrap flex-1 w-full h-full"><iframe src="${escapeHtml(cleanEmbedSrc)}" title="${escapeHtml(p.title || 'PDF Viewer')}" loading="eager" referrerpolicy="no-referrer" allow="autoplay" class="pdf-embed-frame w-full h-full border-0"></iframe></div>`)
           : `<img src="${activeSrc}" alt="${escapeHtml(p.title)}" class="max-w-full rounded-lg border border-slate-200 mb-4 mx-auto" />`)
         : '';
