@@ -100,11 +100,70 @@
     html[data-theme="read"] .text-slate-500 { color: #6d5b4a; }
 
     @media print {
-      body * { visibility: hidden !important; }
-      #printArea, #printArea * { visibility: visible !important; }
-      #printArea { position: fixed; inset: 0; width: 100%; margin: 0; padding: 0; box-shadow: none; background: #ffffff !important; color: #0f172a !important; }
-      #printArea .a4-paper { background: #ffffff !important; color: #0f172a !important; box-shadow: none !important; }
-      .no-print { display: none !important; }
+      @page { size: A4 portrait; margin: 12mm; }
+      html, body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      body > *:not(#viewerModal) {
+        display: none !important;
+      }
+      #viewerModal,
+      #viewerModal > div {
+        position: static !important;
+        inset: auto !important;
+        width: 100% !important;
+        max-width: none !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #printArea {
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      #printArea .a4-paper {
+        position: static !important;
+        width: 100% !important;
+        max-width: none !important;
+        min-height: auto !important;
+        height: auto !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+      }
+      #printArea iframe {
+        height: 92vh !important;
+        max-height: none !important;
+        page-break-inside: avoid;
+      }
+      .no-print,
+      #adGateModal,
+      #toastContainer {
+        display: none !important;
+      }
+    }
+    body.qb-printing-active > *:not(#viewerModal) {
+      display: none !important;
     }
   </style>
 </head>
@@ -113,14 +172,14 @@
   <header class="bg-slate-900 text-white sticky top-0 z-40 border-b border-slate-800 shadow-md">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <button id="mobileMenuBtn" type="button" onclick="toggleDesktopOrMobileSidebar()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 cursor-pointer flex items-center justify-center transition" aria-label="মেনু" title="মেনু খুলুন/বন্ধ করুন">
+        <button id="mobileMenuBtn" type="button" onclick="event.stopPropagation(); toggleDesktopOrMobileSidebar()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 cursor-pointer flex items-center justify-center transition" aria-label="মেনু" title="মেনু খুলুন/বন্ধ করুন">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
-        <img id="brandLogoImg" src="https://placehold.co/40x40/4f46e5/ffffff?text=QB" alt="Logo" onerror="this.src='https://placehold.co/40x40/4f46e5/ffffff?text=QB'" class="w-9 h-9 rounded-xl object-cover border border-slate-700 shrink-0" />
+        <img id="brandLogoImg" src="https://placehold.co/40x40/4f46e5/ffffff?text=QB" alt="Logo" onerror="this.src='https://placehold.co/40x40/4f46e5/ffffff?text=QB'" class="w-9 h-9 rounded-xl object-cover border border-slate-700 shrink-0 cursor-pointer" />
         <div class="min-w-0">
-          <h1 id="brandTitleText" class="text-sm sm:text-base font-bold truncate">ইঞ্জিনিয়ারিং প্রশ্ন ব্যাংক</h1>
+          <h1 id="brandTitleText" class="text-sm sm:text-base font-bold truncate cursor-pointer">ইঞ্জিনিয়ারিং প্রশ্ন ব্যাংক</h1>
           <p class="text-[11px] text-slate-400 truncate hidden sm:block">4 Years • 8 Semesters • Cross-Device Live Sync</p>
         </div>
       </div>
@@ -136,7 +195,7 @@
         </div>
 
         <!-- Theme Switcher Icon Button & Dropdown -->
-        <div id="themeMenuWrap" class="relative">
+        <div id="themeMenuWrap" class="relative" onclick="event.stopPropagation()">
           <button id="themeBtn" type="button" onclick="toggleThemeMenu(event)" aria-haspopup="menu" aria-expanded="false" aria-label="থিম পরিবর্তন" title="থিম পরিবর্তন" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 cursor-pointer flex items-center justify-center transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 01-4.4 2.26 5.403 5.403 0 01-3.14-9.8c-.44-.06-.9-.1-1.36-.1z" />
@@ -630,12 +689,12 @@
     </div>
   </div>
 
-  <!-- Ad Gate Modal -->
-  <div id="adGateModal" class="hidden fixed inset-0 z-[60] bg-slate-950/85 flex items-center justify-center p-3 sm:p-4">
+  <!-- Ad Gate Modal (above Viewer Modal) -->
+  <div id="adGateModal" class="hidden fixed inset-0 z-[70] bg-slate-950/85 flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
       <div class="bg-slate-900 text-white px-4 sm:px-5 py-3.5 flex items-center justify-between">
-        <span class="text-xs font-bold text-amber-300">Ads</span>
-        <span id="adCountdownBadge" class="px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold">5s</span>
+        <span id="adGateHeaderLabel" class="text-xs font-bold text-amber-300">Ads</span>
+        <span id="adCountdownBadge" class="px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold">2s</span>
       </div>
       <div class="p-4 sm:p-5 space-y-4 text-center">
         <div id="adGateSlotBox" class="w-full min-h-[132px] rounded-xl bg-slate-100 flex items-center justify-center text-xs text-slate-600 p-2 overflow-hidden"></div>
@@ -657,8 +716,8 @@
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="toggleWatermarkWithAd()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer">Watermark রিমুভ</button>
-          <button type="button" onclick="requestGatedAction('DOWNLOAD', 10)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">ডাউনলোড</button>
-          <button type="button" onclick="requestGatedAction('PRINT', 10)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">প্রিন্ট</button>
+          <button type="button" onclick="requestGatedAction('DOWNLOAD', 2)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">ডাউনলোড</button>
+          <button type="button" onclick="requestGatedAction('PRINT', 2)" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">প্রিন্ট</button>
           <button type="button" onclick="closeModal('viewerModal')" class="text-slate-300 hover:text-white px-2 py-1 cursor-pointer">✕</button>
         </div>
       </div>
@@ -668,7 +727,7 @@
     </div>
   </div>
 
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-[70] space-y-2"></div>
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[80] space-y-2"></div>
 
   <script>
     const DEFAULT_SUPABASE_URL = 'https://apgmeiuwifomzkywiwdw.supabase.co';
@@ -791,6 +850,48 @@
     let adGateUnlockedFor = null;
     let draftDirectLinks = [];
 
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function openModal(id) {
+      document.getElementById(id)?.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id)?.classList.add('hidden');
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const el = document.createElement('div');
+      const palette = type === 'error'
+        ? 'bg-rose-600 text-white border-rose-500'
+        : 'bg-slate-900 text-white border-slate-700';
+      el.className = `px-4 py-2.5 rounded-xl border shadow-lg text-xs font-semibold transition-opacity duration-300 ${palette}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = (err) => reject(err);
+        reader.readAsDataURL(file);
+      });
+    }
+
     function getThemeMode() {
       try {
         const m = localStorage.getItem(THEME_STORAGE_KEY);
@@ -836,28 +937,15 @@
       if (e.key === 'Escape') closeThemeMenu();
     });
 
-    function showToast(msg, type = 'success') {
-      const el = document.createElement('div');
-      el.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold text-white ${type === 'error' ? 'bg-rose-600' : 'bg-slate-900'}`;
-      el.textContent = msg;
-      document.getElementById('toastContainer').appendChild(el);
-      setTimeout(() => el.remove(), 3200);
-    }
-    function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
-    function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
-    }
-
-    function readFileAsDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ''));
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
+    // Reload page on header/logo/title click while ignoring interactive controls
+    document.querySelector('header')?.addEventListener('click', (e) => {
+      const target = e.target instanceof Element ? e.target : null;
+      if (!target) return;
+      if (target.closest('#mobileMenuBtn, #themeMenuWrap, #themeMenu, #themeBtn, #themeDropdown, button, a, input, select, textarea, [role="menu"], [role="menuitem"]')) {
+        return;
+      }
+      window.location.reload();
+    });
 
     function renderCodePreview(inputId, previewId, lang) {
       const src = document.getElementById(inputId)?.value || '';
@@ -873,6 +961,7 @@
     function toggleFilterPanel() {
       const panel = document.getElementById('filterPanelDrawer');
       const btn = document.getElementById('toggleFilterPanelBtn');
+      if (!panel) return;
       const isHidden = panel.classList.contains('hidden');
       panel.classList.toggle('hidden', !isHidden);
       panel.classList.toggle('grid', isHidden);
@@ -1252,7 +1341,7 @@
       if (!p) return;
       if (isAdmin) return openPaperViewerDirect(p);
       pendingViewerPaper = p;
-      requestGatedAction('VIEW_PAPER', 5);
+      requestGatedAction('VIEW_PAPER', 2);
     }
 
     function openPaperViewerDirect(p) {
@@ -1306,7 +1395,7 @@
         renderPaperContentIntoViewer(activeViewerPaper);
         return;
       }
-      requestGatedAction('REMOVE_WATERMARK', 20);
+      requestGatedAction('REMOVE_WATERMARK', 2);
     }
 
     function normalizeDirectLinks(raw) {
@@ -1622,7 +1711,15 @@
         if (btn && rem > 0) btn.textContent = `অপেক্ষা করুন (${rem}s)...`;
         if (rem <= 0) {
           clearInterval(adTimer); adGateRemaining = 0;
-          if (btn) { btn.disabled = false; btn.className = 'flex-1 px-4 py-2 text-xs font-bold rounded-lg bg-emerald-600 text-white cursor-pointer'; btn.textContent = action === 'REMOVE_WATERMARK' ? 'এখন Watermark রিমুভ করুন' : (action === 'VIEW_PAPER' ? 'এখন ফাইল দেখুন' : 'এখন চালিয়ে যান'); }
+          if (btn) {
+            btn.disabled = false;
+            btn.className = 'flex-1 px-4 py-2 text-xs font-bold rounded-lg bg-emerald-600 text-white cursor-pointer';
+            if (action === 'REMOVE_WATERMARK') btn.textContent = 'এখন Watermark রিমুভ করুন';
+            else if (action === 'VIEW_PAPER') btn.textContent = 'এখন ফাইল দেখুন';
+            else if (action === 'DOWNLOAD') btn.textContent = 'এখন ডাউনলোড করুন';
+            else if (action === 'PRINT') btn.textContent = 'এখন প্রিন্ট করুন';
+            else btn.textContent = 'এখন চালিয়ে যান';
+          }
         }
       }, 1000);
     }
@@ -1636,19 +1733,47 @@
       if (!adGateClicked) { adGateClicked = true; startAdGateCountdown(nonce, action, seconds); }
     }
 
-    function requestGatedAction(action, customSeconds = null) {
+    function requestGatedAction(action, customSeconds = 2) {
       const ads = getAds(), activeLink = getActiveDirectLink(ads), paperKey = (pendingViewerPaper?.id || activeViewerPaper?.id) || null;
-      if (adGateUnlockedFor && adGateUnlockedFor.action === action && adGateUnlockedFor.paperId === paperKey && Date.now() < adGateUnlockedFor.expiresAt) { adGateUnlockedFor = null; return executeVerifiedGatedAction(action); }
+      const isStrictGateAction = action === 'DOWNLOAD' || action === 'PRINT' || action === 'REMOVE_WATERMARK' || action === 'VIEW_PAPER';
+      if (!isStrictGateAction && adGateUnlockedFor && adGateUnlockedFor.action === action && adGateUnlockedFor.paperId === paperKey && Date.now() < adGateUnlockedFor.expiresAt) {
+        adGateUnlockedFor = null;
+        return executeVerifiedGatedAction(action);
+      }
       adGateUnlockedFor = null; pendingAdAction = action; adGateNonce += 1; const currentNonce = adGateNonce; adGateClicked = false; clearInterval(adTimer); adTimer = null;
-      if (action !== 'REMOVE_WATERMARK' && action !== 'VIEW_PAPER' && ads.gateEnabled === false) { pendingAdAction = null; return executeVerifiedGatedAction(action); }
+      if (!isStrictGateAction && ads.gateEnabled === false) { pendingAdAction = null; return executeVerifiedGatedAction(action); }
       if (ads.clientId && ads.slotId) ensureAdSenseLoaded(ads.clientId);
-      const rem = typeof customSeconds === 'number' ? customSeconds : 10; adGateRemaining = rem;
+      const rem = Number(customSeconds) > 0 ? Number(customSeconds) : 2; adGateRemaining = rem;
+      const headerLabel = document.getElementById('adGateHeaderLabel');
+      if (headerLabel) {
+        if (action === 'REMOVE_WATERMARK') headerLabel.textContent = 'Watermark Ad Gate';
+        else if (action === 'DOWNLOAD') headerLabel.textContent = 'Download Ad Gate';
+        else if (action === 'PRINT') headerLabel.textContent = 'Print Ad Gate';
+        else if (action === 'VIEW_PAPER') headerLabel.textContent = 'Viewer Ad Gate';
+        else headerLabel.textContent = 'Ads';
+      }
       const badge = document.getElementById('adCountdownBadge'), btn = document.getElementById('adContinueBtn');
       if (badge) badge.textContent = `${rem}s`;
       if (btn) { btn.disabled = true; btn.className = 'flex-1 px-4 py-2 text-xs font-bold rounded-lg bg-slate-300 text-slate-500'; btn.textContent = 'আগে উপরের Ad ক্লিক করুন'; }
       let sponsorHost = activeLink?.url || ''; try { if (activeLink?.url) sponsorHost = new URL(activeLink.url).hostname; } catch {}
-      const gatePrompt = action === 'REMOVE_WATERMARK' ? 'Watermark রিমুভ করতে Ad ক্লিক করে ২০ সেকেন্ড অপেক্ষা করুন' : (action === 'VIEW_PAPER' ? 'ফাইল দেখতে Ad ক্লিক করে ৫ সেকেন্ড অপেক্ষা করুন' : 'Ad ক্লিক করে কাউন্টডাউন শুরু করুন');
-      const fallbackText = action === 'REMOVE_WATERMARK' ? 'Watermark রিমুভ করতে ২০ সেকেন্ডের Sponsor Ad দেখুন' : (action === 'VIEW_PAPER' ? 'ফাইল দেখতে ৫ সেকেন্ডের Sponsor Ad দেখুন' : 'Sponsor Ad Gate (10s)');
+      const gatePrompt = action === 'REMOVE_WATERMARK'
+        ? 'Watermark রিমুভ করতে Ad ক্লিক করে ২ সেকেন্ড অপেক্ষা করুন'
+        : (action === 'VIEW_PAPER'
+          ? 'ফাইল দেখতে Ad ক্লিক করে ২ সেকেন্ড অপেক্ষা করুন'
+          : (action === 'DOWNLOAD'
+            ? 'ডাউনলোড করতে Ad ক্লিক করে ২ সেকেন্ড অপেক্ষা করুন'
+            : (action === 'PRINT'
+              ? 'প্রিন্ট করতে Ad ক্লিক করে ২ সেকেন্ড অপেক্ষা করুন'
+              : 'Ad ক্লিক করে কাউন্টডাউন শুরু করুন')));
+      const fallbackText = action === 'REMOVE_WATERMARK'
+        ? 'Watermark রিমুভ করতে ২ সেকেন্ডের Sponsor Ad দেখুন'
+        : (action === 'VIEW_PAPER'
+          ? 'ফাইল দেখতে ২ সেকেন্ডের Sponsor Ad দেখুন'
+          : (action === 'DOWNLOAD'
+            ? 'ডাউনলোড করতে ২ সেকেন্ডের Sponsor Ad দেখুন'
+            : (action === 'PRINT'
+              ? 'প্রিন্ট করতে ২ সেকেন্ডের Sponsor Ad দেখুন'
+              : 'Sponsor Ad Gate (2s)')));
       const slotBox = document.getElementById('adGateSlotBox');
       if (ads.posterImage) {
         const posterHref = /^https?:\/\//i.test(ads.posterLink || '') ? ads.posterLink : (activeLink?.url || '');
@@ -1687,22 +1812,168 @@
       closeModal('adGateModal'); executeVerifiedGatedAction(act);
     }
 
-    function executeVerifiedGatedAction(act) {
-      if (act === 'REMOVE_WATERMARK') { viewerWatermark = false; if (activeViewerPaper) renderPaperContentIntoViewer(activeViewerPaper); showToast('২০ সেকেন্ডের অ্যাড শেষে Watermark রিমুভ হয়েছে।'); }
-      else if (act === 'VIEW_PAPER') { const p = pendingViewerPaper; pendingViewerPaper = null; openPaperViewerDirect(p); }
-      else if (act === 'DOWNLOAD') downloadActivePaperToDevice();
-      else if (act === 'PRINT') window.print();
+    function printActivePaperReliably() {
+      if (!activeViewerPaper) {
+        return showToast('প্রিন্ট করার মতো প্রশ্নপত্র খোলা নেই।', 'error');
+      }
+      const p = activeViewerPaper;
+      const viewerHtml = document.getElementById('viewerBody')?.innerHTML || '';
+      const wmStyle = viewerWatermark ? '' : '.watermark-layer{display:none !important;}';
+      const docHtml = `<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>${escapeHtml(p.title || p.courseCode || 'Question Paper')}</title><style>@page{size:A4 portrait;margin:12mm}body{font-family:'Hind Siliguri',Arial,sans-serif;background:#fff;margin:0;padding:0;color:#0f172a}.a4-paper{width:100%;max-width:210mm;min-height:297mm;margin:0 auto;background:#fff;padding:12mm 10mm;position:relative;overflow:hidden}.watermark-layer{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;align-items:center;justify-items:center;pointer-events:none;opacity:.08;transform:rotate(-24deg) scale(1.15)}${wmStyle}</style></head><body>${viewerHtml}</body></html>`;
+
+      try {
+        const iframe = document.createElement('iframe');
+        iframe.style.position = 'fixed';
+        iframe.style.right = '0';
+        iframe.style.bottom = '0';
+        iframe.style.width = '0';
+        iframe.style.height = '0';
+        iframe.style.border = '0';
+        iframe.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(iframe);
+
+        const win = iframe.contentWindow;
+        const doc = iframe.contentDocument || win?.document;
+        if (win && doc) {
+          doc.open();
+          doc.write(docHtml);
+          doc.close();
+          setTimeout(() => {
+            try {
+              win.focus();
+              win.print();
+            } catch {
+              window.print();
+            }
+            setTimeout(() => iframe.remove(), 2500);
+          }, 250);
+          return;
+        }
+        iframe.remove();
+      } catch {}
+
+      document.body.classList.add('qb-printing-active');
+      const cleanup = () => {
+        document.body.classList.remove('qb-printing-active');
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup, { once: true });
+      setTimeout(cleanup, 4000);
+      try { window.print(); } catch { cleanup(); showToast('প্রিন্ট ডায়ালগ খুলতে সমস্যা হয়েছে।', 'error'); }
     }
 
-    function downloadActivePaperToDevice() {
-      if (!activeViewerPaper) return;
+    function executeVerifiedGatedAction(act) {
+      if (act === 'REMOVE_WATERMARK') { viewerWatermark = false; if (activeViewerPaper) renderPaperContentIntoViewer(activeViewerPaper); showToast('২ সেকেন্ডের অ্যাড শেষে Watermark রিমুভ হয়েছে।'); }
+      else if (act === 'VIEW_PAPER') { const p = pendingViewerPaper; pendingViewerPaper = null; openPaperViewerDirect(p); }
+      else if (act === 'DOWNLOAD') void downloadActivePaperToDevice();
+      else if (act === 'PRINT') printActivePaperReliably();
+    }
+
+    function inferFileExtensionFromMimeOrUrl(mimeOrUrl, fallback = 'bin') {
+      const s = String(mimeOrUrl || '').toLowerCase();
+      if (s.includes('application/pdf') || /\.pdf(\?|#|$)/i.test(s)) return 'pdf';
+      if (s.includes('image/png') || /\.png(\?|#|$)/i.test(s)) return 'png';
+      if (s.includes('image/jpeg') || s.includes('image/jpg') || /\.jpe?g(\?|#|$)/i.test(s)) return 'jpg';
+      if (s.includes('image/webp') || /\.webp(\?|#|$)/i.test(s)) return 'webp';
+      if (s.includes('image/gif') || /\.gif(\?|#|$)/i.test(s)) return 'gif';
+      if (s.includes('image/svg') || /\.svg(\?|#|$)/i.test(s)) return 'svg';
+      return fallback;
+    }
+
+    function buildSafeDownloadFilename(paper, mimeOrUrl) {
+      const rawName = String(paper?.fileName || '').trim();
+      const baseFromCourse = `${paper?.courseCode || 'question-paper'}-${paper?.title || ''}`.trim();
+      let filename = rawName || baseFromCourse || 'question-paper';
+      filename = filename.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+      if (!/\.[a-z0-9]{2,5}$/i.test(filename)) {
+        const ext = inferFileExtensionFromMimeOrUrl(mimeOrUrl, 'bin');
+        filename = `${filename || 'question-paper'}.${ext}`;
+      }
+      return filename;
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2500);
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const parts = String(dataUrl || '').split(',');
+      if (parts.length < 2) return null;
+      const mimeMatch = parts[0].match(/data:([^;]+)(;base64)?/i);
+      const mime = mimeMatch?.[1] || 'application/octet-stream';
+      const isBase64 = Boolean(mimeMatch?.[2]);
+      const raw = isBase64 ? atob(parts[1]) : decodeURIComponent(parts[1]);
+      const bytes = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i += 1) bytes[i] = raw.charCodeAt(i);
+      return new Blob([bytes], { type: mime });
+    }
+
+    async function downloadActivePaperToDevice() {
+      if (!activeViewerPaper) return showToast('ডাউনলোড করার মতো কোনো ফাইল খোলা নেই।', 'error');
       const p = activeViewerPaper;
-      const src = p.fileUrl || p.fileData;
-      if (src) { const a = document.createElement('a'); a.href = src; a.download = p.fileName || `${p.courseCode || 'paper'}.pdf`; a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove(); showToast('ডাউনলোড শুরু হয়েছে।'); return; }
-      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(p.title)}</title></head><body>${document.getElementById('viewerBody')?.innerHTML || ''}</body></html>`;
-      const blob = new Blob([html], { type: 'text/html;charset=utf-8' }); const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `${(p.courseCode || 'question-paper').replace(/\s+/g, '-')}.html`;
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); showToast('ফাইল ডাউনলোড হয়েছে।');
+      const src = String(p.fileUrl || p.fileData || '').trim();
+
+      if (src) {
+        const filename = buildSafeDownloadFilename(p, src);
+        try {
+          if (src.startsWith('data:')) {
+            const blob = dataUrlToBlob(src);
+            if (!blob) throw new Error('Invalid data URL');
+            const finalName = buildSafeDownloadFilename(p, blob.type || src);
+            triggerBlobDownload(blob, finalName);
+            showToast(`"${finalName}" ডিভাইসে ডাউনলোড হয়েছে।`);
+            return;
+          }
+
+          const response = await fetch(src, { mode: 'cors', credentials: 'omit' });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const blob = await response.blob();
+          const finalName = buildSafeDownloadFilename(p, blob.type || src);
+          triggerBlobDownload(blob, finalName);
+          showToast(`"${finalName}" ডিভাইসে ডাউনলোড হয়েছে।`);
+          return;
+        } catch (err) {
+          console.warn('Blob fetch download fallback:', err);
+          try {
+            const a = document.createElement('a');
+            a.href = src;
+            a.download = filename;
+            a.rel = 'noopener noreferrer';
+            a.target = '_blank';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            showToast('সরাসরি ডাউনলোড শুরু হয়েছে (CORS সীমাবদ্ধতার কারণে)।');
+            return;
+          } catch (fallbackErr) {
+            console.error('Download failed:', fallbackErr);
+            showToast('ফাইলটি ডিভাইসে ডাউনলোড করা যায়নি।', 'error');
+            return;
+          }
+        }
+      }
+
+      try {
+        const viewerHtml = document.getElementById('viewerBody')?.innerHTML || '';
+        const wmStyle = viewerWatermark ? '' : '.watermark-layer{display:none !important;}';
+        const html = `<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>${escapeHtml(p.title || p.courseCode || 'Question Paper')}</title><style>body{font-family:'Hind Siliguri',Arial,sans-serif;background:#f1f5f9;margin:0;padding:24px;color:#0f172a}.a4-paper{max-width:210mm;min-height:297mm;margin:0 auto;background:#fff;padding:18mm 16mm;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(15,23,42,.12)}.watermark-layer{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;align-items:center;justify-items:center;pointer-events:none;opacity:.08;transform:rotate(-24deg) scale(1.15)}${wmStyle}</style></head><body>${viewerHtml}</body></html>`;
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const baseName = `${p.courseCode || 'question-paper'}-${p.title || ''}`.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'question-paper';
+        const filename = `${baseName}.html`;
+        triggerBlobDownload(blob, filename);
+        showToast(`"${filename}" ডিভাইসে সেভ হয়েছে।`);
+      } catch (err) {
+        console.error('HTML download failed:', err);
+        showToast('ডাউনলোড তৈরি করতে সমস্যা হয়েছে।', 'error');
+      }
     }
 
     document.getElementById('openLoginBtn').addEventListener('click', () => {
