@@ -141,6 +141,21 @@
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, max-height 0.28s ease;
       will-change: transform, opacity;
     }
+    .viewer-bottom-toolbar {
+      flex: 0 0 auto;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .viewer-bottom-toolbar-content {
+      min-width: max-content;
+    }
+    #viewerModal:fullscreen {
+      width: 100vw;
+      height: 100dvh;
+      background: #e2e8f0;
+    }
     #viewerModal.chrome-hidden .viewer-chrome-top,
     #viewerModal.chrome-hidden .viewer-chrome-sub {
       transform: translateY(-100%);
@@ -152,7 +167,7 @@
       overflow: hidden;
       pointer-events: none;
     }
-    #viewerModal.chrome-hidden .viewer-chrome-bottom {
+    #viewerModal.chrome-hidden .viewer-chrome-bottom:not(.viewer-bottom-toolbar) {
       transform: translateY(100%);
       opacity: 0;
       max-height: 0;
@@ -161,6 +176,9 @@
       border-width: 0 !important;
       overflow: hidden;
       pointer-events: none;
+    }
+    #viewerModal.chrome-hidden .viewer-bottom-toolbar:not(.hidden) ~ #viewerFloatingControls {
+      bottom: 76px;
     }
     #viewerModal.chrome-hidden #printArea {
       padding: 0 !important;
@@ -907,6 +925,40 @@
         <div id="viewerBody"></div>
       </div>
 
+      <div id="viewerBottomToolbar" class="viewer-chrome-bottom viewer-bottom-toolbar no-print hidden bg-slate-900 text-slate-100 border-t border-slate-700">
+        <div class="viewer-bottom-toolbar-content flex items-center justify-between gap-3 px-2 py-1.5 text-xs">
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="togglePdfBookmarkPanel()" aria-label="বুকমার্ক দেখুন" title="বুকমার্ক দেখুন" class="w-8 h-8 rounded bg-slate-800 hover:bg-slate-700 text-sky-300">☷</button>
+            <button type="button" onclick="stepPdfPage(-1, true)" aria-label="প্রথম পৃষ্ঠা" title="প্রথম পৃষ্ঠা" class="w-7 h-8 rounded bg-slate-800 hover:bg-slate-700">|‹</button>
+            <button type="button" onclick="stepPdfPage(-1)" aria-label="আগের পৃষ্ঠা" title="আগের পৃষ্ঠা" class="w-7 h-8 rounded bg-slate-800 hover:bg-slate-700">‹</button>
+            <input id="viewerBottomPageInput" type="number" min="1" value="1" aria-label="PDF পৃষ্ঠা নম্বর" onkeydown="if(event.key==='Enter') jumpToPdfPageFromBottom()" class="w-16 h-8 rounded bg-white border border-slate-500 px-1 text-center font-mono text-slate-900" />
+            <span id="viewerBottomPageCount" class="min-w-[36px] text-slate-300 font-mono">/ ?</span>
+            <button type="button" onclick="stepPdfPage(1)" aria-label="পরের পৃষ্ঠা" title="পরের পৃষ্ঠা" class="w-7 h-8 rounded bg-slate-800 hover:bg-slate-700">›</button>
+            <button type="button" onclick="stepPdfPage(1, true)" aria-label="শেষ পৃষ্ঠা" title="শেষ পৃষ্ঠা" class="w-7 h-8 rounded bg-slate-800 hover:bg-slate-700">›|</button>
+            <button type="button" onclick="backToPreviousPdfPage()" aria-label="আগের দেখা পৃষ্ঠায় ফিরুন" title="আগের দেখা পৃষ্ঠায় ফিরুন" class="h-8 px-2 rounded bg-slate-800 hover:bg-slate-700">ফিরুন</button>
+            <button id="viewerBookmarkButton" type="button" onclick="togglePdfBookmark()" aria-label="এই পৃষ্ঠা বুকমার্ক করুন" title="এই পৃষ্ঠা বুকমার্ক করুন" class="w-8 h-8 rounded bg-slate-800 hover:bg-slate-700 text-amber-300">☆</button>
+            <button type="button" onclick="toggleWatermarkWithAd()" aria-label="ওয়াটারমার্ক দেখান বা লুকান" title="ওয়াটারমার্ক দেখান বা লুকান" class="w-8 h-8 rounded bg-slate-800 hover:bg-slate-700">◉</button>
+            <button type="button" onclick="requestGatedAction('DOWNLOAD', 2)" aria-label="PDF ডাউনলোড" title="PDF ডাউনলোড" class="w-8 h-8 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300">↓</button>
+            <input id="viewerPdfSearchInput" type="search" placeholder="PDF-এ খুঁজুন" aria-label="PDF-এ খুঁজুন" onkeydown="if(event.key==='Enter') searchPdfText()" class="w-28 h-8 rounded bg-slate-800 border border-slate-600 px-2 text-white placeholder:text-slate-400" />
+            <button type="button" onclick="searchPdfText()" aria-label="PDF-এ খুঁজুন" title="PDF-এ খুঁজুন" class="w-8 h-8 rounded bg-slate-800 hover:bg-slate-700">⌕</button>
+            <button id="viewerPdfViewModeButton" type="button" onclick="togglePdfViewMode()" aria-label="এক পৃষ্ঠা বা সব পৃষ্ঠা দেখুন" title="এক পৃষ্ঠা বা সব পৃষ্ঠা দেখুন" class="h-8 px-2 rounded bg-slate-800 hover:bg-slate-700">এক পৃষ্ঠা</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="setViewerZoomFitWidth()" aria-label="প্রস্থ অনুযায়ী ফিট" title="প্রস্থ অনুযায়ী ফিট" class="h-8 px-2 rounded bg-slate-800 hover:bg-slate-700">Fit Width</button>
+            <button type="button" onclick="setViewerZoomFitPage()" aria-label="পৃষ্ঠা অনুযায়ী ফিট" title="পৃষ্ঠা অনুযায়ী ফিট" class="h-8 px-2 rounded bg-slate-800 hover:bg-slate-700">Fit Page</button>
+            <button type="button" onclick="adjustViewerZoom(-0.15)" aria-label="ছোট করুন" title="ছোট করুন" class="w-7 h-8 rounded bg-slate-800 hover:bg-slate-700">−</button>
+            <input id="viewerBottomZoomSlider" type="range" min="50" max="220" step="5" value="100" aria-label="PDF zoom" oninput="setViewerZoomPreset(Number(this.value) / 100)" class="w-24 accent-sky-400" />
+            <span id="viewerBottomZoomLabel" class="w-11 text-right font-mono">100%</span>
+            <button type="button" onclick="adjustViewerZoom(0.15)" aria-label="বড় করুন" title="বড় করুন" class="w-7 h-8 rounded bg-slate-800 hover:bg-slate-700">+</button>
+            <button type="button" onclick="toggleViewerFullscreen()" aria-label="পূর্ণ পর্দা" title="পূর্ণ পর্দা" class="w-8 h-8 rounded bg-slate-800 hover:bg-slate-700">⛶</button>
+          </div>
+        </div>
+      </div>
+      <div id="viewerPdfBookmarkPanel" class="hidden absolute left-2 bottom-12 z-30 w-64 max-h-64 overflow-y-auto rounded-xl border border-slate-600 bg-slate-900 p-3 text-white shadow-2xl">
+        <div class="mb-2 flex items-center justify-between text-xs font-bold"><span>PDF বুকমার্ক</span><button type="button" onclick="togglePdfBookmarkPanel()" aria-label="বুকমার্ক বন্ধ করুন">✕</button></div>
+        <div id="viewerPdfBookmarkList" class="space-y-1"></div>
+      </div>
+
       <div id="viewerFloatingControls" class="viewer-floating-controls no-print">
         <button type="button" onclick="setViewerChromeHidden(false)" aria-label="অপশন দেখুন" title="অপশন দেখুন" class="w-10 h-10 rounded-full bg-slate-900/90 hover:bg-slate-800 text-sky-300 shadow-xl border border-slate-700 flex items-center justify-center cursor-pointer backdrop-blur">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -1008,6 +1060,7 @@
     let pubSubmitMode = 'FILE', adminUploadMode = 'FILE', pubFileData = '', pubFileName = '', adminFileData = '', adminFileName = '', draftPosterImage = '';
     let activeViewerPaper = null, pendingViewerPaper = null, viewerWatermark = true, viewerActiveTab = 'QUESTION';
     let viewerZoom = 1, viewerRotate = 0, viewerPageIndex = 0, viewerPdfPageIndex = 1, viewerPdfPageCount = 0, viewerPdfSource = '', printPreviewEnabled = false;
+    let viewerPdfDocument = null, viewerPdfSinglePage = false, viewerPdfPendingScrollPage = 0, viewerPdfBookmarks = [], viewerPdfPreviousPage = 0;
     let viewerChromeHidden = false, viewerLastScrollTop = 0, viewerAutoHideTimer = null;
     let pendingAdAction = null, adTimer = null, adGateNonce = 0, adGateRemaining = 0, adGateClicked = false, adGateUnlockedFor = null, draftDirectLinks = [];
 
@@ -1286,6 +1339,7 @@
       if (!target) return;
       pendingViewerPaper = null; activeViewerPaper = target;
       viewerWatermark = true; viewerActiveTab = 'QUESTION'; viewerZoom = 1; viewerRotate = 0; viewerPageIndex = 0; viewerPdfPageIndex = 1; viewerPdfPageCount = 0; viewerPdfSource = ''; viewerLastScrollTop = 0;
+      viewerPdfDocument = null; viewerPdfSinglePage = false; viewerPdfPendingScrollPage = 0; viewerPdfPreviousPage = 0;
       document.getElementById('viewerTitle').textContent = `${target.courseCode}: ${target.courseName}`;
       document.getElementById('viewerMeta').textContent = `${target.dept} • Sem ${target.semId} • ${target.year} • ${target.batch}`;
       syncViewerTabButtons();
@@ -1342,6 +1396,10 @@
     function updateViewerZoomUI() {
       const lbl = document.getElementById('viewerZoomLabel');
       if (lbl) lbl.textContent = `${Math.round(viewerZoom * 100)}%`;
+      const bottomLabel = document.getElementById('viewerBottomZoomLabel');
+      if (bottomLabel) bottomLabel.textContent = `${Math.round(viewerZoom * 100)}%`;
+      const bottomSlider = document.getElementById('viewerBottomZoomSlider');
+      if (bottomSlider) bottomSlider.value = String(Math.round(viewerZoom * 100));
       const paperEl = document.querySelector('#viewerBody .a4-paper');
       if (!paperEl) return;
       const isFullBleedPdf = paperEl.classList.contains('pdf-fullbleed-paper');
@@ -1349,7 +1407,7 @@
       paperEl.style.transform = (isFullBleedPdf && viewerZoom === 1 && viewerRotate === 0) ? '' : `scale(${viewerZoom}) rotate(${viewerRotate}deg)`;
     }
     function adjustViewerZoom(delta) { viewerZoom = Math.min(2.2, Math.max(0.5, Number((viewerZoom + delta).toFixed(2)))); updateViewerZoomUI(); }
-    function setViewerZoomPreset(val) { viewerZoom = val; updateViewerZoomUI(); }
+    function setViewerZoomPreset(val) { viewerZoom = Math.min(2.2, Math.max(0.5, Number(val))); updateViewerZoomUI(); }
     function setViewerZoomFitWidth() {
       const area = document.getElementById('printArea'), paperEl = document.querySelector('#viewerBody .a4-paper');
       if (!area || !paperEl) return;
@@ -1409,34 +1467,147 @@
       viewerPdfPageCount = Number(totalPages) || 0;
       const input = document.getElementById('pdfDirectPageInput');
       const count = document.getElementById('pdfDirectPageCount');
+      const bottomInput = document.getElementById('viewerBottomPageInput');
+      const bottomCount = document.getElementById('viewerBottomPageCount');
       if (input) {
         if (viewerPdfPageCount) input.max = String(viewerPdfPageCount);
         else input.removeAttribute('max');
       }
+      if (bottomInput) {
+        if (viewerPdfPageCount) bottomInput.max = String(viewerPdfPageCount);
+        else bottomInput.removeAttribute('max');
+      }
       if (count) count.textContent = `/ ${viewerPdfPageCount || '?'}`;
+      if (bottomCount) bottomCount.textContent = `/ ${viewerPdfPageCount || '?'}`;
     }
-    function jumpToPdfPage() {
+    function jumpToPdfPage(requestedPage) {
       const input = document.getElementById('pdfDirectPageInput');
-      if (!input) return;
-      const requestedPage = Number.parseInt(input.value, 10);
-      if (!Number.isInteger(requestedPage) || requestedPage < 1) {
-        input.value = String(viewerPdfPageIndex);
+      const bottomInput = document.getElementById('viewerBottomPageInput');
+      const pageValue = requestedPage ?? Number.parseInt(input?.value || '', 10);
+      if (!Number.isInteger(pageValue) || pageValue < 1) {
+        if (input) input.value = String(viewerPdfPageIndex);
+        if (bottomInput) bottomInput.value = String(viewerPdfPageIndex);
         return showToast('সঠিক পৃষ্ঠা নম্বর দিন।', 'error');
       }
-      const pageNum = viewerPdfPageCount ? Math.min(requestedPage, viewerPdfPageCount) : requestedPage;
+      const pageNum = viewerPdfPageCount ? Math.min(pageValue, viewerPdfPageCount) : pageValue;
+      if (pageNum !== viewerPdfPageIndex) viewerPdfPreviousPage = viewerPdfPageIndex;
       viewerPdfPageIndex = pageNum;
-      input.value = String(pageNum);
+      if (input) input.value = String(pageNum);
+      if (bottomInput) bottomInput.value = String(pageNum);
+      const canvasStack = document.querySelector('.pdf-canvas-stack');
+      if (canvasStack && viewerPdfSinglePage) {
+        canvasStack.querySelectorAll('[id^="pdfPage-"]').forEach(pageEl => {
+          pageEl.hidden = pageEl.id !== `pdfPage-${pageNum}`;
+        });
+      }
       const page = document.getElementById(`pdfPage-${pageNum}`);
       if (page) {
+        viewerPdfPendingScrollPage = 0;
         page.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        updatePdfBookmarkButton();
         return;
       }
       const frame = document.getElementById('pdfEmbedFrame');
+      if (!frame && viewerPdfDocument) {
+        viewerPdfPendingScrollPage = pageNum;
+        return showToast('পৃষ্ঠা রেন্ডার হলে সেখানে নিয়ে যাবে।');
+      }
       if (!frame) return showToast('PDF পৃষ্ঠা এখনো লোড হচ্ছে।', 'error');
       const frameUrl = new URL(frame.src, window.location.href);
       if (frameUrl.hostname === 'drive.google.com') frameUrl.searchParams.set('page', String(pageNum));
       else frameUrl.hash = `page=${pageNum}&toolbar=0&navpanes=0&scrollbar=1&view=FitH`;
       frame.src = frameUrl.toString();
+    }
+    function backToPreviousPdfPage() {
+      if (!viewerPdfPreviousPage) return showToast('আগের দেখা পৃষ্ঠা নেই।', 'error');
+      const pageNum = viewerPdfPreviousPage;
+      viewerPdfPreviousPage = viewerPdfPageIndex;
+      jumpToPdfPage(pageNum);
+    }
+    function jumpToPdfPageFromBottom() {
+      jumpToPdfPage(Number.parseInt(document.getElementById('viewerBottomPageInput')?.value || '', 10));
+    }
+    function stepPdfPage(delta, toEnd = false) {
+      const pageNum = toEnd
+        ? (delta < 0 ? 1 : (viewerPdfPageCount || viewerPdfPageIndex + 1))
+        : Math.max(1, viewerPdfPageIndex + delta);
+      jumpToPdfPage(pageNum);
+    }
+    function togglePdfViewMode() {
+      const stack = document.querySelector('.pdf-canvas-stack');
+      if (!stack) return showToast('এই PDF-এ এক পৃষ্ঠা/সব পৃষ্ঠা মোড নেই।', 'error');
+      viewerPdfSinglePage = !viewerPdfSinglePage;
+      stack.querySelectorAll('[id^="pdfPage-"]').forEach(pageEl => {
+        pageEl.hidden = viewerPdfSinglePage && pageEl.id !== `pdfPage-${viewerPdfPageIndex}`;
+      });
+      const button = document.getElementById('viewerPdfViewModeButton');
+      if (button) button.textContent = viewerPdfSinglePage ? 'সব পৃষ্ঠা' : 'এক পৃষ্ঠা';
+    }
+    function togglePdfBookmarkPanel() {
+      const panel = document.getElementById('viewerPdfBookmarkPanel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      renderPdfBookmarkList();
+    }
+    function renderPdfBookmarkList() {
+      const list = document.getElementById('viewerPdfBookmarkList');
+      if (!list) return;
+      const bookmarks = viewerPdfBookmarks.filter(bookmark => bookmark.source === viewerPdfSource);
+      list.innerHTML = bookmarks.length
+        ? bookmarks.map(bookmark => `<button type="button" onclick="jumpToPdfPage(${bookmark.page}); togglePdfBookmarkPanel()" class="w-full rounded-lg bg-slate-800 px-3 py-2 text-left text-xs hover:bg-slate-700">পৃষ্ঠা ${bookmark.page}</button>`).join('')
+        : '<p class="text-[11px] text-slate-400">এখনো কোনো বুকমার্ক নেই।</p>';
+    }
+    function togglePdfBookmark() {
+      if (!viewerPdfSource) return showToast('PDF খোলা নেই।', 'error');
+      const existing = viewerPdfBookmarks.findIndex(bookmark => bookmark.source === viewerPdfSource && bookmark.page === viewerPdfPageIndex);
+      if (existing >= 0) viewerPdfBookmarks.splice(existing, 1);
+      else viewerPdfBookmarks.push({ source: viewerPdfSource, page: viewerPdfPageIndex });
+      const isSaved = existing < 0;
+      updatePdfBookmarkButton();
+      renderPdfBookmarkList();
+      showToast(isSaved ? 'পৃষ্ঠা বুকমার্ক করা হয়েছে।' : 'বুকমার্ক সরানো হয়েছে।');
+    }
+    function updatePdfBookmarkButton() {
+      const isSaved = viewerPdfBookmarks.some(bookmark => bookmark.source === viewerPdfSource && bookmark.page === viewerPdfPageIndex);
+      const button = document.getElementById('viewerBookmarkButton');
+      if (button) {
+        button.textContent = isSaved ? '★' : '☆';
+        button.setAttribute('aria-label', isSaved ? 'বুকমার্ক সরান' : 'এই পৃষ্ঠা বুকমার্ক করুন');
+      }
+    }
+    async function searchPdfText() {
+      const query = document.getElementById('viewerPdfSearchInput')?.value.trim().toLocaleLowerCase();
+      if (!query) return showToast('খোঁজার জন্য কিছু লিখুন।', 'error');
+      if (!viewerPdfDocument) return showToast('এই PDF-এ টেক্সট খোঁজা যাচ্ছে না।', 'error');
+      const startPage = viewerPdfPageIndex >= viewerPdfDocument.numPages ? 1 : viewerPdfPageIndex;
+      try {
+        for (let offset = 0; offset < viewerPdfDocument.numPages; offset += 1) {
+          const pageNum = ((startPage - 1 + offset) % viewerPdfDocument.numPages) + 1;
+          const page = await viewerPdfDocument.getPage(pageNum);
+          const content = await page.getTextContent();
+          const pageText = content.items.map(item => 'str' in item ? item.str : '').join(' ').toLocaleLowerCase();
+          if (pageText.includes(query)) {
+            jumpToPdfPage(pageNum);
+            return showToast(`পৃষ্ঠা ${pageNum}-এ মিল পাওয়া গেছে।`);
+          }
+        }
+        showToast('PDF-এ এই লেখা পাওয়া যায়নি।', 'error');
+      } catch (error) {
+        console.error('PDF text search failed', error);
+        showToast('PDF-এ লেখা খোঁজা যায়নি।', 'error');
+      }
+    }
+    async function toggleViewerFullscreen() {
+      const modal = document.getElementById('viewerModal');
+      if (!modal) return;
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else if (modal.requestFullscreen) await modal.requestFullscreen();
+        else return showToast('এই ব্রাউজারে পূর্ণ পর্দা সমর্থিত নয়।', 'error');
+      } catch (error) {
+        console.error('Failed to toggle viewer fullscreen', error);
+        showToast('পূর্ণ পর্দা চালু করা যায়নি।', 'error');
+      }
     }
 
     async function renderPdfPagesIntoCanvas(pdfUrl, containerId) {
@@ -1456,6 +1627,7 @@
         const loadingTask = pdfjsLib.getDocument({ url: cleanUrl, withCredentials: false });
         const pdfDoc = await loadingTask.promise;
         if (viewerPdfSource !== pdfUrl) return;
+        viewerPdfDocument = pdfDoc;
         const totalPages = pdfDoc.numPages || 1;
         updatePdfPageCount(totalPages);
         container.innerHTML = `<div class="text-[11px] text-slate-300 py-1">মোট ${totalPages} টি পেজ রেন্ডার হচ্ছে...</div>`;
@@ -1465,6 +1637,7 @@
           const pageWrap = document.createElement('div');
           pageWrap.id = `pdfPage-${pageNum}`;
           pageWrap.className = 'w-full flex flex-col items-center gap-1 shrink-0';
+          pageWrap.hidden = viewerPdfSinglePage && pageNum !== viewerPdfPageIndex;
           try {
             const page = await pdfDoc.getPage(pageNum);
             const baseViewport = page.getViewport({ scale: 1 });
@@ -1494,9 +1667,13 @@
           label.textContent = `Page ${pageNum} / ${totalPages}`;
           pageWrap.appendChild(label);
           container.appendChild(pageWrap);
-          if (pageNum === viewerPdfPageIndex) pageWrap.scrollIntoView({ block: 'start' });
+          if (pageNum === viewerPdfPendingScrollPage || pageNum === viewerPdfPageIndex) {
+            pageWrap.scrollIntoView({ block: 'start' });
+            viewerPdfPendingScrollPage = 0;
+          }
         }
       } catch {
+        viewerPdfDocument = null;
         try {
           const res = await fetch(cleanUrl, { mode: 'cors', credentials: 'omit' });
           if (res.ok) {
@@ -1542,6 +1719,7 @@
       const useMobileCanvasPdf = isPdfLike && isMobileBrowserForPdf() && !String(activeSrc).includes('drive.google.com/file/d/');
       if (isPdfLike && activeSrc !== viewerPdfSource) {
         viewerPdfSource = activeSrc;
+        viewerPdfDocument = null;
         viewerPdfPageIndex = 1;
         updatePdfPageCount(0);
       }
@@ -1553,6 +1731,14 @@
       }
       const pdfPageInput = document.getElementById('pdfDirectPageInput');
       if (pdfPageInput) pdfPageInput.value = String(viewerPdfPageIndex);
+      const bottomToolbar = document.getElementById('viewerBottomToolbar');
+      bottomToolbar?.classList.toggle('hidden', !(isPdfLike && viewerActiveTab === 'QUESTION'));
+      const bottomPageInput = document.getElementById('viewerBottomPageInput');
+      if (bottomPageInput) bottomPageInput.value = String(viewerPdfPageIndex);
+      updatePdfBookmarkButton();
+      const viewModeButton = document.getElementById('viewerPdfViewModeButton');
+      if (viewModeButton) viewModeButton.textContent = viewerPdfSinglePage ? 'সব পৃষ্ঠা' : 'এক পৃষ্ঠা';
+      renderPdfBookmarkList();
       const canvasContainerId = `pdfCanvasStack_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
 
       const mediaHtml = activeSrc
