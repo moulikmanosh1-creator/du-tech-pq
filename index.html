@@ -81,6 +81,20 @@
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
     }
     @media (max-width: 768px) {
+      #viewerBody .a4-paper.pdf-canvas-paper {
+        width: 100%;
+        max-width: none;
+        padding: 0 !important;
+      }
+      .a4-paper.pdf-canvas-paper .pdf-canvas-stack {
+        padding: 0;
+        background: #ffffff;
+      }
+      .a4-paper.pdf-canvas-paper:not(.pdf-fullbleed-paper) .pdf-frame-wrap.pdf-canvas-wrap {
+        height: auto;
+        min-height: 0;
+        flex: 0 0 auto;
+      }
       #viewerModal > div {
         border-radius: 0 !important;
         width: 100vw !important;
@@ -1454,7 +1468,7 @@
           try {
             const page = await pdfDoc.getPage(pageNum);
             const baseViewport = page.getViewport({ scale: 1 });
-            const targetWidth = Math.max(280, (container.clientWidth || window.innerWidth || 360) - 16);
+            const targetWidth = Math.max(280, container.clientWidth || window.innerWidth || 360);
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
             const scale = Math.max(0.75, (targetWidth / baseViewport.width) * dpr);
             const viewport = page.getViewport({ scale });
@@ -1565,7 +1579,7 @@
       const bodyContent = viewerActiveTab === 'SOLUTION' ? `<div class="space-y-3"><div class="text-xs font-bold uppercase tracking-wider text-emerald-700">সমাধান, মার্কস ডিস্ট্রিবিউশন ও নোটস</div>${solutionBodyHtml}${adminSolutionBox}</div>` : (viewerActiveTab === 'MARKS' ? marksBodyHtml : `${mediaHtml}${questionBodyHtml}`);
 
       document.getElementById('viewerBody').innerHTML = `
-        <div class="a4-paper ${isFullBleedPdfView ? 'pdf-fullbleed-paper' : ''}">
+        <div class="a4-paper ${isFullBleedPdfView ? 'pdf-fullbleed-paper' : ''} ${useMobileCanvasPdf ? 'pdf-canvas-paper' : ''}">
           ${wmHtml}
           <div class="relative z-10 ${isFullBleedPdfView ? 'flex-1 flex flex-col h-full' : ''}">
             ${isFullBleedPdfView ? '' : `<div class="paper-doc-header border-b-2 border-slate-900 pb-3 mb-4 text-center"><div class="text-xs font-bold uppercase tracking-wider text-indigo-700">${CATEGORY_LABELS[p.category || 'BOARD_QUESTION'] || 'প্রশ্নপত্র'} ${p.college ? '• ' + escapeHtml(p.college) : ''}</div><h2 class="text-xl font-bold text-slate-900 mt-1">${escapeHtml(p.courseCode)}: ${escapeHtml(p.courseName)}</h2><p class="text-xs text-slate-600 mt-1">${escapeHtml(p.title)} • ${escapeHtml(p.dept)} • Sem ${escapeHtml(p.semId)} • ${escapeHtml(p.year)} (${escapeHtml(p.batch)})</p></div>`}
