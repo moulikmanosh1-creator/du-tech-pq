@@ -55,6 +55,13 @@
       display: block;
       background: #ffffff;
     }
+    .a4-paper.pdf-fullbleed-paper .pdf-frame-wrap.pdf-canvas-wrap {
+      min-height: 0;
+      height: 0;
+      flex: 1 1 0%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
     .pdf-canvas-stack {
       width: 100%;
       display: flex;
@@ -1537,7 +1544,7 @@
       const mediaHtml = activeSrc
         ? (isPdfLike
           ? (useMobileCanvasPdf
-            ? `<div class="pdf-frame-wrap flex-1 w-full h-full"><div id="${canvasContainerId}" class="pdf-canvas-stack"></div></div>`
+            ? `<div class="pdf-frame-wrap pdf-canvas-wrap flex-1 w-full h-full"><div id="${canvasContainerId}" class="pdf-canvas-stack"></div></div>`
             : `<div class="pdf-frame-wrap flex-1 w-full h-full"><iframe id="pdfEmbedFrame" src="${escapeHtml(cleanEmbedSrc)}" title="${escapeHtml(p.title || 'PDF Viewer')}" loading="eager" referrerpolicy="no-referrer" allow="autoplay" class="pdf-embed-frame w-full h-full border-0"></iframe></div>`)
           : `<img src="${activeSrc}" alt="${escapeHtml(p.title)}" class="max-w-full rounded-lg border border-slate-200 mb-4 mx-auto" />`)
         : '';
