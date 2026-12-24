@@ -944,8 +944,15 @@
             <button id="viewerPdfViewModeButton" type="button" onclick="togglePdfViewMode()" aria-label="এক পৃষ্ঠা বা সব পৃষ্ঠা দেখুন" title="এক পৃষ্ঠা বা সব পৃষ্ঠা দেখুন" class="h-8 px-2 rounded bg-slate-800 hover:bg-slate-700">এক পৃষ্ঠা</button>
           </div>
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="setViewerZoomFitWidth()" aria-label="প্রস্থ অনুযায়ী ফিট" title="প্রস্থ অনুযায়ী ফিট" class="h-8 px-2 rounded bg-slate-800 hover:bg-slate-700">Fit Width</button>
-            <button type="button" onclick="setViewerZoomFitPage()" aria-label="পৃষ্ঠা অনুযায়ী ফিট" title="পৃষ্ঠা অনুযায়ী ফিট" class="h-8 px-2 rounded bg-slate-800 hover:bg-slate-700">Fit Page</button>
+            <button id="viewerZoomActualBtn" type="button" onclick="setViewerZoomPreset(1)" aria-label="Actual size (Display the page in its actual size)" title="Actual size (Display the page in its actual size)" aria-pressed="true" class="w-8 h-8 rounded bg-slate-700 hover:bg-slate-600 text-slate-100" >
+              <svg aria-hidden="true" class="w-4 h-4 mx-auto" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="2.5" width="12" height="15" rx="1.5"/><path d="M7 6h6M7 9h6M7 12h3"/></svg>
+            </button>
+            <button id="viewerZoomPageBtn" type="button" onclick="setViewerZoomFitPage()" aria-label="Zoom to Page level" title="Zoom to Page level" aria-pressed="false" class="w-8 h-8 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">
+              <svg aria-hidden="true" class="w-4 h-4 mx-auto" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/><path d="M7 7h6v6H7z"/></svg>
+            </button>
+            <button id="viewerZoomWidthBtn" type="button" onclick="setViewerZoomFitWidth()" aria-label="Fit to Width" title="Fit to Width" aria-pressed="false" class="w-8 h-8 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">
+              <svg aria-hidden="true" class="w-4 h-4 mx-auto" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 5h16M2 15h16M5 8l-3 2 3 2M15 8l3 2-3 2"/><path d="M7 7h6v6H7z"/></svg>
+            </button>
             <button type="button" onclick="adjustViewerZoom(-0.15)" aria-label="ছোট করুন" title="ছোট করুন" class="w-7 h-8 rounded bg-slate-800 hover:bg-slate-700">−</button>
             <input id="viewerBottomZoomSlider" type="range" min="50" max="220" step="5" value="100" aria-label="PDF zoom" oninput="setViewerZoomPreset(Number(this.value) / 100)" class="w-24 accent-sky-400" />
             <span id="viewerBottomZoomLabel" class="w-11 text-right font-mono">100%</span>
@@ -1059,7 +1066,7 @@
 
     let pubSubmitMode = 'FILE', adminUploadMode = 'FILE', pubFileData = '', pubFileName = '', adminFileData = '', adminFileName = '', draftPosterImage = '';
     let activeViewerPaper = null, pendingViewerPaper = null, viewerWatermark = true, viewerActiveTab = 'QUESTION';
-    let viewerZoom = 1, viewerRotate = 0, viewerPageIndex = 0, viewerPdfPageIndex = 1, viewerPdfPageCount = 0, viewerPdfSource = '', printPreviewEnabled = false;
+    let viewerZoom = 1, viewerZoomMode = 'actual', viewerRotate = 0, viewerPageIndex = 0, viewerPdfPageIndex = 1, viewerPdfPageCount = 0, viewerPdfSource = '', printPreviewEnabled = false;
     let viewerPdfDocument = null, viewerPdfSinglePage = false, viewerPdfPendingScrollPage = 0, viewerPdfBookmarks = [], viewerPdfPreviousPage = 0;
     let viewerChromeHidden = false, viewerLastScrollTop = 0, viewerAutoHideTimer = null;
     let pendingAdAction = null, adTimer = null, adGateNonce = 0, adGateRemaining = 0, adGateClicked = false, adGateUnlockedFor = null, draftDirectLinks = [];
@@ -1338,7 +1345,7 @@
       const target = p || pendingViewerPaper || activeViewerPaper;
       if (!target) return;
       pendingViewerPaper = null; activeViewerPaper = target;
-      viewerWatermark = true; viewerActiveTab = 'QUESTION'; viewerZoom = 1; viewerRotate = 0; viewerPageIndex = 0; viewerPdfPageIndex = 1; viewerPdfPageCount = 0; viewerPdfSource = ''; viewerLastScrollTop = 0;
+      viewerWatermark = true; viewerActiveTab = 'QUESTION'; viewerZoom = 1; viewerZoomMode = 'actual'; viewerRotate = 0; viewerPageIndex = 0; viewerPdfPageIndex = 1; viewerPdfPageCount = 0; viewerPdfSource = ''; viewerLastScrollTop = 0;
       viewerPdfDocument = null; viewerPdfSinglePage = false; viewerPdfPendingScrollPage = 0; viewerPdfPreviousPage = 0;
       document.getElementById('viewerTitle').textContent = `${target.courseCode}: ${target.courseName}`;
       document.getElementById('viewerMeta').textContent = `${target.dept} • Sem ${target.semId} • ${target.year} • ${target.batch}`;
@@ -1400,28 +1407,44 @@
       if (bottomLabel) bottomLabel.textContent = `${Math.round(viewerZoom * 100)}%`;
       const bottomSlider = document.getElementById('viewerBottomZoomSlider');
       if (bottomSlider) bottomSlider.value = String(Math.round(viewerZoom * 100));
+      const zoomModeButtons = {
+        actual: document.getElementById('viewerZoomActualBtn'),
+        page: document.getElementById('viewerZoomPageBtn'),
+        width: document.getElementById('viewerZoomWidthBtn')
+      };
+      Object.entries(zoomModeButtons).forEach(([mode, button]) => {
+        if (!button) return;
+        const selected = viewerZoomMode === mode;
+        button.setAttribute('aria-pressed', String(selected));
+        button.classList.toggle('bg-slate-700', selected);
+        button.classList.toggle('text-slate-100', selected);
+        button.classList.toggle('bg-slate-800', !selected);
+        button.classList.toggle('text-slate-300', !selected);
+      });
       const paperEl = document.querySelector('#viewerBody .a4-paper');
       if (!paperEl) return;
       const isFullBleedPdf = paperEl.classList.contains('pdf-fullbleed-paper');
       paperEl.style.transformOrigin = 'top center';
       paperEl.style.transform = (isFullBleedPdf && viewerZoom === 1 && viewerRotate === 0) ? '' : `scale(${viewerZoom}) rotate(${viewerRotate}deg)`;
     }
-    function adjustViewerZoom(delta) { viewerZoom = Math.min(2.2, Math.max(0.5, Number((viewerZoom + delta).toFixed(2)))); updateViewerZoomUI(); }
-    function setViewerZoomPreset(val) { viewerZoom = Math.min(2.2, Math.max(0.5, Number(val))); updateViewerZoomUI(); }
+    function adjustViewerZoom(delta) { viewerZoom = Math.min(2.2, Math.max(0.5, Number((viewerZoom + delta).toFixed(2)))); viewerZoomMode = 'custom'; updateViewerZoomUI(); }
+    function setViewerZoomPreset(val) { viewerZoom = Math.min(2.2, Math.max(0.5, Number(val))); viewerZoomMode = viewerZoom === 1 ? 'actual' : 'custom'; updateViewerZoomUI(); }
     function setViewerZoomFitWidth() {
       const area = document.getElementById('printArea'), paperEl = document.querySelector('#viewerBody .a4-paper');
       if (!area || !paperEl) return;
+      viewerZoomMode = 'width';
       viewerZoom = Math.min(1.5, Math.max(0.5, Number(((area.clientWidth - 24) / Math.max(1, paperEl.offsetWidth)).toFixed(2))));
       updateViewerZoomUI();
     }
     function setViewerZoomFitPage() {
       const area = document.getElementById('printArea'), paperEl = document.querySelector('#viewerBody .a4-paper');
       if (!area || !paperEl) return;
+      viewerZoomMode = 'page';
       viewerZoom = Math.min(1.35, Math.max(0.5, Number(Math.min((area.clientWidth - 16) / Math.max(1, paperEl.offsetWidth), (area.clientHeight - 16) / Math.max(1, paperEl.offsetHeight)).toFixed(2))));
       updateViewerZoomUI();
     }
     function rotateViewerAngle() { viewerRotate = (viewerRotate + 90) % 360; updateViewerZoomUI(); }
-    function resetViewerZoom() { viewerZoom = 1; viewerRotate = 0; updateViewerZoomUI(); }
+    function resetViewerZoom() { viewerZoom = 1; viewerZoomMode = 'actual'; viewerRotate = 0; updateViewerZoomUI(); }
 
     function extractGoogleDriveId(rawUrl) {
       const s = String(rawUrl || '').trim();
